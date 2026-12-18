@@ -2111,13 +2111,17 @@ final class TaskbarContentView: NSView {
             application.unhide()
         }
 
-        if windowInfo.isMinimized {
-            unminimize(windowInfo: windowInfo, application: application)
-            return
-        }
-
         let windowElementRaw = WinDockLog.timed("matchingWindowElement", threshold: 0) {
             matchingWindowElement(for: windowInfo, application: application)
+        }
+
+        // WinDock: ask the window itself whether it is minimized. The taskbar's copy of the
+        // state can lag a moment behind a minimize, which made the next click raise instead
+        // of restore and cost the user an extra click.
+        let isActuallyMinimized = windowElementRaw.map { axIsMinimized($0) } ?? windowInfo.isMinimized
+        if isActuallyMinimized {
+            unminimize(windowInfo: windowInfo, application: application)
+            return
         }
         WinDockLog.log("activate: element found=\(windowElementRaw != nil) frontmost=\(NSWorkspace.shared.frontmostApplication?.localizedName ?? "nil")")
 

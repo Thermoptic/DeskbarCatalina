@@ -201,9 +201,19 @@ final class WindowManager: ObservableObject {
 
         for application in regularApplications {
             let pid = application.processIdentifier
-            guard case .windows(let axWindows) = accessibilityService.windowEnumeration(
-                for: application
-            ) else {
+            let enumerationBegin = Date()
+            let enumeration = accessibilityService.windowEnumeration(for: application)
+            let enumerationDuration = Date().timeIntervalSince(enumerationBegin)
+            if enumerationDuration >= 0.2 {
+                WinDockLog.log(String(
+                    format: "SLOW AX windows of %@ (%@, pid %d): %.3f s",
+                    application.localizedName ?? "?",
+                    application.bundleIdentifier ?? "no bundle id",
+                    pid,
+                    enumerationDuration
+                ))
+            }
+            guard case .windows(let axWindows) = enumeration else {
                 // A transient AX failure (busy or unresponsive app) — we do not know this app's
                 // real window list this pass. Dropping its windows here would send them to the
                 // back of the taskbar when they reappear, so carry the previous pass forward,
@@ -222,6 +232,19 @@ final class WindowManager: ObservableObject {
                     )
                 }
                 continue
+            }
+
+            let windowsBegin = Date()
+            defer {
+                let windowsDuration = Date().timeIntervalSince(windowsBegin)
+                if windowsDuration >= 0.2 {
+                    WinDockLog.log(String(
+                        format: "SLOW AX window details of %@ (%d windows): %.3f s",
+                        application.localizedName ?? "?",
+                        axWindows.count,
+                        windowsDuration
+                    ))
+                }
             }
 
             for axWindow in axWindows {
