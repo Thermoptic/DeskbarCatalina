@@ -180,6 +180,15 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(dragReorder, forKey: "dragReorder") }
     }
 
+    /// WinDock: clicking the button of the active window hides its app (instant, like Cmd-H)
+    /// instead of minimizing it (animated). The button stays; clicking it again brings it back.
+    @Published var activeClickHidesApp: Bool {
+        didSet {
+            defaults.set(activeClickHidesApp, forKey: "windockActiveClickHidesApp")
+            WindowManager.keepsHiddenWindowsInTaskZone = activeClickHidesApp
+        }
+    }
+
     /// WinDock: thin separator lines next to the Start button and the tray. Hidden by default.
     @Published var showZoneSeparators: Bool {
         didSet { defaults.set(showZoneSeparators, forKey: "windockShowZoneSeparators") }
@@ -408,6 +417,8 @@ class TaskbarSettings: ObservableObject {
         }
         dragReorder = defaults.object(forKey: "dragReorder") as? Bool ?? true
         showZoneSeparators = defaults.object(forKey: "windockShowZoneSeparators") as? Bool ?? false
+        activeClickHidesApp = defaults.object(forKey: "windockActiveClickHidesApp") as? Bool ?? false
+        WindowManager.keepsHiddenWindowsInTaskZone = activeClickHidesApp
         thumbnailSize = defaults.object(forKey: "thumbnailSize") as? CGFloat ?? Self.defaultThumbnailSize
         hoverDelay = defaults.object(forKey: "hoverDelay") as? TimeInterval ?? 0.4
         hiddenTrayApps = defaults.dictionary(forKey: "hiddenTrayApps") as? [String: String] ?? [:]

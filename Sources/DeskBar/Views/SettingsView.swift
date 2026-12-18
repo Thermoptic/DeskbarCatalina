@@ -67,6 +67,7 @@ final class SettingsView: NSView {
     private let showAllHiddenTrayAppsButton = NSButton(title: "Show All Hidden Apps", target: nil, action: nil)
     private let groupingModePopupButton = NSPopUpButton()
     private let dragReorderCheckbox = NSButton(checkboxWithTitle: "Drag reorder", target: nil, action: nil)
+    private let activeClickHidesAppCheckbox = NSButton(checkboxWithTitle: "Clicking the active window hides it instantly (instead of minimizing)", target: nil, action: nil)
     private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (Start button, tray)", target: nil, action: nil)
     private let showOverFullscreenAppsCheckbox = NSButton(checkboxWithTitle: "Show over full-screen apps", target: nil, action: nil)
     private let showOnAllMonitorsCheckbox = NSButton(checkboxWithTitle: "Show on all monitors", target: nil, action: nil)
@@ -184,10 +185,12 @@ final class SettingsView: NSView {
 
         let behaviorTab = NSTabViewItem(identifier: "behavior")
         behaviorTab.label = "Behavior"
-        behaviorTab.view = makeFormView(rows: [
+        behaviorTab.view = makeScrollableFormView(rows: [
             makeLabeledControlRow(label: "Hover delay", control: hoverDelaySlider),
             makeLabeledControlRow(label: "Window grouping", control: groupingModePopupButton),
             makeCheckboxRow(dragReorderCheckbox),
+            makeCheckboxRow(activeClickHidesAppCheckbox),
+            makeDescriptionLabel("Hiding works like Cmd-H: no animation, and all windows of that app are hidden. The button stays in the taskbar; click it again to bring the app back."),
             makeCheckboxRow(flashAttentionIndicatorsCheckbox),
             makeCheckboxRow(showProgressIndicatorsCheckbox),
             makeCheckboxRow(enableActivityModeCheckbox),
@@ -450,6 +453,8 @@ final class SettingsView: NSView {
         dragReorderCheckbox.target = self
         dragReorderCheckbox.action = #selector(dragReorderChanged(_:))
 
+        activeClickHidesAppCheckbox.target = self
+        activeClickHidesAppCheckbox.action = #selector(activeClickHidesAppChanged(_:))
         showZoneSeparatorsCheckbox.target = self
         showZoneSeparatorsCheckbox.action = #selector(showZoneSeparatorsChanged(_:))
 
@@ -770,6 +775,13 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.dragReorderCheckbox.state = value ? .on : .off
+            }
+            .store(in: &cancellables)
+
+        settings.$activeClickHidesApp
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                self?.activeClickHidesAppCheckbox.state = value ? .on : .off
             }
             .store(in: &cancellables)
 
@@ -1780,6 +1792,11 @@ final class SettingsView: NSView {
     @objc
     private func dragReorderChanged(_ sender: NSButton) {
         settings.dragReorder = sender.state == .on
+    }
+
+    @objc
+    private func activeClickHidesAppChanged(_ sender: NSButton) {
+        settings.activeClickHidesApp = sender.state == .on
     }
 
     @objc

@@ -394,10 +394,14 @@ final class WindowManager: ObservableObject {
     /// WinDock: Windows-style taskbar, where a minimized window keeps its button in place.
     static let keepsMinimizedWindowsInTaskZone = true
 
+    /// WinDock: set from Settings > Behavior "Clicking the active window hides it". Windows of
+    /// hidden apps then keep their (dimmed) button, so a click brings them back.
+    static var keepsHiddenWindowsInTaskZone = false
+
     /// Windows that get a task button: everything visible, plus minimized windows in WinDock.
     static func hasTaskButton(_ window: WindowInfo) -> Bool {
         if keepsMinimizedWindowsInTaskZone {
-            return !window.isHidden
+            return keepsHiddenWindowsInTaskZone || !window.isHidden
         }
         return belongsInTaskZone(window)
     }
