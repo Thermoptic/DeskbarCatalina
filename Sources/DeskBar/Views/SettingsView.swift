@@ -31,6 +31,13 @@ final class SettingsView: NSView {
 
     private let taskbarHeightSlider = NSSlider(value: 40, minValue: 32, maxValue: 60, target: nil, action: nil)
     private let layoutModePopupButton = NSPopUpButton()
+    private let themeStylePopupButton = NSPopUpButton()
+    /// WinDock: popup order of the themes.
+    private let themeStyleOptions: [(TaskbarThemeStyle, String)] = [
+        (.lightGlass, "Light glass (Dock)"),
+        (.macOSGray, "macOS grey (title bar)"),
+        (.darkGlass, "Dark glass")
+    ]
     private let titleFontSizeSlider = NSSlider(value: 12, minValue: 8, maxValue: 18, target: nil, action: nil)
     private let maxTaskWidthSlider = NSSlider(value: 200, minValue: 100, maxValue: 400, target: nil, action: nil)
     private let showTitlesCheckbox = NSButton(checkboxWithTitle: "Show titles", target: nil, action: nil)
@@ -116,6 +123,7 @@ final class SettingsView: NSView {
 
         dockModePopupButton.addItems(withTitles: ["Independent", "Auto-Hide Dock", "Hide Dock"])
         layoutModePopupButton.addItems(withTitles: ["Full Width", "Full Width Glass", "Compact Centered", "Compact Glass"])
+        themeStylePopupButton.addItems(withTitles: themeStyleOptions.map { $0.1 })
         appsLauncherShortcutPopupButton.addItems(withTitles: ["Control-Option-Return", "Option-Space", "Control-Option-Space", "Tap Command"])
         systemResourceWidgetLocationPopupButton.addItems(withTitles: ["DeskBar Taskbar", "Menu Bar"])
         configureWidgetDisplayPopupButton()
@@ -133,6 +141,7 @@ final class SettingsView: NSView {
         let appearanceTab = NSTabViewItem(identifier: "appearance")
         appearanceTab.label = "Appearance"
         appearanceTab.view = makeFormView(rows: [
+            makeLabeledControlRow(label: "Theme", control: themeStylePopupButton),
             makeLabeledControlRow(label: "DeskBar layout", control: layoutModePopupButton),
             makeLabeledControlRow(label: "Taskbar height", control: taskbarHeightSlider),
             makeLabeledControlRow(label: "Title font size", control: titleFontSizeSlider),
@@ -335,6 +344,8 @@ final class SettingsView: NSView {
 
         layoutModePopupButton.target = self
         layoutModePopupButton.action = #selector(layoutModeChanged(_:))
+        themeStylePopupButton.target = self
+        themeStylePopupButton.action = #selector(themeStyleChanged(_:))
 
         titleFontSizeSlider.target = self
         titleFontSizeSlider.action = #selector(titleFontSizeChanged(_:))
@@ -479,6 +490,17 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.taskbarHeightSlider.doubleValue = Double(value)
+            }
+            .store(in: &cancellables)
+
+        settings.$themeStyle
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                guard let self = self,
+                      let index = self.themeStyleOptions.firstIndex(where: { $0.0 == value }) else {
+                    return
+                }
+                self.themeStylePopupButton.selectItem(at: index)
             }
             .store(in: &cancellables)
 
@@ -1246,6 +1268,14 @@ final class SettingsView: NSView {
     @objc
     private func taskbarHeightChanged(_ sender: NSSlider) {
         settings.taskbarHeight = CGFloat(sender.doubleValue)
+    }
+
+    @objc
+    private func themeStyleChanged(_ sender: NSPopUpButton) {
+        guard themeStyleOptions.indices.contains(sender.indexOfSelectedItem) else {
+            return
+        }
+        settings.themeStyle = themeStyleOptions[sender.indexOfSelectedItem].0
     }
 
     @objc

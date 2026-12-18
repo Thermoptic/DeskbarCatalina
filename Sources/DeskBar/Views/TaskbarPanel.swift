@@ -16,6 +16,7 @@ final class TaskbarPanel: NSPanel {
     private let rootView: TaskbarPanelRootView
     private let chromeShadowView: NSView
     private let visualEffectView: NSVisualEffectView
+    private let themeBackgroundView = TaskbarThemeBackgroundView(frame: .zero)
     private weak var hostedView: NSView?
     private var cancellables = Set<AnyCancellable>()
     private var pendingNormalizationFrame: NSRect?
@@ -65,11 +66,13 @@ final class TaskbarPanel: NSPanel {
         chromeShadowView.wantsLayer = true
         chromeShadowView.layer?.backgroundColor = NSColor.clear.cgColor
 
-        visualEffectView.material = TaskbarTheme.backgroundMaterial
         visualEffectView.blendingMode = .behindWindow
         visualEffectView.state = .active
         visualEffectView.autoresizingMask = [.width, .height]
         visualEffectView.wantsLayer = true
+        themeBackgroundView.frame = visualEffectView.bounds
+        themeBackgroundView.autoresizingMask = [.width, .height]
+        visualEffectView.addSubview(themeBackgroundView)
         chromeShadowView.addSubview(visualEffectView)
         rootView.addSubview(chromeShadowView)
         rootView.chromeView = chromeShadowView
@@ -89,6 +92,24 @@ final class TaskbarPanel: NSPanel {
                 self?.updateFrameForCurrentState(animated: true)
             }
             .store(in: &cancellables)
+
+        applyTheme()
+        settings.$themeStyle
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.applyTheme()
+            }
+            .store(in: &cancellables)
+    }
+
+    /// WinDock: background material, forced appearance, gradient and outline for the theme.
+    private func applyTheme() {
+        let style = settings.themeStyle
+        visualEffectView.material = TaskbarTheme.backgroundMaterial(for: style)
+        visualEffectView.appearance = TaskbarTheme.appearance(for: style)
+        themeBackgroundView.apply(TaskbarTheme.backgroundGradient(for: style))
+        visualEffectView.layer?.borderWidth = TaskbarTheme.outlineWidth
+        visualEffectView.layer?.borderColor = visualEffectView.resolvedCGColor(TaskbarTheme.outlineColor(for: style))
     }
 
     func setContentSubview(_ view: NSView) {
@@ -245,9 +266,9 @@ final class TaskbarPanel: NSPanel {
         visualEffectView.layer?.cornerRadius = cornerRadius
         visualEffectView.layer?.cornerCurve = .continuous
         visualEffectView.layer?.masksToBounds = usesGlassChrome
-        // WinDock: thin Dock-style outline. In full-width mode only the top edge is on screen.
+        // WinDock: thin outline per theme. In full-width mode only the top edge is on screen.
         visualEffectView.layer?.borderWidth = TaskbarTheme.outlineWidth
-        visualEffectView.layer?.borderColor = resolvedCGColor(TaskbarTheme.outlineColor)
+        visualEffectView.layer?.borderColor = visualEffectView.resolvedCGColor(TaskbarTheme.outlineColor(for: settings.themeStyle))
     }
 
     private func scheduleFrameNormalization(to frame: NSRect) {

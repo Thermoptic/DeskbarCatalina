@@ -1,25 +1,120 @@
 import AppKit
+import QuartzCore
 
-/// WinDock look: a light, Dock-like taskbar that follows the system appearance
-/// (light glass in Light mode, dark glass in Dark mode), with a thin outline.
+/// WinDock look. Every colour and material the themes use lives here, so the look
+/// can be tweaked in one place.
 enum TaskbarTheme {
-    /// Translucent, wallpaper-tinted material, close to the Catalina Dock.
-    static let backgroundMaterial: NSVisualEffectView.Material = .sidebar
+    // MARK: Taskbar background
+
+    static func backgroundMaterial(for style: TaskbarThemeStyle) -> NSVisualEffectView.Material {
+        switch style {
+        case .lightGlass:
+            return .sidebar           // translucent, wallpaper-tinted, like the Dock
+        case .macOSGray:
+            return .windowBackground  // opaque; the gradient view paints on top
+        case .darkGlass:
+            return .hudWindow         // original DeskBar
+        }
+    }
+
+    /// Appearance forced on the taskbar content. nil follows the system (Light/Dark mode).
+    static func appearance(for style: TaskbarThemeStyle) -> NSAppearance? {
+        switch style {
+        case .lightGlass, .darkGlass:
+            return nil
+        case .macOSGray:
+            return NSAppearance(named: .aqua)
+        }
+    }
+
+    /// Top-to-bottom gradient of a Catalina title bar; nil means no gradient (glass themes).
+    static func backgroundGradient(for style: TaskbarThemeStyle) -> (top: NSColor, bottom: NSColor)? {
+        switch style {
+        case .macOSGray:
+            return (NSColor(calibratedWhite: 0.915, alpha: 1), NSColor(calibratedWhite: 0.835, alpha: 1))
+        case .lightGlass, .darkGlass:
+            return nil
+        }
+    }
 
     static let outlineWidth: CGFloat = 1
 
-    /// Light rim in Light mode (as on the Dock), faint light rim in Dark mode.
-    static let outlineColor = NSColor(name: nil) { appearance in
-        if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
-            return NSColor(white: 1, alpha: 0.18)
+    static func outlineColor(for style: TaskbarThemeStyle) -> NSColor {
+        switch style {
+        case .lightGlass:
+            return NSColor(name: nil) { appearance in
+                if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
+                    return NSColor(white: 1, alpha: 0.18)
+                }
+                return NSColor(white: 1, alpha: 0.65)   // light rim, as on the Dock
+            }
+        case .macOSGray:
+            return NSColor(calibratedWhite: 0.69, alpha: 1)  // title-bar separator grey
+        case .darkGlass:
+            return NSColor(white: 1, alpha: 0.12)
         }
-        return NSColor(white: 1, alpha: 0.65)
+    }
+
+    // MARK: Task buttons
+
+    /// Fill and border of a task button in the macOS grey theme, styled like the light
+    /// toolbar buttons in a Catalina title bar.
+    static func grayButtonColors(
+        isActive: Bool,
+        isHovered: Bool,
+        needsAttention: Bool
+    ) -> (fill: NSColor, border: NSColor) {
+        if isActive {
+            // Pressed / toggled toolbar button.
+            return (NSColor(calibratedWhite: 0.80, alpha: 1), NSColor(calibratedWhite: 0.60, alpha: 1))
+        }
+        if needsAttention {
+            return (NSColor(calibratedRed: 1.0, green: 0.88, blue: 0.70, alpha: 1), NSColor(calibratedWhite: 0.66, alpha: 1))
+        }
+        if isHovered {
+            return (NSColor(calibratedWhite: 1.0, alpha: 1), NSColor(calibratedWhite: 0.70, alpha: 1))
+        }
+        return (NSColor(calibratedWhite: 0.975, alpha: 1), NSColor(calibratedWhite: 0.76, alpha: 1))
     }
 
     /// Hover / track fills that read on both light and dark glass
     /// (labelColor is near-black in Light mode and near-white in Dark mode).
     static func subtleFill(_ alpha: CGFloat) -> NSColor {
         NSColor.labelColor.withAlphaComponent(alpha)
+    }
+}
+
+/// Paints the title-bar gradient behind the taskbar content in the macOS grey theme.
+final class TaskbarThemeBackgroundView: NSView {
+    private let gradientLayer = CAGradientLayer()
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer = gradientLayer
+        // Layer y grows upwards on macOS: start at the top edge, end at the bottom.
+        gradientLayer.startPoint = CGPoint(x: 0.5, y: 1)
+        gradientLayer.endPoint = CGPoint(x: 0.5, y: 0)
+        isHidden = true
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func apply(_ gradient: (top: NSColor, bottom: NSColor)?) {
+        guard let gradient = gradient else {
+            isHidden = true
+            return
+        }
+        gradientLayer.colors = [gradient.top.cgColor, gradient.bottom.cgColor]
+        isHidden = false
+    }
+
+    // Purely decorative: never intercept clicks meant for the taskbar.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
     }
 }
 

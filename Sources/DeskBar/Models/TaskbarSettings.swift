@@ -20,6 +20,16 @@ enum DeskBarLayoutMode: String, CaseIterable {
     case compactGlass
 }
 
+/// WinDock: overall look of the taskbar.
+enum TaskbarThemeStyle: String, CaseIterable {
+    /// Frosted, translucent and light like the Catalina Dock (follows Light/Dark mode).
+    case lightGlass
+    /// Opaque grey gradient like a macOS window title bar, with light toolbar-style buttons.
+    case macOSGray
+    /// The original DeskBar look: dark translucent glass.
+    case darkGlass
+}
+
 enum SystemResourceWidgetLocation: String, CaseIterable {
     case taskbar
     case menuBar
@@ -165,6 +175,10 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(showOnAllMonitors, forKey: "showOnAllMonitors") }
     }
 
+    @Published var themeStyle: TaskbarThemeStyle {
+        didSet { defaults.set(themeStyle.rawValue, forKey: "windockThemeStyle") }
+    }
+
     @Published var layoutMode: DeskBarLayoutMode {
         didSet { defaults.set(layoutMode.rawValue, forKey: "layoutMode") }
     }
@@ -253,6 +267,7 @@ class TaskbarSettings: ObservableObject {
         startAtLogin = defaults.object(forKey: "startAtLogin") as? Bool ?? false
         showOnAllMonitors = defaults.object(forKey: "showOnAllMonitors") as? Bool ?? true
         layoutMode = DeskBarLayoutMode(rawValue: defaults.string(forKey: "layoutMode") ?? "") ?? .fullWidth
+        themeStyle = TaskbarThemeStyle(rawValue: defaults.string(forKey: "windockThemeStyle") ?? "") ?? .lightGlass
         enableWindowSwitcher = defaults.object(forKey: "enableWindowSwitcher") as? Bool ?? false
         enableBareCommandLauncher = defaults.object(forKey: "enableBareCommandLauncher") as? Bool ?? false
         appsLauncherShortcut = AppsLauncherShortcut(rawValue: defaults.string(forKey: "appsLauncherShortcut") ?? "") ?? .controlOptionReturn
