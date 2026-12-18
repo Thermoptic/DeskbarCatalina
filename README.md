@@ -6,6 +6,22 @@ This edition is made for people who run Catalina on Macs that Apple no longer su
 
 ![macOS 10.15+](https://img.shields.io/badge/macOS-10.15%2B-blue) ![Swift](https://img.shields.io/badge/Swift-5.3-orange) ![License](https://img.shields.io/badge/license-MIT-green)
 
+## Download
+
+**[⬇ Download DeskBar - Catalina Edition v0.1.0 (.zip, 2 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.1.0.zip)**
+
+1. Unzip it and move **DeskBar.app** to your Applications folder.
+2. **The first time, right-click DeskBar.app and choose Open**, then click **Open** in the dialog. The app is signed with a local certificate, not by Apple, so Gatekeeper blocks a normal double-click the first time.
+3. Grant the Accessibility permission when asked (see [First launch](#first-launch)).
+
+If macOS still refuses to open it, run this once in Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/DeskBar.app
+```
+
+Older and newer builds are in the [releases](releases) folder. You can also build it yourself, see [Install](#install-build-from-source).
+
 ## Requirements
 
 - **macOS 10.15 Catalina or later.** That is the minimum, and the code will not run on Mojave (10.14) or earlier. It is tested on 10.15.7, on both patched (Catalina Patcher) and officially supported Macs.
@@ -66,7 +82,7 @@ Everything below is new compared with the original DeskBar.
 - The long tabs scroll.
 - The Session Manager plugin from the original is turned off. It needs newer macOS versions.
 
-## Install
+## Install (build from source)
 
 ```bash
 git clone https://github.com/Thermoptic/DeskbarCatalina.git
