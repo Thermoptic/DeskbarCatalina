@@ -417,8 +417,10 @@ class TaskbarSettings: ObservableObject {
         }
         dragReorder = defaults.object(forKey: "dragReorder") as? Bool ?? true
         showZoneSeparators = defaults.object(forKey: "windockShowZoneSeparators") as? Bool ?? false
-        activeClickHidesApp = defaults.object(forKey: "windockActiveClickHidesApp") as? Bool ?? false
-        WindowManager.keepsHiddenWindowsInTaskZone = activeClickHidesApp
+        let storedActiveClickHidesApp = defaults.object(forKey: "windockActiveClickHidesApp") as? Bool ?? false
+        activeClickHidesApp = storedActiveClickHidesApp
+        // didSet does not run during init; set it here without touching self.
+        WindowManager.keepsHiddenWindowsInTaskZone = storedActiveClickHidesApp
         thumbnailSize = defaults.object(forKey: "thumbnailSize") as? CGFloat ?? Self.defaultThumbnailSize
         hoverDelay = defaults.object(forKey: "hoverDelay") as? TimeInterval ?? 0.4
         hiddenTrayApps = defaults.dictionary(forKey: "hiddenTrayApps") as? [String: String] ?? [:]
