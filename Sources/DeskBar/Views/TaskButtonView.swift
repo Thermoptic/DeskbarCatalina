@@ -43,6 +43,8 @@ struct TaskButtonPluginMenuConfiguration {
 
 final class TaskButtonView: NSView, NSDraggingSource {
     static let minimumTaskWidth: CGFloat = 56
+    /// WinDock: width of a button when "Show titles" is off: 8 + 24 pt icon + 8.
+    static let iconOnlyTaskWidth: CGFloat = 40
     static let minimumPluginActionTaskWidth: CGFloat = 88
     static let minimumAdaptiveTaskWidth: CGFloat = 32
     static let minimumAdaptivePluginActionTaskWidth: CGFloat = 32
@@ -274,6 +276,11 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private var fullTaskWidth: CGFloat {
+        // WinDock: without titles the button shrinks to the icon instead of keeping max width.
+        guard settings.showTitles || showsPluginActionButton else {
+            return Self.iconOnlyTaskWidth
+        }
+
         guard agentAnnotation != nil else {
             return maxWidth
         }
@@ -335,7 +342,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     ) -> CGFloat {
         let minimumWidth = showsPluginActionButton ? minimumPluginActionTaskWidth : minimumTaskWidth
         guard showsTitles else {
-            return minimumWidth
+            return showsPluginActionButton ? minimumWidth : iconOnlyTaskWidth
         }
 
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1265,7 +1272,10 @@ final class TaskButtonView: NSView, NSDraggingSource {
             return showsPluginActionButton ? Self.minimumAdaptivePluginActionTaskWidth : Self.minimumAdaptiveTaskWidth
         }
 
-        return showsPluginActionButton ? Self.minimumPluginActionTaskWidth : Self.minimumTaskWidth
+        if showsPluginActionButton {
+            return Self.minimumPluginActionTaskWidth
+        }
+        return settings.showTitles ? Self.minimumTaskWidth : Self.iconOnlyTaskWidth
     }
 
     @objc
@@ -1460,6 +1470,12 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private func updateActivityBadge() {
+        // WinDock: an icon-only button has no room for the CPU/RAM badge.
+        guard settings.showTitles else {
+            hideActivityBadge()
+            return
+        }
+
         if settings.enableSessionManagerPlugin, agentAnnotation != nil {
             guard let waiting = waitingDecoration, !showsWaitingInPluginActionButton else {
                 hideActivityBadge()

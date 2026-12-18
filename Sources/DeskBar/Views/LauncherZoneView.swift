@@ -50,6 +50,9 @@ final class LauncherZoneView: NSStackView {
     }
 
     func preferredContentWidth() -> CGFloat {
+        guard !isHidden else {
+            return 0
+        }
         let buttonWidth = Self.preferredWidth(
             forArrangedSubviewsIn: buttonsStackView,
             spacing: buttonsStackView.spacing
@@ -207,6 +210,15 @@ final class LauncherZoneView: NSStackView {
 
             buttonsStackView.addArrangedSubview(buttonView)
         }
+
+        // WinDock: with the Start button hidden and nothing pinned, the zone must collapse
+        // completely. A visible divider next to an empty button stack made the real width
+        // (stack spacing + divider) differ from preferredContentWidth(), and the taskbar's
+        // width planner then flipped between two layouts forever.
+        let hasButtons = !buttonsStackView.arrangedSubviews.isEmpty
+        buttonsStackView.isHidden = !hasButtons
+        dividerView.isHidden = !hasButtons
+        isHidden = !hasButtons
     }
 
     private var localWindows: [WindowInfo] {
