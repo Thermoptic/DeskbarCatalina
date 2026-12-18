@@ -68,7 +68,13 @@ final class SettingsView: NSView {
     private let showAllHiddenTrayAppsButton = NSButton(title: "Show All Hidden Apps", target: nil, action: nil)
     private let groupingModePopupButton = NSPopUpButton()
     private let dragReorderCheckbox = NSButton(checkboxWithTitle: "Drag reorder", target: nil, action: nil)
-    private let activeClickHidesAppCheckbox = NSButton(checkboxWithTitle: "Clicking the active window hides it instantly (instead of minimizing)", target: nil, action: nil)
+    /// WinDock: shortcut for Settings > Shortcuts > Window button > Left click.
+    private let activeClickModeControl = NSSegmentedControl(
+        labels: ["Minimize", "Hide (instant)"],
+        trackingMode: .selectOne,
+        target: nil,
+        action: nil
+    )
     private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (Start button, tray)", target: nil, action: nil)
     private let showOverFullscreenAppsCheckbox = NSButton(checkboxWithTitle: "Show over full-screen apps", target: nil, action: nil)
     private let showOnAllMonitorsCheckbox = NSButton(checkboxWithTitle: "Show on all monitors", target: nil, action: nil)
@@ -191,8 +197,8 @@ final class SettingsView: NSView {
             makeLabeledControlRow(label: "Hover delay", control: hoverDelaySlider),
             makeLabeledControlRow(label: "Window grouping", control: groupingModePopupButton),
             makeCheckboxRow(dragReorderCheckbox),
-            makeCheckboxRow(activeClickHidesAppCheckbox),
-            makeDescriptionLabel("Hiding works like Cmd-H: no animation, and all windows of that app are hidden. The button stays in the taskbar; click it again to bring the app back."),
+            makeLabeledControlRow(label: "Click active window", control: activeClickModeControl),
+            makeDescriptionLabel("Sets the left click on window buttons in the Shortcuts tab. Hide works like Cmd-H: no animation, and all windows of that app are hidden. The button stays in the taskbar; click it again to bring the app back."),
             makeCheckboxRow(flashAttentionIndicatorsCheckbox),
             makeCheckboxRow(showProgressIndicatorsCheckbox),
             makeCheckboxRow(enableActivityModeCheckbox),
@@ -463,8 +469,8 @@ final class SettingsView: NSView {
         dragReorderCheckbox.target = self
         dragReorderCheckbox.action = #selector(dragReorderChanged(_:))
 
-        activeClickHidesAppCheckbox.target = self
-        activeClickHidesAppCheckbox.action = #selector(activeClickHidesAppChanged(_:))
+        activeClickModeControl.target = self
+        activeClickModeControl.action = #selector(activeClickModeChanged(_:))
         showZoneSeparatorsCheckbox.target = self
         showZoneSeparatorsCheckbox.action = #selector(showZoneSeparatorsChanged(_:))
 
@@ -591,6 +597,7 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.updateShortcutPopupButtons()
+                self?.updateActiveClickModeControl()
             }
             .store(in: &cancellables)
 
@@ -795,12 +802,6 @@ final class SettingsView: NSView {
             }
             .store(in: &cancellables)
 
-        settings.$activeClickHidesApp
-            .receive(on: RunLoop.main)
-            .sink { [weak self] value in
-                self?.activeClickHidesAppCheckbox.state = value ? .on : .off
-            }
-            .store(in: &cancellables)
 
         settings.$showZoneSeparators
             .receive(on: RunLoop.main)
@@ -1832,8 +1833,22 @@ final class SettingsView: NSView {
     }
 
     @objc
-    private func activeClickHidesAppChanged(_ sender: NSButton) {
-        settings.activeClickHidesApp = sender.state == .on
+    private func activeClickModeChanged(_ sender: NSSegmentedControl) {
+        let action: TaskbarClickAction = sender.selectedSegment == 1 ? .activateOrHide : .defaultBehavior
+        settings.setClickAction(action, for: .windowButton, .left)
+    }
+
+    /// Minimize when the left click activates/minimizes, Hide for "Activate / hide", and
+    /// neither when another action is chosen in Shortcuts.
+    private func updateActiveClickModeControl() {
+        switch settings.clickAction(.windowButton, .left) {
+        case .defaultBehavior, .activateOrMinimize:
+            activeClickModeControl.selectedSegment = 0
+        case .activateOrHide:
+            activeClickModeControl.selectedSegment = 1
+        default:
+            activeClickModeControl.selectedSegment = -1
+        }
     }
 
     @objc

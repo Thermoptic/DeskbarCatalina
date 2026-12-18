@@ -88,6 +88,7 @@ enum TaskbarClickAction: String, CaseIterable {
     case nothing
     // Window button only
     case activateOrMinimize
+    case activateOrHide       // like activateOrMinimize, but hides the app instantly (Cmd-H)
     case maximizeOrRestore
     case closeWindow
     case minimizeWindow
@@ -187,15 +188,6 @@ class TaskbarSettings: ObservableObject {
 
     @Published var dragReorder: Bool {
         didSet { defaults.set(dragReorder, forKey: "dragReorder") }
-    }
-
-    /// WinDock: clicking the button of the active window hides its app (instant, like Cmd-H)
-    /// instead of minimizing it (animated). The button stays; clicking it again brings it back.
-    @Published var activeClickHidesApp: Bool {
-        didSet {
-            defaults.set(activeClickHidesApp, forKey: "windockActiveClickHidesApp")
-            WindowManager.keepsHiddenWindowsInTaskZone = activeClickHidesApp
-        }
     }
 
     /// WinDock: thin separator lines next to the Start button and the tray. Hidden by default.
@@ -326,7 +318,19 @@ class TaskbarSettings: ObservableObject {
 
     /// WinDock: mouse shortcuts, keyed "target.button" (e.g. "windowButton.middle").
     @Published var clickActions: [String: String] {
-        didSet { defaults.set(clickActions, forKey: "windockClickActions") }
+        didSet {
+            defaults.set(clickActions, forKey: "windockClickActions")
+            WindowManager.keepsHiddenWindowsInTaskZone = Self.usesHideAction(clickActions)
+        }
+    }
+
+    /// True when any window-button click is set to "Activate / hide". Windows of hidden apps
+    /// then keep their (dimmed) button, so a click brings them back.
+    static func usesHideAction(_ clickActions: [String: String]) -> Bool {
+        clickActions.contains { key, value in
+            key.hasPrefix(ClickTarget.windowButton.rawValue + ".") &&
+                value == TaskbarClickAction.activateOrHide.rawValue
+        }
     }
 
     func clickAction(_ target: ClickTarget, _ button: ClickButton) -> TaskbarClickAction {
@@ -429,10 +433,6 @@ class TaskbarSettings: ObservableObject {
         }
         dragReorder = defaults.object(forKey: "dragReorder") as? Bool ?? true
         showZoneSeparators = defaults.object(forKey: "windockShowZoneSeparators") as? Bool ?? false
-        let storedActiveClickHidesApp = defaults.object(forKey: "windockActiveClickHidesApp") as? Bool ?? false
-        activeClickHidesApp = storedActiveClickHidesApp
-        // didSet does not run during init; set it here without touching self.
-        WindowManager.keepsHiddenWindowsInTaskZone = storedActiveClickHidesApp
         thumbnailSize = defaults.object(forKey: "thumbnailSize") as? CGFloat ?? Self.defaultThumbnailSize
         hoverDelay = defaults.object(forKey: "hoverDelay") as? TimeInterval ?? 0.4
         hiddenTrayApps = defaults.dictionary(forKey: "hiddenTrayApps") as? [String: String] ?? [:]
@@ -468,7 +468,18 @@ class TaskbarSettings: ObservableObject {
         themeStyle = TaskbarThemeStyle(rawValue: defaults.string(forKey: "windockThemeStyle") ?? "") ?? .lightGlass
         showStartButton = defaults.object(forKey: "windockShowStartButton") as? Bool ?? true
         showDesktopButton = defaults.object(forKey: "windockShowDesktopButton") as? Bool ?? true
-        clickActions = defaults.dictionary(forKey: "windockClickActions") as? [String: String] ?? [:]
+        var storedClickActions = defaults.dictionary(forKey: "windockClickActions") as? [String: String] ?? [:]
+        // Migrate the old Behavior checkbox "Clicking the active window hides it".
+        let leftClickKey = ClickTarget.windowButton.rawValue + "." + ClickButton.left.rawValue
+        if defaults.object(forKey: "windockActiveClickHidesApp") as? Bool == true,
+           storedClickActions[leftClickKey] == nil {
+            storedClickActions[leftClickKey] = TaskbarClickAction.activateOrHide.rawValue
+            defaults.set(storedClickActions, forKey: "windockClickActions")
+        }
+        defaults.removeObject(forKey: "windockActiveClickHidesApp")
+        clickActions = storedClickActions
+        // didSet does not run during init.
+        WindowManager.keepsHiddenWindowsInTaskZone = Self.usesHideAction(storedClickActions)
         desktopButtonIcon = DesktopButtonIcon(rawValue: defaults.string(forKey: "windockDesktopButtonIcon") ?? "") ?? .desktop
         desktopButtonAction = DesktopButtonAction(rawValue: defaults.string(forKey: "windockDesktopButtonAction") ?? "") ?? .minimizeAll
         showClock = defaults.object(forKey: "windockShowClock") as? Bool ?? true

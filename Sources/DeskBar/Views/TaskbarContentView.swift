@@ -632,9 +632,8 @@ final class TaskbarContentView: NSView {
             }
             .store(in: &cancellables)
 
-        // WinDock: a layout-mode change can keep the same width (Full Width <-> Centered
-        // Tasks), so force a fresh plan instead of relying on a width change.
-        settings.$activeClickHidesApp
+        // WinDock: "Activate / hide" decides whether hidden apps keep their buttons.
+        settings.$clickActions
             .dropFirst()
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -642,6 +641,8 @@ final class TaskbarContentView: NSView {
             }
             .store(in: &cancellables)
 
+        // WinDock: a layout-mode change can keep the same width (Full Width <-> Centered
+        // Tasks), so force a fresh plan instead of relying on a width change.
         settings.$layoutMode
             .dropFirst()
             .receive(on: RunLoop.main)
@@ -2303,7 +2304,7 @@ final class TaskbarContentView: NSView {
         if !windowInfo.isHidden,
            let windowElement = windowElementRaw,
            isFocused {
-            if settings.activeClickHidesApp {
+            if TaskbarClickActions.activationHidesActiveWindow {
                 // Instant, no animation (Cmd-H). The button stays; the next click unhides.
                 application.hide()
             } else {

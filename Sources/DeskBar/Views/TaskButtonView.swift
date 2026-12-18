@@ -601,6 +601,10 @@ final class TaskButtonView: NSView, NSDraggingSource {
             break
         case .activateOrMinimize:
             activationHandler(windowInfo)
+        case .activateOrHide:
+            TaskbarClickActions.activationHidesActiveWindow = true
+            defer { TaskbarClickActions.activationHidesActiveWindow = false }
+            activationHandler(windowInfo)
         case .maximizeOrRestore:
             if windowInfo.isMinimized {
                 activationHandler(windowInfo)   // restore first; the next click maximizes

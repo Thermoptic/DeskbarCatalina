@@ -7,11 +7,15 @@ enum TaskbarClickActions {
     /// Opens DeskBar Settings; set by the taskbar content view.
     static var openSettingsHandler: (() -> Void)?
 
+    /// Set by TaskButtonView for the duration of an "Activate / hide" click, so the taskbar
+    /// hides the active window's app instead of minimizing it.
+    static var activationHidesActiveWindow = false
+
     // MARK: Which actions each target offers
 
     static let windowActions: [TaskbarClickAction] = [
         .defaultBehavior, .nothing,
-        .activateOrMinimize, .maximizeOrRestore, .closeWindow, .minimizeWindow,
+        .activateOrMinimize, .activateOrHide, .maximizeOrRestore, .closeWindow, .minimizeWindow,
         .hideApp, .quitApp, .newWindow, .appExpose, .windowMenu
     ]
 
@@ -74,6 +78,7 @@ enum TaskbarClickActions {
         case .defaultBehavior: return "Default"
         case .nothing: return "Do nothing"
         case .activateOrMinimize: return "Activate / minimize window"
+        case .activateOrHide: return "Activate / hide window (instant)"
         case .maximizeOrRestore: return "Maximize / restore window"
         case .closeWindow: return "Close window"
         case .minimizeWindow: return "Minimize window"
