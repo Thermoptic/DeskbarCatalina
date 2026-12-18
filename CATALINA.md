@@ -5,20 +5,15 @@ Det här är en fork av [rajeshgoli/deskbar](https://github.com/rajeshgoli/deskb
 ## Krav
 
 - macOS **10.15.4 eller senare** (det kräver Xcode 12.4)
-- **Xcode 12.4**: ladda ner från <https://developer.apple.com/download/all/> (logga in med ditt Apple-ID och sök på "Xcode 12.4"). Öppna Xcode en gång efter installationen och godkänn licensen.
-- Kontrollera i Terminal:
-
-```bash
-sudo xcode-select -s /Applications/Xcode.app
-swift --version   # ska visa Swift version 5.3.x
-```
+- **Command Line Tools** (räcker, hela Xcode behövs inte): kör `xcode-select --install` i Terminal.
+- Kontrollera: `swift --version` ska visa Swift version 5.3.x.
 
 ## Bygga och köra
 
 ```bash
 git clone -b catalina https://github.com/Thermoptic/DeskbarCatalina.git
 cd DeskbarCatalina
-swift build -c release
+bash scripts/build-catalina.sh
 bash scripts/package.sh
 ditto .build/release/DeskBar.app /Applications/DeskBar.app
 open /Applications/DeskBar.app
@@ -27,6 +22,8 @@ open /Applications/DeskBar.app
 `package.sh` varnar om att appen är ad-hoc-signerad. Det är väntat: se "Signering" nedan.
 
 **Om bygget misslyckas:** kopiera de rader som innehåller `error:` och skicka dem till Claude. Omvandlingen gjordes utan tillgång till en Swift 5.3-kompilator, så några rättningsvändor är troliga.
+
+`build-catalina.sh` anropar `swiftc` direkt. `swift build` (SwiftPM) fungerar inte med bara Command Line Tools på Catalina: det avbryter med `unable to find utility "xctest"`. Har du hela Xcode 12.4 installerat fungerar även `swift build -c release`.
 
 ## Behörigheter vid första start
 
