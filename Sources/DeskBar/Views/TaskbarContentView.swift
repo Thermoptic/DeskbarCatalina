@@ -691,7 +691,7 @@ final class TaskbarContentView: NSView {
         // actually gets task buttons. Virtual SM agent tabs inherit their terminal window's
         // minimized state, so the same predicate partitions them correctly.
         let knownWindows = smScopedWindows(baseWindows: baseKnownWindows)
-        let scopedWindows = knownWindows.filter(WindowManager.belongsInTaskZone)
+        let scopedWindows = knownWindows.filter(WindowManager.hasTaskButton)
         let screen = ScreenGeometry.screen(for: displayID)
         let shouldGroupWindows = self.shouldGroupWindows(scopedWindows)
         if shouldGroupWindows {
@@ -769,7 +769,7 @@ final class TaskbarContentView: NSView {
     /// The windows that actually get task buttons: known windows, SM agent tabs resolved, minus
     /// anything parked in the tray.
     private func scopedTaskZoneWindows() -> [WindowInfo] {
-        smScopedWindows(baseWindows: scopedKnownWindows()).filter(WindowManager.belongsInTaskZone)
+        smScopedWindows(baseWindows: scopedKnownWindows()).filter(WindowManager.hasTaskButton)
     }
 
     private func smScopedWindows(baseWindows: [WindowInfo]) -> [WindowInfo] {

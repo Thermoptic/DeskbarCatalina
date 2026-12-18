@@ -326,7 +326,23 @@ final class WindowManager: ObservableObject {
     }
 
     static func belongsInMinimizedTray(_ window: WindowInfo) -> Bool {
-        window.isMinimized && !window.isHidden
+        // WinDock: minimized windows keep their (dimmed) task button instead of
+        // moving to a tray icon, so nothing is parked in the minimized tray.
+        guard !keepsMinimizedWindowsInTaskZone else {
+            return false
+        }
+        return window.isMinimized && !window.isHidden
+    }
+
+    /// WinDock: Windows-style taskbar, where a minimized window keeps its button in place.
+    static let keepsMinimizedWindowsInTaskZone = true
+
+    /// Windows that get a task button: everything visible, plus minimized windows in WinDock.
+    static func hasTaskButton(_ window: WindowInfo) -> Bool {
+        if keepsMinimizedWindowsInTaskZone {
+            return !window.isHidden
+        }
+        return belongsInTaskZone(window)
     }
 
     func visibleWindows(on screen: NSScreen) -> [WindowInfo] {
