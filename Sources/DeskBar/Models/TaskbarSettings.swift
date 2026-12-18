@@ -324,6 +324,14 @@ class TaskbarSettings: ObservableObject {
         }
     }
 
+    /// WinDock: mouse shortcuts on first launch. Anything not listed is "Default".
+    static let defaultClickActions: [String: String] = [
+        ClickTarget.emptyArea.rawValue + "." + ClickButton.middle.rawValue: TaskbarClickAction.hideAllApps.rawValue,
+        ClickTarget.emptyArea.rawValue + "." + ClickButton.doubleClick.rawValue: TaskbarClickAction.hideOtherApps.rawValue,
+        ClickTarget.startButton.rawValue + "." + ClickButton.middle.rawValue: TaskbarClickAction.missionControl.rawValue,
+        ClickTarget.startButton.rawValue + "." + ClickButton.right.rawValue: TaskbarClickAction.launchpad.rawValue
+    ]
+
     /// True when any window-button click is set to "Activate / hide". Windows of hidden apps
     /// then keep their (dimmed) button, so a click brings them back.
     static func usesHideAction(_ clickActions: [String: String]) -> Bool {
@@ -465,10 +473,11 @@ class TaskbarSettings: ObservableObject {
         startAtLogin = defaults.object(forKey: "startAtLogin") as? Bool ?? false
         showOnAllMonitors = defaults.object(forKey: "showOnAllMonitors") as? Bool ?? true
         layoutMode = DeskBarLayoutMode(rawValue: defaults.string(forKey: "layoutMode") ?? "") ?? .fullWidth
-        themeStyle = TaskbarThemeStyle(rawValue: defaults.string(forKey: "windockThemeStyle") ?? "") ?? .lightGlass
+        themeStyle = TaskbarThemeStyle(rawValue: defaults.string(forKey: "windockThemeStyle") ?? "") ?? .macOSGray
         showStartButton = defaults.object(forKey: "windockShowStartButton") as? Bool ?? true
         showDesktopButton = defaults.object(forKey: "windockShowDesktopButton") as? Bool ?? true
-        var storedClickActions = defaults.dictionary(forKey: "windockClickActions") as? [String: String] ?? [:]
+        var storedClickActions = defaults.dictionary(forKey: "windockClickActions") as? [String: String]
+            ?? Self.defaultClickActions
         // Migrate the old Behavior checkbox "Clicking the active window hides it".
         let leftClickKey = ClickTarget.windowButton.rawValue + "." + ClickButton.left.rawValue
         if defaults.object(forKey: "windockActiveClickHidesApp") as? Bool == true,
@@ -488,9 +497,9 @@ class TaskbarSettings: ObservableObject {
         clockFontSize = CGFloat(defaults.object(forKey: "windockClockFontSize") as? Double ?? 12)
         clockShowDate = defaults.object(forKey: "windockClockShowDate") as? Bool ?? false
         clockDateFormat = ClockDateFormat(rawValue: defaults.string(forKey: "windockClockDateFormat") ?? "") ?? .isoDate
-        startButtonIcon = StartButtonIcon(rawValue: defaults.string(forKey: "windockStartButtonIcon") ?? "") ?? .launchpad
+        startButtonIcon = StartButtonIcon(rawValue: defaults.string(forKey: "windockStartButtonIcon") ?? "") ?? .appleLogo
         startButtonCustomIconPath = defaults.string(forKey: "windockStartButtonCustomIconPath")
-        startButtonAction = StartButtonAction(rawValue: defaults.string(forKey: "windockStartButtonAction") ?? "") ?? .launchpad
+        startButtonAction = StartButtonAction(rawValue: defaults.string(forKey: "windockStartButtonAction") ?? "") ?? .applicationsMenu
         enableWindowSwitcher = defaults.object(forKey: "enableWindowSwitcher") as? Bool ?? false
         enableBareCommandLauncher = defaults.object(forKey: "enableBareCommandLauncher") as? Bool ?? false
         appsLauncherShortcut = AppsLauncherShortcut(rawValue: defaults.string(forKey: "appsLauncherShortcut") ?? "") ?? .controlOptionReturn
