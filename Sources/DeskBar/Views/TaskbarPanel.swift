@@ -17,6 +17,8 @@ final class TaskbarPanel: NSPanel {
     private let chromeShadowView: NSView
     private let visualEffectView: NSVisualEffectView
     private let themeBackgroundView = TaskbarThemeBackgroundView(frame: .zero)
+    /// Inner light rim, 1 px inside the outer outline (Dock style).
+    private let innerRimView = NSView(frame: .zero)
     private var isUpdatingChromeLayout = false
     private weak var hostedView: NSView?
     private var cancellables = Set<AnyCancellable>()
@@ -77,6 +79,11 @@ final class TaskbarPanel: NSPanel {
         themeBackgroundView.frame = visualEffectView.bounds
         themeBackgroundView.autoresizingMask = [.width, .height]
         visualEffectView.addSubview(themeBackgroundView)
+        innerRimView.wantsLayer = true
+        innerRimView.layer?.backgroundColor = NSColor.clear.cgColor
+        innerRimView.frame = visualEffectView.bounds.insetBy(dx: TaskbarTheme.outlineWidth, dy: TaskbarTheme.outlineWidth)
+        innerRimView.autoresizingMask = [.width, .height]
+        visualEffectView.addSubview(innerRimView)
         chromeShadowView.addSubview(visualEffectView)
         rootView.addSubview(chromeShadowView)
         rootView.chromeView = chromeShadowView
@@ -121,8 +128,24 @@ final class TaskbarPanel: NSPanel {
         visualEffectView.material = TaskbarTheme.backgroundMaterial(for: style)
         visualEffectView.appearance = TaskbarTheme.appearance(for: style)
         themeBackgroundView.apply(TaskbarTheme.backgroundGradient(for: style))
-        visualEffectView.layer?.borderWidth = TaskbarTheme.outlineWidth
+        applyOutline(cornerRadius: visualEffectView.layer?.cornerRadius ?? 0)
+    }
+
+    /// Dark outer hairline plus light inner rim, like the Catalina Dock.
+    private func applyOutline(cornerRadius: CGFloat) {
+        let style = settings.themeStyle
+        let width = TaskbarTheme.outlineWidth
+        visualEffectView.layer?.borderWidth = width
         visualEffectView.layer?.borderColor = visualEffectView.resolvedCGColor(TaskbarTheme.outlineColor(for: style))
+
+        let rimFrame = visualEffectView.bounds.insetBy(dx: width, dy: width)
+        if !Self.framesApproximatelyEqual(innerRimView.frame, rimFrame) {
+            innerRimView.frame = rimFrame
+        }
+        innerRimView.layer?.cornerRadius = max(0, cornerRadius - width)
+        innerRimView.layer?.cornerCurve = .continuous
+        innerRimView.layer?.borderWidth = width
+        innerRimView.layer?.borderColor = visualEffectView.resolvedCGColor(TaskbarTheme.innerRimColor(for: style))
     }
 
     func setContentSubview(_ view: NSView) {
@@ -285,9 +308,8 @@ final class TaskbarPanel: NSPanel {
         visualEffectView.layer?.cornerRadius = cornerRadius
         visualEffectView.layer?.cornerCurve = .continuous
         visualEffectView.layer?.masksToBounds = usesGlassChrome
-        // WinDock: thin outline per theme. In full-width mode only the top edge is on screen.
-        visualEffectView.layer?.borderWidth = TaskbarTheme.outlineWidth
-        visualEffectView.layer?.borderColor = visualEffectView.resolvedCGColor(TaskbarTheme.outlineColor(for: settings.themeStyle))
+        // WinDock: outline per theme. In full-width mode only the top edge is on screen.
+        applyOutline(cornerRadius: cornerRadius)
     }
 
     private func scheduleFrameNormalization(to frame: NSRect) {

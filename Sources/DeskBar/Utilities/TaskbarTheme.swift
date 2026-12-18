@@ -39,17 +39,36 @@ enum TaskbarTheme {
 
     static let outlineWidth: CGFloat = 1
 
+    /// Outer hairline, drawn on the bar's edge. Like the Catalina Dock: a dark outline
+    /// that separates the bar from the wallpaper.
     static func outlineColor(for style: TaskbarThemeStyle) -> NSColor {
         switch style {
         case .lightGlass:
             return NSColor(name: nil) { appearance in
                 if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
-                    return NSColor(white: 1, alpha: 0.18)
+                    return NSColor(white: 0, alpha: 0.55)
                 }
-                return NSColor(white: 1, alpha: 0.65)   // light rim, as on the Dock
+                return NSColor(white: 0, alpha: 0.22)
             }
         case .macOSGray:
             return NSColor(calibratedWhite: 0.69, alpha: 1)  // title-bar separator grey
+        case .darkGlass:
+            return NSColor(white: 0, alpha: 0.5)
+        }
+    }
+
+    /// Inner highlight, 1 px inside the outline. The Dock has a faint light rim here.
+    static func innerRimColor(for style: TaskbarThemeStyle) -> NSColor {
+        switch style {
+        case .lightGlass:
+            return NSColor(name: nil) { appearance in
+                if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
+                    return NSColor(white: 1, alpha: 0.14)
+                }
+                return NSColor(white: 1, alpha: 0.35)
+            }
+        case .macOSGray:
+            return NSColor(white: 1, alpha: 0.55)  // title-bar top highlight
         case .darkGlass:
             return NSColor(white: 1, alpha: 0.12)
         }
