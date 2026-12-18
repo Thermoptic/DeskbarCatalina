@@ -2116,12 +2116,50 @@ final class TaskbarContentView: NSView {
             return
         }
 
-        if let windowElement = matchingWindowElement(for: windowInfo, application: application) {
+        let windowElementRaw = matchingWindowElement(for: windowInfo, application: application)
+
+        // WinDock: clicking the button of the window that already has focus minimizes it,
+        // like the Windows taskbar. The taskbar panel is non-activating, so the clicked
+        // window's app is still frontmost here.
+        if !windowInfo.isHidden,
+           let windowElement = windowElementRaw,
+           isFocusedWindow(windowElement, of: application) {
+            _ = AXUIElementSetAttributeValue(
+                windowElement,
+                kAXMinimizedAttribute as CFString,
+                kCFBooleanTrue
+            )
+            return
+        }
+
+        if let windowElement = windowElementRaw {
             accessibilityService.raiseAndActivate(element: windowElement, app: application)
         } else {
             // Fallback: no AX element found, activate all windows
             application.activate(options: .activateAllWindows)
         }
+    }
+
+    /// True when `application` is frontmost and `element` is its focused window.
+    private func isFocusedWindow(_ element: AXUIElement, of application: NSRunningApplication) -> Bool {
+        guard application.processIdentifier == NSWorkspace.shared.frontmostApplication?.processIdentifier else {
+            return false
+        }
+
+        let applicationElement = AXUIElementCreateApplication(application.processIdentifier)
+        var focusedWindowRaw: CFTypeRef?
+        guard
+            AXUIElementCopyAttributeValue(
+                applicationElement,
+                kAXFocusedWindowAttribute as CFString,
+                &focusedWindowRaw
+            ) == .success,
+            let focusedWindow = focusedWindowRaw
+        else {
+            return false
+        }
+
+        return CFEqual(focusedWindow, element)
     }
 
     private func activateOrphanWindowApplication(_ windowInfo: WindowInfo) {
