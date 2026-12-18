@@ -335,8 +335,10 @@ final class TaskbarPanel: NSPanel {
 }
 
 private extension DeskBarLayoutMode {
+    /// WinDock: only Compact Glass shrinks the bar. "Centered Tasks" (.compact) is a
+    /// full-width bar whose task buttons are centered; TaskbarContentView does the centering.
     var usesCompactWidth: Bool {
-        self == .compact || self == .compactGlass
+        self == .compactGlass
     }
 
     var usesGlassChrome: Bool {

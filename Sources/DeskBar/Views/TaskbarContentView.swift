@@ -232,6 +232,18 @@ final class TaskbarContentView: NSView {
         return ceil(max(contentWidth, 1))
     }
 
+    // WinDock: re-plan as soon as the panel resizes the content (e.g. after a layout-mode
+    // switch); waiting for the next layout pass left stale widths, so the tray, clock and
+    // desktop button could be missing in full-width mode.
+    override func setFrameSize(_ newSize: NSSize) {
+        let widthChanged = abs(newSize.width - frame.width) >= 0.5
+        super.setFrameSize(newSize)
+        if widthChanged {
+            needsLayout = true
+            scheduleResponsiveWidthUpdate()
+        }
+    }
+
     override func layout() {
         super.layout()
         let contentWidth = availableContentWidth
@@ -613,6 +625,22 @@ final class TaskbarContentView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.scheduleRebuildTaskZone()
+            }
+            .store(in: &cancellables)
+
+        // WinDock: a layout-mode change can keep the same width (Full Width <-> Centered
+        // Tasks), so force a fresh plan instead of relying on a width change.
+        settings.$layoutMode
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self = self else {
+                    return
+                }
+                self.lastAppliedTaskZoneContainerWidth = nil
+                self.needsLayout = true
+                self.scheduleResponsiveWidthUpdate()
+                self.schedulePreferredWidthNotification()
             }
             .store(in: &cancellables)
 
@@ -1712,7 +1740,9 @@ final class TaskbarContentView: NSView {
             contentWidth: contentWidth,
             usesAdaptiveTaskLayout: usesAdaptiveTaskLayout
         )
-        let usesTaskZoneEdgeSpacers = Self.shouldShowTaskZoneEdgeSpacers(
+        // WinDock: "Centered Tasks" always centers the task buttons between the Start button
+        // and the right-hand zones (the equal-width edge spacers do the centering).
+        let usesTaskZoneEdgeSpacers = settings.layoutMode == .compact || Self.shouldShowTaskZoneEdgeSpacers(
             contentWidth: contentWidth,
             usesAdaptiveTaskLayout: usesAdaptiveTaskLayout
         )
