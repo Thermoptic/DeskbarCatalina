@@ -1185,7 +1185,9 @@ final class WindowManager: ObservableObject {
         Set(
             Dictionary(grouping: windows, by: \.pid)
                 .compactMap { pid, appWindows in
-                    appWindows.contains(where: { !$0.isMinimized && !$0.isHidden }) ? pid : nil
+                    // WinDock: an app whose window has a task button (also minimized or hidden
+                    // windows, depending on settings) is not a tray app.
+                    appWindows.contains(where: hasTaskButton) ? pid : nil
                 }
         )
     }
@@ -1193,7 +1195,7 @@ final class WindowManager: ObservableObject {
     static func visibleWindowBundleIdentifiers(from windows: [WindowInfo]) -> Set<String> {
         Set(
             windows.compactMap { window in
-                guard !window.isMinimized, !window.isHidden else {
+                guard hasTaskButton(window) else {
                     return nil
                 }
 

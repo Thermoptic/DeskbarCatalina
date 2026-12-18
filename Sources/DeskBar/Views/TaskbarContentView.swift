@@ -1836,6 +1836,7 @@ final class TaskbarContentView: NSView {
             context.duration = 0
             context.allowsImplicitAnimation = false
             taskZoneContainerWidthConstraint?.constant = taskZoneContainerWidth
+            clusterSpacerEqualWidthConstraint?.constant = centeredTasksOffset(containerWidth: taskZoneContainerWidth)
             zonesStackView.edgeInsets = zoneEdgeInsets(usesCompactOuterInsets: usesCompactOuterInsets)
             runningAppTrayView.setVisibleApplicationCapacity(
                 trayVisibleApplicationCapacity,
@@ -2052,17 +2053,28 @@ final class TaskbarContentView: NSView {
             return
         }
 
-        var offset: CGFloat = 0
-        if settings.layoutMode == .compact, taskZoneContainer.superview != nil {
-            let containerFrame = convert(taskZoneContainer.bounds, from: taskZoneContainer)
-            let leftGap = containerFrame.minX - bounds.minX
-            let rightGap = bounds.maxX - containerFrame.maxX
-            offset = (rightGap - leftGap).rounded()
-        }
-
+        let offset = centeredTasksOffset(containerWidth: taskZoneContainerWidthConstraint?.constant)
         if abs(constraint.constant - offset) >= 0.5 {
             constraint.constant = offset
         }
+    }
+
+    /// Offset for the leading spacer that puts the task buttons in the middle of the screen.
+    /// Computed from the *planned* container width, so a tray icon appearing or disappearing
+    /// moves the offset in the same pass as the width (no visible jump). The left edge of the
+    /// container (insets + Start button) does not change when the tray changes.
+    private func centeredTasksOffset(containerWidth: CGFloat?) -> CGFloat {
+        guard settings.layoutMode == .compact,
+              taskZoneContainer.superview != nil,
+              let containerWidth = containerWidth,
+              containerWidth > 0 else {
+            return 0
+        }
+
+        let containerFrame = convert(taskZoneContainer.bounds, from: taskZoneContainer)
+        let leftGap = containerFrame.minX - bounds.minX
+        // rightGap - leftGap, with rightGap = width - leftGap - containerWidth
+        return (bounds.width - containerWidth - 2 * leftGap).rounded()
     }
 
     private func setTaskZoneEdgeSpacersVisible(_ isVisible: Bool) {
