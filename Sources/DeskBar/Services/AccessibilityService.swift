@@ -134,6 +134,7 @@ final class AccessibilityService {
 
     @discardableResult
     func raiseAndActivate(element: AXUIElement, app: NSRunningApplication) -> Bool {
+        WinDockLog.log("raiseAndActivate \(app.localizedName ?? "?") (pid \(app.processIdentifier))")
         cancelDelayedActivationWorkItems()
         let requestID = UUID()
         activationRequestID = requestID
@@ -165,20 +166,6 @@ final class AccessibilityService {
         return didFocus || didActivate
     }
 
-    /// WinDock: minimize a window from its taskbar button. Cancels any delayed
-    /// re-focus still pending from an earlier activation, which would otherwise
-    /// un-minimize the window right after it was minimized.
-    @discardableResult
-    func minimize(element: AXUIElement) -> Bool {
-        cancelDelayedActivationWorkItems()
-        activationRequestID = UUID()
-        return AXUIElementSetAttributeValue(
-            element,
-            kAXMinimizedAttribute as CFString,
-            kCFBooleanTrue
-        ) == .success
-    }
-
     private func scheduleDelayedActivationRefocus(
         after delay: TimeInterval,
         requestID: UUID,
@@ -205,6 +192,7 @@ final class AccessibilityService {
                 return
             }
 
+            WinDockLog.log("delayed refocus fires after \(delay) s for \(app.localizedName ?? "?")")
             _ = self.focusAndRaise(element: element, app: app)
         }
 
@@ -387,12 +375,15 @@ final class AccessibilityService {
         return didFocus
     }
 
+    /// WinDock: also cancels delayed re-focus work left by an earlier activation,
+    /// which would otherwise un-minimize the window right after it was minimized.
     func minimize(element: AXUIElement) {
-        _ = AXUIElementSetAttributeValue(
-            element,
-            kAXMinimizedAttribute as CFString,
-            kCFBooleanTrue
-        )
+        cancelDelayedActivationWorkItems()
+        activationRequestID = UUID()
+        let result = WinDockLog.timed("AX set minimized", threshold: 0) {
+            AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
+        }
+        WinDockLog.log("minimize -> AX result \(result.rawValue)")
     }
 
     func close(element: AXUIElement) {

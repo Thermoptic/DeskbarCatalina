@@ -2116,14 +2116,22 @@ final class TaskbarContentView: NSView {
             return
         }
 
-        let windowElementRaw = matchingWindowElement(for: windowInfo, application: application)
+        let windowElementRaw = WinDockLog.timed("matchingWindowElement", threshold: 0) {
+            matchingWindowElement(for: windowInfo, application: application)
+        }
+        WinDockLog.log("activate: element found=\(windowElementRaw != nil) frontmost=\(NSWorkspace.shared.frontmostApplication?.localizedName ?? "nil")")
 
         // WinDock: clicking the button of the window that already has focus minimizes it,
         // like the Windows taskbar. The taskbar panel is non-activating, so the clicked
         // window's app is still frontmost here.
+        let isFocused = windowElementRaw.map { element in
+            WinDockLog.timed("isFocusedWindow", threshold: 0) { isFocusedWindow(element, of: application) }
+        } ?? false
+        WinDockLog.log("activate: isFocused=\(isFocused) -> \(isFocused && !windowInfo.isHidden ? "MINIMIZE" : "raise")")
+
         if !windowInfo.isHidden,
            let windowElement = windowElementRaw,
-           isFocusedWindow(windowElement, of: application) {
+           isFocused {
             accessibilityService.minimize(element: windowElement)
             return
         }
@@ -2172,6 +2180,7 @@ final class TaskbarContentView: NSView {
     }
 
     private func unminimize(windowInfo: WindowInfo, application: NSRunningApplication) {
+        WinDockLog.log("unminimize \(windowInfo.appName) \"\(windowInfo.title)\"")
         guard let windowElement = matchingWindowElement(for: windowInfo, application: application) else {
             application.activate(options: .activateAllWindows)
             return

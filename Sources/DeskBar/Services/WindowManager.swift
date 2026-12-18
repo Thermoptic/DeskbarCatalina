@@ -145,6 +145,13 @@ final class WindowManager: ObservableObject {
     }
 
     func refresh(forceDerivedState: Bool = true) {
+        let refreshBegin = Date()
+        defer {
+            let duration = Date().timeIntervalSince(refreshBegin)
+            if duration >= 0.1 {
+                WinDockLog.log(String(format: "SLOW WindowManager.refresh: %.3f s", duration))
+            }
+        }
         let runningApplications = NSWorkspace.shared.runningApplications
         let allApplicationsByPID = Dictionary(
             preservingFirstValues: runningApplications.map { ($0.processIdentifier, $0) }

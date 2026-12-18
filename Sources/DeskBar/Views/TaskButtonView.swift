@@ -539,6 +539,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
             return
         }
 
+        WinDockLog.log("click: \(windowInfo.appName) \"\(windowInfo.title)\" minimized=\(windowInfo.isMinimized)")
         activationHandler(windowInfo)
     }
 
