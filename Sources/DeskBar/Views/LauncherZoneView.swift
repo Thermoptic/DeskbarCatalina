@@ -102,6 +102,15 @@ final class LauncherZoneView: NSStackView {
             }
             .store(in: &cancellables)
 
+        settings.$showStartButton
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.scheduleRebuild()
+            }
+            .store(in: &cancellables)
+
         pinnedAppManager.$pinnedApps
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -162,7 +171,9 @@ final class LauncherZoneView: NSStackView {
             view.removeFromSuperview()
         }
 
-        buttonsStackView.addArrangedSubview(AppsLauncherButtonView())
+        if settings.showStartButton {
+            buttonsStackView.addArrangedSubview(AppsLauncherButtonView(settings: settings))
+        }
 
         let runningApplicationsByBundleIdentifier: [String: NSRunningApplication] =
             NSWorkspace.shared.runningApplications.reduce(into: [:]) { result, application in

@@ -30,6 +30,26 @@ enum TaskbarThemeStyle: String, CaseIterable {
     case darkGlass
 }
 
+/// WinDock: icon shown on the Start button (leftmost taskbar button).
+enum StartButtonIcon: String, CaseIterable {
+    case launchpad
+    case fourSquares
+    case dotGrid
+    case custom
+}
+
+/// WinDock: what the Start button opens.
+enum StartButtonAction: String, CaseIterable {
+    case launchpad
+    case applicationsMenu
+    case applicationsFolder
+    case spotlight
+    case missionControl
+    case showDesktop
+    case homeFolder
+    case systemPreferences
+}
+
 enum SystemResourceWidgetLocation: String, CaseIterable {
     case taskbar
     case menuBar
@@ -175,6 +195,23 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(showOnAllMonitors, forKey: "showOnAllMonitors") }
     }
 
+    @Published var showStartButton: Bool {
+        didSet { defaults.set(showStartButton, forKey: "windockShowStartButton") }
+    }
+
+    @Published var startButtonIcon: StartButtonIcon {
+        didSet { defaults.set(startButtonIcon.rawValue, forKey: "windockStartButtonIcon") }
+    }
+
+    /// Image file used when `startButtonIcon == .custom`.
+    @Published var startButtonCustomIconPath: String? {
+        didSet { defaults.set(startButtonCustomIconPath, forKey: "windockStartButtonCustomIconPath") }
+    }
+
+    @Published var startButtonAction: StartButtonAction {
+        didSet { defaults.set(startButtonAction.rawValue, forKey: "windockStartButtonAction") }
+    }
+
     @Published var themeStyle: TaskbarThemeStyle {
         didSet { defaults.set(themeStyle.rawValue, forKey: "windockThemeStyle") }
     }
@@ -268,6 +305,10 @@ class TaskbarSettings: ObservableObject {
         showOnAllMonitors = defaults.object(forKey: "showOnAllMonitors") as? Bool ?? true
         layoutMode = DeskBarLayoutMode(rawValue: defaults.string(forKey: "layoutMode") ?? "") ?? .fullWidth
         themeStyle = TaskbarThemeStyle(rawValue: defaults.string(forKey: "windockThemeStyle") ?? "") ?? .lightGlass
+        showStartButton = defaults.object(forKey: "windockShowStartButton") as? Bool ?? true
+        startButtonIcon = StartButtonIcon(rawValue: defaults.string(forKey: "windockStartButtonIcon") ?? "") ?? .launchpad
+        startButtonCustomIconPath = defaults.string(forKey: "windockStartButtonCustomIconPath")
+        startButtonAction = StartButtonAction(rawValue: defaults.string(forKey: "windockStartButtonAction") ?? "") ?? .launchpad
         enableWindowSwitcher = defaults.object(forKey: "enableWindowSwitcher") as? Bool ?? false
         enableBareCommandLauncher = defaults.object(forKey: "enableBareCommandLauncher") as? Bool ?? false
         appsLauncherShortcut = AppsLauncherShortcut(rawValue: defaults.string(forKey: "appsLauncherShortcut") ?? "") ?? .controlOptionReturn

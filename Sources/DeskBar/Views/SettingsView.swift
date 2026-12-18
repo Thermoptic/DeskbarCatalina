@@ -32,6 +32,11 @@ final class SettingsView: NSView {
     private let taskbarHeightSlider = NSSlider(value: 40, minValue: 32, maxValue: 60, target: nil, action: nil)
     private let layoutModePopupButton = NSPopUpButton()
     private let themeStylePopupButton = NSPopUpButton()
+    // WinDock: Start button tab.
+    private let showStartButtonCheckbox = NSButton(checkboxWithTitle: "Show Start button", target: nil, action: nil)
+    private let startButtonIconPopupButton = NSPopUpButton()
+    private let chooseStartButtonImageButton = NSButton(title: "Choose Image…", target: nil, action: nil)
+    private let startButtonActionPopupButton = NSPopUpButton()
     /// WinDock: popup order of the themes.
     private let themeStyleOptions: [(TaskbarThemeStyle, String)] = [
         (.lightGlass, "Light glass (Dock)"),
@@ -124,6 +129,8 @@ final class SettingsView: NSView {
         dockModePopupButton.addItems(withTitles: ["Independent", "Auto-Hide Dock", "Hide Dock"])
         layoutModePopupButton.addItems(withTitles: ["Full Width", "Full Width Glass", "Compact Centered", "Compact Glass"])
         themeStylePopupButton.addItems(withTitles: themeStyleOptions.map { $0.1 })
+        startButtonIconPopupButton.addItems(withTitles: StartButtonIcon.allCases.map { StartButton.title(for: $0) })
+        startButtonActionPopupButton.addItems(withTitles: StartButtonAction.allCases.map { StartButton.title(for: $0) })
         appsLauncherShortcutPopupButton.addItems(withTitles: ["Control-Option-Return", "Option-Space", "Control-Option-Space", "Tap Command"])
         systemResourceWidgetLocationPopupButton.addItems(withTitles: ["DeskBar Taskbar", "Menu Bar"])
         configureWidgetDisplayPopupButton()
@@ -194,6 +201,18 @@ final class SettingsView: NSView {
             makeCheckboxRow(showSessionManagerActionButtonCheckbox)
         ])
 
+        let startButtonTab = NSTabViewItem(identifier: "startButton")
+        startButtonTab.label = "Start"
+        let startButtonDescription = NSTextField(wrappingLabelWithString: "The Start button is the leftmost taskbar button. Right-click it for a quick way to change what it opens.")
+        startButtonDescription.textColor = .secondaryLabelColor
+        startButtonTab.view = makeFormView(rows: [
+            makeCheckboxRow(showStartButtonCheckbox),
+            makeLabeledControlRow(label: "Icon", control: startButtonIconPopupButton),
+            makeButtonRow(chooseStartButtonImageButton),
+            makeLabeledControlRow(label: "Opens", control: startButtonActionPopupButton),
+            startButtonDescription
+        ])
+
         let launcherTab = NSTabViewItem(identifier: "launcher")
         launcherTab.label = "Launcher"
         launcherTab.view = makeLauncherView()
@@ -214,7 +233,7 @@ final class SettingsView: NSView {
 
         // WinDock: the Plugins tab (Session Manager) is not shown.
         _ = pluginsTab
-        let visibleTabs = [generalTab, appearanceTab, behaviorTab, widgetsTab, launcherTab, trayTab, blacklistTab]
+        let visibleTabs = [generalTab, appearanceTab, startButtonTab, behaviorTab, widgetsTab, launcherTab, trayTab, blacklistTab]
         visibleTabs.forEach(tabView.addTabViewItem)
     }
 
@@ -346,6 +365,14 @@ final class SettingsView: NSView {
         layoutModePopupButton.action = #selector(layoutModeChanged(_:))
         themeStylePopupButton.target = self
         themeStylePopupButton.action = #selector(themeStyleChanged(_:))
+        showStartButtonCheckbox.target = self
+        showStartButtonCheckbox.action = #selector(showStartButtonChanged(_:))
+        startButtonIconPopupButton.target = self
+        startButtonIconPopupButton.action = #selector(startButtonIconChanged(_:))
+        chooseStartButtonImageButton.target = self
+        chooseStartButtonImageButton.action = #selector(chooseStartButtonImage(_:))
+        startButtonActionPopupButton.target = self
+        startButtonActionPopupButton.action = #selector(startButtonActionChanged(_:))
 
         titleFontSizeSlider.target = self
         titleFontSizeSlider.action = #selector(titleFontSizeChanged(_:))
@@ -490,6 +517,36 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.taskbarHeightSlider.doubleValue = Double(value)
+            }
+            .store(in: &cancellables)
+
+        settings.$showStartButton
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                self?.showStartButtonCheckbox.state = value ? .on : .off
+                self?.startButtonIconPopupButton.isEnabled = value
+                self?.chooseStartButtonImageButton.isEnabled = value
+                self?.startButtonActionPopupButton.isEnabled = value
+            }
+            .store(in: &cancellables)
+
+        settings.$startButtonIcon
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                guard let index = StartButtonIcon.allCases.firstIndex(of: value) else {
+                    return
+                }
+                self?.startButtonIconPopupButton.selectItem(at: index)
+            }
+            .store(in: &cancellables)
+
+        settings.$startButtonAction
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                guard let index = StartButtonAction.allCases.firstIndex(of: value) else {
+                    return
+                }
+                self?.startButtonActionPopupButton.selectItem(at: index)
             }
             .store(in: &cancellables)
 
@@ -1268,6 +1325,57 @@ final class SettingsView: NSView {
     @objc
     private func taskbarHeightChanged(_ sender: NSSlider) {
         settings.taskbarHeight = CGFloat(sender.doubleValue)
+    }
+
+    @objc
+    private func showStartButtonChanged(_ sender: NSButton) {
+        settings.showStartButton = sender.state == .on
+    }
+
+    @objc
+    private func startButtonIconChanged(_ sender: NSPopUpButton) {
+        let icons = StartButtonIcon.allCases
+        guard icons.indices.contains(sender.indexOfSelectedItem) else {
+            return
+        }
+        let icon = icons[sender.indexOfSelectedItem]
+        if icon == .custom {
+            // Picking "Custom image…" asks for the file; cancelling keeps the old icon.
+            if !pickStartButtonImage(), let index = icons.firstIndex(of: settings.startButtonIcon) {
+                sender.selectItem(at: index)
+            }
+            return
+        }
+        settings.startButtonIcon = icon
+    }
+
+    @objc
+    private func chooseStartButtonImage(_ sender: Any?) {
+        _ = pickStartButtonImage()
+    }
+
+    /// Shows an open panel for the Start button image. Returns true when one was chosen.
+    private func pickStartButtonImage() -> Bool {
+        let panel = NSOpenPanel()
+        panel.title = "Choose a Start button image"
+        panel.allowedFileTypes = ["png", "jpg", "jpeg", "icns", "tif", "tiff", "pdf", "gif", "heic"]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url, NSImage(contentsOf: url) != nil else {
+            return false
+        }
+        settings.startButtonCustomIconPath = url.path
+        settings.startButtonIcon = .custom
+        return true
+    }
+
+    @objc
+    private func startButtonActionChanged(_ sender: NSPopUpButton) {
+        let actions = StartButtonAction.allCases
+        guard actions.indices.contains(sender.indexOfSelectedItem) else {
+            return
+        }
+        settings.startButtonAction = actions[sender.indexOfSelectedItem]
     }
 
     @objc

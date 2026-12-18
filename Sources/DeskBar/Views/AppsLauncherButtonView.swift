@@ -1,6 +1,10 @@
 import AppKit
+import Combine
 
+/// WinDock: the Start button. Icon and action come from Settings > Start button.
 final class AppsLauncherButtonView: NSView {
+    private let settings: TaskbarSettings
+    private var cancellables = Set<AnyCancellable>()
     private let iconView = NSImageView()
     private var trackingAreaRef: NSTrackingArea?
     private var isHovered = false {
@@ -9,16 +13,33 @@ final class AppsLauncherButtonView: NSView {
         }
     }
 
-    init() {
+    init(settings: TaskbarSettings) {
+        self.settings = settings
         super.init(frame: .zero)
 
         translatesAutoresizingMaskIntoConstraints = false
         wantsLayer = true
         layer?.cornerRadius = 8
-        toolTip = "Apps"
 
         configureSubviews()
         updateBackgroundColor()
+        updateIconAndToolTip()
+
+        Publishers.Merge3(
+            settings.$startButtonIcon.map { _ in () },
+            settings.$startButtonCustomIconPath.map { _ in () },
+            settings.$startButtonAction.map { _ in () }
+        )
+        .receive(on: RunLoop.main)
+        .sink { [weak self] _ in
+            self?.updateIconAndToolTip()
+        }
+        .store(in: &cancellables)
+    }
+
+    private func updateIconAndToolTip() {
+        iconView.image = StartButton.icon(for: settings)
+        toolTip = StartButton.title(for: settings.startButtonAction)
     }
 
     @available(*, unavailable)
@@ -64,7 +85,7 @@ final class AppsLauncherButtonView: NSView {
         }
 
         IconClickFeedback.show(on: iconView)
-        openAppsLauncher()
+        StartButton.perform(settings.startButtonAction, from: self)
     }
 
     override func rightMouseDown(with event: NSEvent) {
@@ -75,7 +96,6 @@ final class AppsLauncherButtonView: NSView {
         iconView.translatesAutoresizingMaskIntoConstraints = false
         iconView.wantsLayer = true
         iconView.imageScaling = .scaleProportionallyUpOrDown
-        iconView.image = launcherIcon()
 
         addSubview(iconView)
 
@@ -90,25 +110,47 @@ final class AppsLauncherButtonView: NSView {
         ])
     }
 
-    private func openAppsLauncher() {
-        AppsLauncher.open()
-    }
-
-    private func launcherIcon() -> NSImage? {
-        AppsLauncher.icon()
-    }
-
     private func showContextMenu(with event: NSEvent) {
         let menu = NSMenu()
-        let openItem = NSMenuItem(title: "Open Apps", action: #selector(openAppsFromMenu(_:)), keyEquivalent: "")
-        openItem.target = self
-        menu.addItem(openItem)
+        menu.autoenablesItems = false
+
+        let header = NSMenuItem(title: "Start button opens", action: nil, keyEquivalent: "")
+        header.isEnabled = false
+        menu.addItem(header)
+
+        for action in StartButtonAction.allCases {
+            let item = NSMenuItem(
+                title: StartButton.title(for: action),
+                action: #selector(chooseAction(_:)),
+                keyEquivalent: ""
+            )
+            item.target = self
+            item.representedObject = action.rawValue
+            item.state = action == settings.startButtonAction ? .on : .off
+            item.indentationLevel = 1
+            menu.addItem(item)
+        }
+
+        menu.addItem(.separator())
+        let hideItem = NSMenuItem(title: "Hide Start Button", action: #selector(hideStartButton(_:)), keyEquivalent: "")
+        hideItem.target = self
+        menu.addItem(hideItem)
+
         NSMenu.popUpContextMenu(menu, with: event, for: self)
     }
 
     @objc
-    private func openAppsFromMenu(_ sender: Any?) {
-        openAppsLauncher()
+    private func chooseAction(_ sender: NSMenuItem) {
+        guard let rawValue = sender.representedObject as? String,
+              let action = StartButtonAction(rawValue: rawValue) else {
+            return
+        }
+        settings.startButtonAction = action
+    }
+
+    @objc
+    private func hideStartButton(_ sender: Any?) {
+        settings.showStartButton = false
     }
 
     private func updateBackgroundColor() {

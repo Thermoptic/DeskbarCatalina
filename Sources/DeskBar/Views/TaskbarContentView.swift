@@ -39,8 +39,12 @@ final class TaskbarContentView: NSView {
     static let minimumResponsiveContentWidth: CGFloat = 320
     static let compactOuterInsetContentWidthThreshold: CGFloat = 2200
     static let compactTrailingOverflowGuardWidth: CGFloat = 16
-    private let regularZoneEdgeInsets = NSEdgeInsets(top: 6, left: 10, bottom: 6, right: 10)
-    private let compactZoneEdgeInsets = NSEdgeInsets(top: 6, left: 0, bottom: 6, right: 0)
+    // WinDock: the outer margin never drops to zero, so the Start button and the
+    // rightmost tray icon keep clear of the screen edges.
+    private static let regularOuterInset: CGFloat = 12
+    private static let compactOuterInset: CGFloat = 8
+    private let regularZoneEdgeInsets = NSEdgeInsets(top: 6, left: TaskbarContentView.regularOuterInset, bottom: 6, right: TaskbarContentView.regularOuterInset)
+    private let compactZoneEdgeInsets = NSEdgeInsets(top: 6, left: TaskbarContentView.compactOuterInset, bottom: 6, right: TaskbarContentView.compactOuterInset)
 
     private let pinnedAppManager: PinnedAppManager
     private let thumbnailService: ThumbnailService?
@@ -1738,7 +1742,7 @@ final class TaskbarContentView: NSView {
 
     private func zoneEdgeInsets(usesCompactOuterInsets: Bool) -> NSEdgeInsets {
         let verticalInset = max(0, floor((settings.taskbarHeight - minimumZoneContentHeight) / 2))
-        let horizontalInset: CGFloat = usesCompactOuterInsets ? 0 : 10
+        let horizontalInset: CGFloat = usesCompactOuterInsets ? Self.compactOuterInset : Self.regularOuterInset
         return NSEdgeInsets(
             top: verticalInset,
             left: horizontalInset,
