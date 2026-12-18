@@ -57,6 +57,7 @@ final class RunningAppTrayView: NSStackView {
         translatesAutoresizingMaskIntoConstraints = false
 
         configureDividerView()
+        bindDividerVisibility()
         configureIconsStackView()
         configureOverflowButton()
         bindState()
@@ -66,6 +67,17 @@ final class RunningAppTrayView: NSStackView {
     @available(*, unavailable)
     required init(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    /// WinDock: the line keeps its place in the layout (so widths never change); the
+    /// "Show separator lines" setting only makes it visible or invisible.
+    private func bindDividerVisibility() {
+        settings.$showZoneSeparators
+            .receive(on: RunLoop.main)
+            .sink { [weak self] isVisible in
+                self?.dividerView.alphaValue = isVisible ? 1 : 0
+            }
+            .store(in: &cancellables)
     }
 
     private func configureDividerView() {

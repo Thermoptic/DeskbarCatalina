@@ -571,9 +571,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
             case .left, .doubleClick:
                 activationHandler(windowInfo)
             case .middle:
-                if settings.middleClickCloses {
-                    closeWindow(nil)
-                }
+                closeWindow(nil)   // choose "Do nothing" in Settings > Shortcuts to turn this off
             case .right:
                 NSMenu.popUpContextMenu(makeContextMenu(), with: event, for: self)
             }

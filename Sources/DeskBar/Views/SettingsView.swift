@@ -67,7 +67,7 @@ final class SettingsView: NSView {
     private let showAllHiddenTrayAppsButton = NSButton(title: "Show All Hidden Apps", target: nil, action: nil)
     private let groupingModePopupButton = NSPopUpButton()
     private let dragReorderCheckbox = NSButton(checkboxWithTitle: "Drag reorder", target: nil, action: nil)
-    private let middleClickClosesCheckbox = NSButton(checkboxWithTitle: "Middle-click closes", target: nil, action: nil)
+    private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (Start button, tray)", target: nil, action: nil)
     private let showOverFullscreenAppsCheckbox = NSButton(checkboxWithTitle: "Show over full-screen apps", target: nil, action: nil)
     private let showOnAllMonitorsCheckbox = NSButton(checkboxWithTitle: "Show on all monitors", target: nil, action: nil)
     private let flashAttentionIndicatorsCheckbox = NSButton(checkboxWithTitle: "Flash apps that want attention", target: nil, action: nil)
@@ -175,6 +175,7 @@ final class SettingsView: NSView {
             makeLabeledControlRow(label: "Title font size", control: titleFontSizeSlider),
             makeLabeledControlRow(label: "Max task width", control: maxTaskWidthSlider),
             makeCheckboxRow(showTitlesCheckbox),
+            makeCheckboxRow(showZoneSeparatorsCheckbox),
             makeLabeledControlRow(label: "Thumbnail size", control: thumbnailSizeSlider),
             makeButtonRow(resetAppearanceSlidersButton)
         ])
@@ -187,7 +188,6 @@ final class SettingsView: NSView {
             makeLabeledControlRow(label: "Hover delay", control: hoverDelaySlider),
             makeLabeledControlRow(label: "Window grouping", control: groupingModePopupButton),
             makeCheckboxRow(dragReorderCheckbox),
-            makeCheckboxRow(middleClickClosesCheckbox),
             makeCheckboxRow(flashAttentionIndicatorsCheckbox),
             makeCheckboxRow(showProgressIndicatorsCheckbox),
             makeCheckboxRow(enableActivityModeCheckbox),
@@ -450,8 +450,8 @@ final class SettingsView: NSView {
         dragReorderCheckbox.target = self
         dragReorderCheckbox.action = #selector(dragReorderChanged(_:))
 
-        middleClickClosesCheckbox.target = self
-        middleClickClosesCheckbox.action = #selector(middleClickClosesChanged(_:))
+        showZoneSeparatorsCheckbox.target = self
+        showZoneSeparatorsCheckbox.action = #selector(showZoneSeparatorsChanged(_:))
 
         showOverFullscreenAppsCheckbox.target = self
         showOverFullscreenAppsCheckbox.action = #selector(showOverFullscreenAppsChanged(_:))
@@ -773,10 +773,10 @@ final class SettingsView: NSView {
             }
             .store(in: &cancellables)
 
-        settings.$middleClickCloses
+        settings.$showZoneSeparators
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
-                self?.middleClickClosesCheckbox.state = value ? .on : .off
+                self?.showZoneSeparatorsCheckbox.state = value ? .on : .off
             }
             .store(in: &cancellables)
 
@@ -1080,20 +1080,25 @@ final class SettingsView: NSView {
         return row
     }
 
-    private func makeLabeledControlRow(label: String, control: NSControl) -> NSView {
+    private func makeLabeledControlRow(
+        label: String,
+        control: NSControl,
+        labelWidth: CGFloat = 160,
+        controlWidth: CGFloat = 220
+    ) -> NSView {
         let textLabel = NSTextField(labelWithString: label)
         textLabel.alignment = .left
 
         control.setContentHuggingPriority(.defaultLow, for: .horizontal)
         control.translatesAutoresizingMaskIntoConstraints = false
-        control.widthAnchor.constraint(equalToConstant: 220).isActive = true
+        control.widthAnchor.constraint(equalToConstant: controlWidth).isActive = true
 
         let row = NSStackView(views: [textLabel, control])
         row.orientation = .horizontal
         row.alignment = .centerY
         row.distribution = .fill
         row.spacing = 12
-        textLabel.widthAnchor.constraint(equalToConstant: 160).isActive = true
+        textLabel.widthAnchor.constraint(equalToConstant: labelWidth).isActive = true
         return row
     }
 
@@ -1536,7 +1541,12 @@ final class SettingsView: NSView {
                 popup.target = self
                 popup.action = #selector(shortcutChanged(_:))
                 shortcutPopupButtons[key] = popup
-                rows.append(makeLabeledControlRow(label: TaskbarClickActions.title(for: button), control: popup))
+                rows.append(makeLabeledControlRow(
+                    label: TaskbarClickActions.title(for: button),
+                    control: popup,
+                    labelWidth: 110,
+                    controlWidth: 330
+                ))
             }
         }
         rows.append(makeDescriptionLabel("\"Default\" keeps DeskBar's built-in behaviour. \"Maximize / restore\" fills the screen above the taskbar; do it again to restore the window. Lock screen and Spotlight use the standard macOS keyboard shortcuts."))
@@ -1773,8 +1783,8 @@ final class SettingsView: NSView {
     }
 
     @objc
-    private func middleClickClosesChanged(_ sender: NSButton) {
-        settings.middleClickCloses = sender.state == .on
+    private func showZoneSeparatorsChanged(_ sender: NSButton) {
+        settings.showZoneSeparators = sender.state == .on
     }
 
     @objc

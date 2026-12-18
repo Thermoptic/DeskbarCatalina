@@ -60,7 +60,7 @@ enum TaskbarClickActions {
         }
         switch (target, button) {
         case (.windowButton, .left): return "Default (activate / minimize)"
-        case (.windowButton, .middle): return "Default (close if enabled in Behavior)"
+        case (.windowButton, .middle): return "Default (close window)"
         case (.windowButton, .right): return "Default (window menu)"
         case (.emptyArea, .right): return "Default (DeskBar menu)"
         case (.startButton, .left): return "Default (Start button action)"
