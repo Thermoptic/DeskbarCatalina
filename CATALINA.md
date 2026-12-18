@@ -32,7 +32,13 @@ open /Applications/DeskBar.app
 
 ## Signering
 
-Med ad-hoc-signering frågar macOS om behörigheterna igen efter varje ombyggnad. Det löser du genom att skapa ett eget självsignerat certifikat. Följ "Code signing" i README.md och fyll i `config/signing.env`.
+Kör en gång, efter första lyckade bygget:
+
+```bash
+bash scripts/setup-signing.sh
+```
+
+Skriptet skapar certifikatet "WinDock Local Signing" i din nyckelring och fyller i `config/signing.env`. Ge sedan DeskBar Hjälpmedel-behörighet en sista gång. Därefter behåller macOS behörigheten när du bygger om. Frågar macOS om codesign får använda nyckeln, klicka **Tillåt alltid**.
 
 ## Vad som ändrats jämfört med deskbar
 

@@ -42,7 +42,9 @@ if [[ -z "$SIGN_IDENTITY" || "$SIGN_IDENTITY" == "-" ]]; then
   ADHOC_REASON="no persistent signing identity is configured"
 elif ! [[ "$SIGN_IDENTITY" =~ ^[0-9A-F]{40}$ ]]; then
   fail "DESKBAR_SIGN_IDENTITY must be the uppercase 40-hex fingerprint from 'security find-identity -v -p codesigning' (got: $SIGN_IDENTITY)"
-elif ! security find-identity -v -p codesigning 2>/dev/null | grep -Eq "^[[:space:]]*[0-9]+\) $SIGN_IDENTITY "; then
+# No -v: a self-signed certificate is "not trusted" and -v would hide it, yet it signs fine
+# and TCC matches it by its certificate hash (see scripts/setup-signing.sh).
+elif ! security find-identity -p codesigning 2>/dev/null | grep -Eq "^[[:space:]]*[0-9]+\) $SIGN_IDENTITY "; then
   ADHOC_REASON="signing identity $SIGN_IDENTITY is not a valid usable codesigning identity in this keychain"
 fi
 if [[ -n "$ADHOC_REASON" && "$REQUIRE_SIGNING" != "0" ]]; then
