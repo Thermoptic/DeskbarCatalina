@@ -47,7 +47,10 @@ final class TaskButtonView: NSView, NSDraggingSource {
     static let minimumAdaptiveTaskWidth: CGFloat = 32
     static let minimumAdaptivePluginActionTaskWidth: CGFloat = 32
     private static let minimumInlinePluginActionTaskWidth: CGFloat = 72
-    private static var activeHoverView: TaskButtonView?
+    /// Weak: a strong static reference let `activeHoverView = nil` release a removed button
+    /// whose deinit then touched this same variable, a fatal exclusivity conflict
+    /// ("Fatal access conflict detected") seen on Catalina.
+    private static weak var activeHoverView: TaskButtonView?
 
     /// Memoizes `NSString.size(withAttributes:)` results. Title measurement is
     /// the dominant per-button cost during a task-zone rebuild (the String→
@@ -430,11 +433,9 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     deinit {
-        cancelHoverPreview()
-
-        if TaskButtonView.activeHoverView === self {
-            TaskButtonView.activeHoverView = nil
-        }
+        // `activeHoverView` is weak, so it already reads nil for a deallocating view.
+        hoverWorkItem?.cancel()
+        thumbnailPopover.close()
     }
 
     override var intrinsicContentSize: NSSize {
