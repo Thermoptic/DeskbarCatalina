@@ -55,6 +55,16 @@ Skriptet skapar certifikatet "WinDock Local Signing" i din nyckelring och fyller
 | `Info.plist`: `LSMinimumSystemVersion` 10.15 | |
 | `config/signing.env`: originalförfattarens certifikat borttaget | Finns bara på hans dator |
 
+## Felsökning
+
+Starta med loggning (kräver att Terminal har Hjälpmedel-behörighet):
+
+```bash
+WINDOCK_DEBUG=1 ./.build/release/DeskBar.app/Contents/MacOS/DeskBar 2>&1 | tee windock.log
+```
+
+Kraschrapporter finns i `~/Library/Logs/DiagnosticReports/DeskBar*`.
+
 ## Att testa extra noga på Catalina
 
 - Fönsterknappar: klicka för att aktivera, minimera och återställa

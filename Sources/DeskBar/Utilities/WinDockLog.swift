@@ -1,9 +1,10 @@
 import Foundation
 
-/// Temporary diagnostics for the Catalina port. Prints timestamped lines to
-/// stderr (visible when DeskBar is started from Terminal) and to Console.app.
+/// Diagnostics for the Catalina port: timestamped lines on stderr, visible when
+/// DeskBar is started from Terminal. Off unless WINDOCK_DEBUG=1 is set:
+///   WINDOCK_DEBUG=1 ./.build/release/DeskBar.app/Contents/MacOS/DeskBar 2>&1 | tee windock.log
 enum WinDockLog {
-    static var isEnabled = true
+    static var isEnabled = ProcessInfo.processInfo.environment["WINDOCK_DEBUG"] == "1"
 
     private static let start = Date()
 
