@@ -700,6 +700,20 @@ final class TaskbarContentView: NSView {
             }
             .store(in: &cancellables)
 
+        settings.$taskIconSize
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self = self else {
+                    return
+                }
+                self.lastAppliedTaskZoneContainerWidth = nil
+                self.needsLayout = true
+                self.scheduleResponsiveWidthUpdate()
+                self.schedulePreferredWidthNotification()
+            }
+            .store(in: &cancellables)
+
         settings.$maxTaskWidth
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in

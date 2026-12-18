@@ -151,6 +151,7 @@ enum AppsLauncherShortcut: String, CaseIterable {
 class TaskbarSettings: ObservableObject {
     static let defaultTaskbarHeight: CGFloat = 40
     static let defaultTitleFontSize: CGFloat = 12
+    static let defaultTaskIconSize: CGFloat = 24
     static let defaultMaxTaskWidth: CGFloat = 200
     static let defaultThumbnailSize: CGFloat = 200
 
@@ -158,6 +159,14 @@ class TaskbarSettings: ObservableObject {
 
     @Published var taskbarHeight: CGFloat {
         didSet { defaults.set(taskbarHeight, forKey: "taskbarHeight") }
+    }
+
+    /// WinDock: size of the app icon on window buttons (16-32 pt).
+    @Published var taskIconSize: CGFloat {
+        didSet {
+            defaults.set(taskIconSize, forKey: "windockTaskIconSize")
+            TaskButtonView.iconSize = taskIconSize
+        }
     }
 
     @Published var titleFontSize: CGFloat {
@@ -405,6 +414,9 @@ class TaskbarSettings: ObservableObject {
         self.defaults = defaults
         taskbarHeight = defaults.object(forKey: "taskbarHeight") as? CGFloat ?? Self.defaultTaskbarHeight
         titleFontSize = defaults.object(forKey: "titleFontSize") as? CGFloat ?? Self.defaultTitleFontSize
+        let storedTaskIconSize = min(32, max(16, defaults.object(forKey: "windockTaskIconSize") as? CGFloat ?? Self.defaultTaskIconSize))
+        taskIconSize = storedTaskIconSize
+        TaskButtonView.iconSize = storedTaskIconSize
         maxTaskWidth = defaults.object(forKey: "maxTaskWidth") as? CGFloat ?? Self.defaultMaxTaskWidth
         showTitles = defaults.object(forKey: "showTitles") as? Bool ?? true
         if let rawValue = defaults.string(forKey: "groupingMode"),
@@ -510,6 +522,7 @@ class TaskbarSettings: ObservableObject {
     func resetAppearanceSlidersToDefaults() {
         taskbarHeight = Self.defaultTaskbarHeight
         titleFontSize = Self.defaultTitleFontSize
+        taskIconSize = Self.defaultTaskIconSize
         maxTaskWidth = Self.defaultMaxTaskWidth
         thumbnailSize = Self.defaultThumbnailSize
     }

@@ -57,6 +57,7 @@ final class SettingsView: NSView {
         (.darkGlass, "Dark glass")
     ]
     private let titleFontSizeSlider = NSSlider(value: 12, minValue: 8, maxValue: 18, target: nil, action: nil)
+    private let taskIconSizeSlider = NSSlider(value: 24, minValue: 16, maxValue: 32, target: nil, action: nil)
     private let maxTaskWidthSlider = NSSlider(value: 200, minValue: 100, maxValue: 400, target: nil, action: nil)
     private let showTitlesCheckbox = NSButton(checkboxWithTitle: "Show titles", target: nil, action: nil)
     private let thumbnailSizeSlider = NSSlider(value: 200, minValue: 100, maxValue: 400, target: nil, action: nil)
@@ -174,6 +175,7 @@ final class SettingsView: NSView {
             makeLabeledControlRow(label: "DeskBar layout", control: layoutModePopupButton),
             makeLabeledControlRow(label: "Taskbar height", control: taskbarHeightSlider),
             makeLabeledControlRow(label: "Title font size", control: titleFontSizeSlider),
+            makeLabeledControlRow(label: "Icon size", control: taskIconSizeSlider),
             makeLabeledControlRow(label: "Max task width", control: maxTaskWidthSlider),
             makeCheckboxRow(showTitlesCheckbox),
             makeCheckboxRow(showZoneSeparatorsCheckbox),
@@ -206,33 +208,37 @@ final class SettingsView: NSView {
         // WinDock: Start button and Clock live here too; the tab scrolls because it is
         // taller than the settings window. Session Manager widget rows were removed.
         widgetsTab.view = makeScrollableFormView(rows: [
-            makeSectionHeader("Start button"),
-            makeCheckboxRow(showStartButtonCheckbox),
-            makeLabeledControlRow(label: "Icon", control: startButtonIconPopupButton),
-            makeButtonRow(chooseStartButtonImageButton),
-            makeLabeledControlRow(label: "Opens", control: startButtonActionPopupButton),
-            makeDescriptionLabel("Right-click the Start button for a quick way to change what it opens."),
-            makeSectionHeader("Clock"),
-            makeCheckboxRow(showClockCheckbox),
-            makeLabeledControlRow(label: "Time format", control: clockTimeFormatPopupButton),
-            makeLabeledControlRow(label: "Font", control: clockFontPopupButton),
-            makeLabeledControlRow(label: "Font size", control: clockFontSizeSlider),
-            makeCheckboxRow(clockShowDateCheckbox),
-            makeLabeledControlRow(label: "Date format", control: clockDateFormatPopupButton),
-            makeDescriptionLabel("Click the clock to open Calendar."),
-            makeSectionHeader("Desktop button"),
-            makeCheckboxRow(showDesktopButtonCheckbox),
-            makeLabeledControlRow(label: "Icon", control: desktopButtonIconPopupButton),
-            makeLabeledControlRow(label: "On click", control: desktopButtonActionPopupButton),
-            makeDescriptionLabel("Minimize and hide work as a toggle: click again to bring the windows back. Right-click the button to change what it does."),
-            makeSectionHeader("System resources"),
-            makeCheckboxRow(showSystemResourceWidgetCheckbox),
-            makeLabeledControlRow(label: "Location", control: systemResourceWidgetLocationPopupButton),
-            makeLabeledControlRow(label: "Show on", control: systemResourceWidgetDisplayPopupButton),
-            makeCheckboxRow(showSystemResourceMemoryMetricCheckbox),
-            makeCheckboxRow(showSystemResourceCPUMetricCheckbox),
-            makeCheckboxRow(showSystemResourceGPUMetricCheckbox),
-            makeCheckboxRow(showSystemResourceNetworkMetricCheckbox)
+            makeGroup("Start button", rows: [
+                makeCheckboxRow(showStartButtonCheckbox),
+                makeLabeledControlRow(label: "Icon", control: startButtonIconPopupButton),
+                makeButtonRow(chooseStartButtonImageButton),
+                makeLabeledControlRow(label: "Opens", control: startButtonActionPopupButton),
+                makeDescriptionLabel("Right-click the Start button for a quick way to change what it opens.")
+            ]),
+            makeGroup("Clock", rows: [
+                makeCheckboxRow(showClockCheckbox),
+                makeLabeledControlRow(label: "Time format", control: clockTimeFormatPopupButton),
+                makeLabeledControlRow(label: "Font", control: clockFontPopupButton),
+                makeLabeledControlRow(label: "Font size", control: clockFontSizeSlider),
+                makeCheckboxRow(clockShowDateCheckbox),
+                makeLabeledControlRow(label: "Date format", control: clockDateFormatPopupButton),
+                makeDescriptionLabel("Click the clock to open Calendar.")
+            ]),
+            makeGroup("Desktop button", rows: [
+                makeCheckboxRow(showDesktopButtonCheckbox),
+                makeLabeledControlRow(label: "Icon", control: desktopButtonIconPopupButton),
+                makeLabeledControlRow(label: "On click", control: desktopButtonActionPopupButton),
+                makeDescriptionLabel("Minimize and hide work as a toggle: click again to bring the windows back. Right-click the button to change what it does.")
+            ]),
+            makeGroup("System resources", rows: [
+                makeCheckboxRow(showSystemResourceWidgetCheckbox),
+                makeLabeledControlRow(label: "Location", control: systemResourceWidgetLocationPopupButton),
+                makeLabeledControlRow(label: "Show on", control: systemResourceWidgetDisplayPopupButton),
+                makeCheckboxRow(showSystemResourceMemoryMetricCheckbox),
+                makeCheckboxRow(showSystemResourceCPUMetricCheckbox),
+                makeCheckboxRow(showSystemResourceGPUMetricCheckbox),
+                makeCheckboxRow(showSystemResourceNetworkMetricCheckbox)
+            ])
         ])
 
         let pluginsTab = NSTabViewItem(identifier: "plugins")
@@ -429,6 +435,10 @@ final class SettingsView: NSView {
         startButtonActionPopupButton.target = self
         startButtonActionPopupButton.action = #selector(startButtonActionChanged(_:))
 
+        taskIconSizeSlider.target = self
+        taskIconSizeSlider.action = #selector(taskIconSizeChanged(_:))
+        taskIconSizeSlider.numberOfTickMarks = 5
+        taskIconSizeSlider.allowsTickMarkValuesOnly = true
         titleFontSizeSlider.target = self
         titleFontSizeSlider.action = #selector(titleFontSizeChanged(_:))
 
@@ -723,6 +733,13 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.titleFontSizeSlider.doubleValue = Double(value)
+            }
+            .store(in: &cancellables)
+
+        settings.$taskIconSize
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                self?.taskIconSizeSlider.doubleValue = Double(value)
             }
             .store(in: &cancellables)
 
@@ -1026,6 +1043,7 @@ final class SettingsView: NSView {
         stackView.translatesAutoresizingMaskIntoConstraints = false
 
         container.addSubview(stackView)
+        stretchGroupBoxes(in: stackView)
         NSLayoutConstraint.activate([
             stackView.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
             stackView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
@@ -1044,6 +1062,8 @@ final class SettingsView: NSView {
         stackView.distribution = .fill
         stackView.spacing = 12
         stackView.translatesAutoresizingMaskIntoConstraints = false
+
+        stretchGroupBoxes(in: stackView)
 
         let documentView = SettingsFlippedView()
         documentView.translatesAutoresizingMaskIntoConstraints = false
@@ -1070,6 +1090,17 @@ final class SettingsView: NSView {
         return scrollView
     }
 
+    private func makeGroup(_ title: String, rows: [NSView]) -> NSView {
+        SettingsGroupBox(title: title, rows: rows)
+    }
+
+    /// Group boxes fill the form's width; other rows keep their natural width.
+    private func stretchGroupBoxes(in stackView: NSStackView) {
+        for view in stackView.arrangedSubviews where view is SettingsGroupBox {
+            view.widthAnchor.constraint(equalTo: stackView.widthAnchor).isActive = true
+        }
+    }
+
     private func makeSectionHeader(_ title: String) -> NSView {
         let label = NSTextField(labelWithString: title)
         label.font = NSFont.boldSystemFont(ofSize: 13)
@@ -1079,7 +1110,7 @@ final class SettingsView: NSView {
     private func makeDescriptionLabel(_ text: String) -> NSView {
         let label = NSTextField(wrappingLabelWithString: text)
         label.textColor = .secondaryLabelColor
-        label.preferredMaxLayoutWidth = 560
+        label.preferredMaxLayoutWidth = 500
         return label
     }
 
@@ -1541,7 +1572,7 @@ final class SettingsView: NSView {
     private func makeShortcutRows() -> [NSView] {
         var rows: [NSView] = []
         for target in ClickTarget.allCases {
-            rows.append(makeSectionHeader(TaskbarClickActions.title(for: target)))
+            var groupRows: [NSView] = []
             let actions = TaskbarClickActions.actions(for: target)
             for button in TaskbarClickActions.buttons(for: target) {
                 let popup = NSPopUpButton()
@@ -1553,13 +1584,14 @@ final class SettingsView: NSView {
                 popup.target = self
                 popup.action = #selector(shortcutChanged(_:))
                 shortcutPopupButtons[key] = popup
-                rows.append(makeLabeledControlRow(
+                groupRows.append(makeLabeledControlRow(
                     label: TaskbarClickActions.title(for: button),
                     control: popup,
                     labelWidth: 110,
                     controlWidth: 330
                 ))
             }
+            rows.append(makeGroup(TaskbarClickActions.title(for: target), rows: groupRows))
         }
         rows.append(makeDescriptionLabel("\"Default\" keeps DeskBar's built-in behaviour. \"Maximize / restore\" fills the screen above the taskbar; do it again to restore the window. Lock screen and Spotlight use the standard macOS keyboard shortcuts."))
         return rows
@@ -1735,6 +1767,11 @@ final class SettingsView: NSView {
         default:
             settings.layoutMode = .fullWidth
         }
+    }
+
+    @objc
+    private func taskIconSizeChanged(_ sender: NSSlider) {
+        settings.taskIconSize = CGFloat(sender.doubleValue.rounded())
     }
 
     @objc
@@ -2098,6 +2135,53 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
 }
 
 /// Top-down coordinates so a scrolled settings form starts at the top.
+/// WinDock: a rounded box with a light background that groups related settings
+/// (one per widget / click target). Stretched to the form's width.
+private final class SettingsGroupBox: NSBox {
+    init(title: String, rows: [NSView]) {
+        super.init(frame: .zero)
+        boxType = .custom
+        titlePosition = .noTitle
+        cornerRadius = 8
+        borderWidth = 1
+        borderColor = NSColor.separatorColor
+        fillColor = NSColor(name: nil) { appearance in
+            if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
+                return NSColor(white: 1, alpha: 0.05)
+            }
+            return NSColor(white: 1, alpha: 0.55)
+        }
+        contentViewMargins = NSSize(width: 14, height: 12)
+        translatesAutoresizingMaskIntoConstraints = false
+
+        let titleLabel = NSTextField(labelWithString: title)
+        titleLabel.font = NSFont.boldSystemFont(ofSize: 13)
+
+        let stackView = NSStackView(views: [titleLabel as NSView] + rows)
+        stackView.orientation = .vertical
+        stackView.alignment = .leading
+        stackView.distribution = .fill
+        stackView.spacing = 10
+        stackView.setCustomSpacing(12, after: titleLabel)
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+
+        let content = NSView()
+        content.addSubview(stackView)
+        NSLayoutConstraint.activate([
+            stackView.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            stackView.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor),
+            stackView.topAnchor.constraint(equalTo: content.topAnchor),
+            stackView.bottomAnchor.constraint(equalTo: content.bottomAnchor)
+        ])
+        contentView = content
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
 private final class SettingsFlippedView: NSView {
     override var isFlipped: Bool {
         true

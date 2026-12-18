@@ -44,7 +44,18 @@ struct TaskButtonPluginMenuConfiguration {
 final class TaskButtonView: NSView, NSDraggingSource {
     static let minimumTaskWidth: CGFloat = 56
     /// WinDock: width of a button when "Show titles" is off: 8 + 24 pt icon + 8.
-    static let iconOnlyTaskWidth: CGFloat = 40
+    /// WinDock: icon size from Settings > Appearance (kept static so the width planner's
+    /// static helpers can use it).
+    static var iconSize: CGFloat = 24
+    static var iconOnlyTaskWidth: CGFloat {
+        max(40, iconSize + 16)
+    }
+    /// Extra button width a larger icon needs compared with the original 24 pt icon.
+    static var extraIconWidth: CGFloat {
+        iconSize - 24
+    }
+    private var iconWidthConstraint: NSLayoutConstraint?
+    private var iconHeightConstraint: NSLayoutConstraint?
     static let minimumPluginActionTaskWidth: CGFloat = 88
     static let minimumAdaptiveTaskWidth: CGFloat = 32
     static let minimumAdaptivePluginActionTaskWidth: CGFloat = 32
@@ -271,6 +282,17 @@ final class TaskButtonView: NSView, NSDraggingSource {
         return .normal
     }
 
+    private func iconSizeConstraints() -> (width: NSLayoutConstraint, height: NSLayoutConstraint) {
+        if let width = iconWidthConstraint, let height = iconHeightConstraint {
+            return (width, height)
+        }
+        let width = iconView.widthAnchor.constraint(equalToConstant: Self.iconSize)
+        let height = iconView.heightAnchor.constraint(equalToConstant: Self.iconSize)
+        iconWidthConstraint = width
+        iconHeightConstraint = height
+        return (width, height)
+    }
+
     var preferredTaskWidth: CGFloat {
         usesAdaptiveWidth ? adaptiveTaskWidth : fullTaskWidth
     }
@@ -292,7 +314,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
 
         let font = titleLabel.font ?? NSFont.systemFont(ofSize: settings.titleFontSize)
         let textWidth = Self.measuredTextWidth(friendlyName, font: font)
-        let extraWidth: CGFloat = showsPluginActionButton ? 106 : 76
+        let extraWidth: CGFloat = (showsPluginActionButton ? 106 : 76) + Self.extraIconWidth
         return min(max(maxWidth, ceil(textWidth + extraWidth + waitingActionExtraWidth)), 340)
     }
 
@@ -347,7 +369,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
 
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let textWidth = trimmedTitle.isEmpty ? 0 : measuredTextWidth(trimmedTitle, font: font)
-        let extraWidth: CGFloat = showsPluginActionButton ? 106 : 56
+        let extraWidth: CGFloat = (showsPluginActionButton ? 106 : 56) + extraIconWidth
         let maximumWidth = isAgentWindow ? min(max(maxWidth, 240), 340) : maxWidth
         return min(
             max(minimumWidth, ceil(textWidth + extraWidth + pluginActionExtraWidth)),
@@ -733,8 +755,8 @@ final class TaskButtonView: NSView, NSDraggingSource {
 
             iconDefaultLeadingConstraint,
             iconView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            iconView.widthAnchor.constraint(equalToConstant: 24),
-            iconView.heightAnchor.constraint(equalToConstant: 24),
+            iconSizeConstraints().width,
+            iconSizeConstraints().height,
 
             titleLeadingConstraint,
             titleTrailingConstraint,
@@ -782,6 +804,20 @@ final class TaskButtonView: NSView, NSDraggingSource {
             .sink { [weak self] value in
                 self?.titleLabel.font = NSFont.systemFont(ofSize: value)
                 self?.updateWidthConstraint()
+            }
+            .store(in: &cancellables)
+
+        settings.$taskIconSize
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                guard let self = self else {
+                    return
+                }
+                let constraints = self.iconSizeConstraints()
+                constraints.width.constant = value
+                constraints.height.constant = value
+                self.updateWidthConstraint()
             }
             .store(in: &cancellables)
 
