@@ -35,7 +35,7 @@ final class SingleInstanceLock {
         case .locked:
             return false
         case .setupFailed:
-            guard let fallbackLockURL, fallbackLockURL != lockURL else {
+            guard let fallbackLockURL = fallbackLockURL, fallbackLockURL != lockURL else {
                 return false
             }
 

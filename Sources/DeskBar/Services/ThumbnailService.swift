@@ -1,22 +1,25 @@
 import AppKit
 import Combine
-import ScreenCaptureKit
 
-@MainActor
+/// Window thumbnails for hover previews and the Option+Tab switcher.
+///
+/// WinDock / Catalina: upstream used ScreenCaptureKit (macOS 12.3+) and async/await.
+/// This version uses `CGWindowListCreateImage`, available on macOS 10.5+, and plain
+/// completion handlers. Captures run on a background queue; completions are
+/// always delivered on the main queue. On Catalina window images need the Screen
+/// Recording permission, exactly as with ScreenCaptureKit.
 final class ThumbnailService: ObservableObject {
+    typealias Completion = (NSImage?) -> Void
+
     @Published var isScreenRecordingGranted: Bool
 
     private let cacheTTL: TimeInterval = 2
     private var cache: [CGWindowID: CachedThumbnail] = [:]
     private let checkScreenCaptureAccess: () -> Bool
-    private let shareableContentProvider: () async throws -> SCShareableContent
+    private let captureQueue = DispatchQueue(label: "com.deskbar.thumbnail-capture", qos: .userInitiated)
 
-    init(
-        checkScreenCaptureAccess: @escaping () -> Bool = CGPreflightScreenCaptureAccess,
-        shareableContentProvider: @escaping () async throws -> SCShareableContent = { try await SCShareableContent.current }
-    ) {
+    init(checkScreenCaptureAccess: @escaping () -> Bool = { CGPreflightScreenCaptureAccess() }) {
         self.checkScreenCaptureAccess = checkScreenCaptureAccess
-        self.shareableContentProvider = shareableContentProvider
         isScreenRecordingGranted = checkScreenCaptureAccess()
     }
 
@@ -36,38 +39,52 @@ final class ThumbnailService: ObservableObject {
         return granted
     }
 
+    /// Captures a thumbnail of one window. Must be called on the main queue;
+    /// `completion` is called on the main queue.
     func captureThumbnail(
         windowID: CGWindowID,
-        size: CGSize = CGSize(width: 200, height: 200)
-    ) async -> NSImage? {
+        size: CGSize = CGSize(width: 200, height: 200),
+        completion: @escaping Completion
+    ) {
         guard windowID != 0 else {
-            return nil
+            completion(nil)
+            return
         }
 
         pruneExpiredCache()
 
         guard checkScreenCaptureAccess() else {
             isScreenRecordingGranted = false
-            // A legacy capture attempt here can prompt even though this was only a hover.
-            return nil
+            // A capture attempt here could prompt even though this was only a hover.
+            completion(nil)
+            return
         }
 
         isScreenRecordingGranted = true
 
         if let cached = cachedThumbnail(windowID: windowID) {
-            return cached
+            completion(cached)
+            return
         }
 
-        guard let content = try? await shareableContentProvider() else {
-            return nil
-        }
+        captureQueue.async { [weak self] in
+            let image = ThumbnailService.renderThumbnail(windowID: windowID, size: size)
 
-        let windowsByID = Dictionary(preservingFirstValues: content.windows.map { ($0.windowID, $0) })
-        return await captureThumbnail(
-            windowID: windowID,
-            size: size,
-            screenCaptureWindowsByID: windowsByID
-        )
+            DispatchQueue.main.async {
+                guard let self = self else {
+                    completion(image)
+                    return
+                }
+
+                if let image = image {
+                    self.cache[windowID] = CachedThumbnail(
+                        image: image,
+                        expirationDate: Date().addingTimeInterval(self.cacheTTL)
+                    )
+                }
+                completion(image)
+            }
+        }
     }
 
     func cachedThumbnail(windowID: CGWindowID) -> NSImage? {
@@ -83,109 +100,65 @@ final class ThumbnailService: ObservableObject {
         return cached.image
     }
 
-    func makeCaptureSession() async -> ThumbnailCaptureSession {
-        pruneExpiredCache()
-
-        guard checkScreenCaptureAccess() else {
-            isScreenRecordingGranted = false
-            return ThumbnailCaptureSession(
-                thumbnailService: self,
-                screenCaptureWindowsByID: nil
-            )
-        }
-
-        isScreenRecordingGranted = true
-
-        guard let content = try? await shareableContentProvider() else {
-            return ThumbnailCaptureSession(
-                thumbnailService: self,
-                screenCaptureWindowsByID: nil
-            )
-        }
-
-        return ThumbnailCaptureSession(
-            thumbnailService: self,
-            screenCaptureWindowsByID: Dictionary(preservingFirstValues: content.windows.map { ($0.windowID, $0) })
-        )
+    private func pruneExpiredCache() {
+        let now = Date()
+        cache = cache.filter { $0.value.expirationDate > now }
     }
 
-    fileprivate func captureThumbnail(
-        windowID: CGWindowID,
-        size: CGSize,
-        screenCaptureWindowsByID: [CGWindowID: SCWindow]?
-    ) async -> NSImage? {
-        guard windowID != 0 else {
-            return nil
-        }
-
-        guard checkScreenCaptureAccess() else {
-            isScreenRecordingGranted = false
-            return nil
-        }
-
-        if let cached = cachedThumbnail(windowID: windowID) {
-            return cached
-        }
-
-        guard let window = screenCaptureWindowsByID?[windowID] else {
-            return nil
-        }
-
-        let filter = SCContentFilter(desktopIndependentWindow: window)
-
-        let config = SCStreamConfiguration()
-        config.width = Int(size.width) * 2
-        config.height = Int(size.height) * 2
-        config.scalesToFit = true
-        config.showsCursor = false
-
-        guard let image = try? await SCScreenshotManager.captureImage(
-            contentFilter: filter,
-            configuration: config
+    /// Thread-safe: only CoreGraphics calls, no shared state.
+    private static func renderThumbnail(windowID: CGWindowID, size: CGSize) -> NSImage? {
+        guard let cgImage = CGWindowListCreateImage(
+            .null,
+            .optionIncludingWindow,
+            windowID,
+            [.boundsIgnoreFraming, .bestResolution]
         ) else {
             return nil
         }
 
-        let thumbnail = NSImage(cgImage: image, size: size)
-        cache[windowID] = CachedThumbnail(
-            image: thumbnail,
-            expirationDate: Date().addingTimeInterval(cacheTTL)
-        )
-        return thumbnail
-    }
+        let sourceWidth = CGFloat(cgImage.width)
+        let sourceHeight = CGFloat(cgImage.height)
+        // A window with no backing store (e.g. minimized on some apps) comes back as 1x1.
+        guard sourceWidth > 1, sourceHeight > 1, size.width > 0, size.height > 0 else {
+            return nil
+        }
 
-    private func pruneExpiredCache() {
-        let now = Date()
-        cache = cache.filter { $0.value.expirationDate > now }
+        // Aspect-fit inside the requested size, at 2x for Retina sharpness.
+        let scale = min(size.width / sourceWidth, size.height / sourceHeight)
+        let fittedSize = CGSize(
+            width: max(1, (sourceWidth * scale).rounded()),
+            height: max(1, (sourceHeight * scale).rounded())
+        )
+        let pixelWidth = Int(fittedSize.width * 2)
+        let pixelHeight = Int(fittedSize.height * 2)
+
+        guard
+            let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
+            let context = CGContext(
+                data: nil,
+                width: pixelWidth,
+                height: pixelHeight,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: colorSpace,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else {
+            return NSImage(cgImage: cgImage, size: fittedSize)
+        }
+
+        context.interpolationQuality = .high
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight))
+
+        guard let scaledImage = context.makeImage() else {
+            return NSImage(cgImage: cgImage, size: fittedSize)
+        }
+
+        return NSImage(cgImage: scaledImage, size: fittedSize)
     }
 }
 
 private struct CachedThumbnail {
     let image: NSImage
     let expirationDate: Date
-}
-
-@MainActor
-final class ThumbnailCaptureSession {
-    private weak var thumbnailService: ThumbnailService?
-    private let screenCaptureWindowsByID: [CGWindowID: SCWindow]?
-
-    init(
-        thumbnailService: ThumbnailService,
-        screenCaptureWindowsByID: [CGWindowID: SCWindow]?
-    ) {
-        self.thumbnailService = thumbnailService
-        self.screenCaptureWindowsByID = screenCaptureWindowsByID
-    }
-
-    func captureThumbnail(
-        windowID: CGWindowID,
-        size: CGSize
-    ) async -> NSImage? {
-        await thumbnailService?.captureThumbnail(
-            windowID: windowID,
-            size: size,
-            screenCaptureWindowsByID: screenCaptureWindowsByID
-        )
-    }
 }

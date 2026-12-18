@@ -174,7 +174,7 @@ final class AccessibilityService {
     ) {
         let workItem = DispatchWorkItem { [weak self] in
             guard
-                let self,
+                let self = self,
                 self.activationRequestID == requestID,
                 !app.isTerminated,
                 self.shouldContinueDelayedActivation(app: app)

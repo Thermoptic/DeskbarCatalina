@@ -8,14 +8,16 @@ struct WindowSwitcherItem: Equatable {
     let icon: NSImage?
 }
 
-@MainActor
+/// Captures switcher thumbnails one at a time, highest priority first.
+/// Main-queue only. WinDock / Catalina: completion-handler version of the
+/// upstream async worker; `generation` invalidates work after `cancel()`.
 final class WindowSwitcherThumbnailProvider {
     typealias Completion = (NSImage?) -> Void
 
     private let thumbnailService: ThumbnailService
     private let thumbnailSize: CGSize
-    private var captureSessionTask: Task<ThumbnailCaptureSession, Never>?
-    private var workerTask: Task<Void, Never>?
+    private var isWorking = false
+    private var generation = 0
     private var pendingWindowIDs: [CGWindowID] = []
     private var pendingWindowIDSet = Set<CGWindowID>()
     private var inFlightWindowIDs = Set<CGWindowID>()
@@ -67,10 +69,8 @@ final class WindowSwitcherThumbnailProvider {
     }
 
     func cancel() {
-        workerTask?.cancel()
-        captureSessionTask?.cancel()
-        workerTask = nil
-        captureSessionTask = nil
+        generation += 1
+        isWorking = false
         pendingWindowIDs.removeAll()
         pendingWindowIDSet.removeAll()
         inFlightWindowIDs.removeAll()
@@ -78,53 +78,38 @@ final class WindowSwitcherThumbnailProvider {
     }
 
     private func startWorkerIfNeeded() {
-        guard workerTask == nil else {
+        guard !isWorking else {
             return
         }
 
-        workerTask = Task { @MainActor [weak self] in
-            await self?.runWorker()
-        }
+        isWorking = true
+        processNext(generation: generation)
     }
 
-    private func runWorker() async {
-        defer {
-            workerTask = nil
+    private func processNext(generation workerGeneration: Int) {
+        guard workerGeneration == generation else {
+            return
+        }
 
-            if !pendingWindowIDs.isEmpty {
-                startWorkerIfNeeded()
+        guard !pendingWindowIDs.isEmpty else {
+            isWorking = false
+            return
+        }
+
+        let windowID = pendingWindowIDs.removeFirst()
+        pendingWindowIDSet.remove(windowID)
+        inFlightWindowIDs.insert(windowID)
+
+        thumbnailService.captureThumbnail(windowID: windowID, size: thumbnailSize) { [weak self] image in
+            guard let self = self, workerGeneration == self.generation else {
+                return
             }
-        }
 
-        let captureSession = await resolvedCaptureSession()
-
-        while !Task.isCancelled, !pendingWindowIDs.isEmpty {
-            let windowID = pendingWindowIDs.removeFirst()
-            pendingWindowIDSet.remove(windowID)
-            inFlightWindowIDs.insert(windowID)
-
-            let image = await captureSession.captureThumbnail(
-                windowID: windowID,
-                size: thumbnailSize
-            )
-
-            inFlightWindowIDs.remove(windowID)
-
-            let completions = completionsByWindowID.removeValue(forKey: windowID) ?? []
+            self.inFlightWindowIDs.remove(windowID)
+            let completions = self.completionsByWindowID.removeValue(forKey: windowID) ?? []
             completions.forEach { $0(image) }
+            self.processNext(generation: workerGeneration)
         }
-    }
-
-    private func resolvedCaptureSession() async -> ThumbnailCaptureSession {
-        if let captureSessionTask {
-            return await captureSessionTask.value
-        }
-
-        let task = Task { @MainActor [thumbnailService] in
-            await thumbnailService.makeCaptureSession()
-        }
-        captureSessionTask = task
-        return await task.value
     }
 }
 
@@ -321,7 +306,7 @@ private final class WindowSwitcherOverlayView: NSView {
             }
 
             thumbnailProvider.requestThumbnail(windowID: cgWindowID) { [weak self] image in
-                guard let self,
+                guard let self = self,
                       self.generation == generation,
                       self.cardViews.indices.contains(index) else {
                     return
@@ -334,7 +319,7 @@ private final class WindowSwitcherOverlayView: NSView {
 
     private func prioritizeSelectedThumbnail() {
         guard
-            let thumbnailProvider,
+            let thumbnailProvider = thumbnailProvider,
             currentItems.indices.contains(selectedIndex),
             let cgWindowID = currentItems[selectedIndex].cgWindowID
         else {
@@ -349,7 +334,7 @@ private final class WindowSwitcherOverlayView: NSView {
         let generation = generation
         let selectedIndex = selectedIndex
         thumbnailProvider.requestThumbnail(windowID: cgWindowID) { [weak self] image in
-            guard let self,
+            guard let self = self,
                   self.generation == generation,
                   self.cardViews.indices.contains(selectedIndex) else {
                 return

@@ -71,7 +71,7 @@ final class LoginItemManager {
 
         try fileManager.removeItem(at: plistURL)
 
-        if let unloadError {
+        if let unloadError = unloadError {
             throw unloadError
         }
     }

@@ -155,7 +155,7 @@ struct SMTaskWindowPlanner {
         }
 
         guard
-            let windowID,
+            let windowID = windowID,
             let terminalTabCount = terminalTabCountByWindowID[windowID]
         else {
             return true

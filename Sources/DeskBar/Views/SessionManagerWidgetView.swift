@@ -339,7 +339,7 @@ private final class SMWidgetIconButton: NSButton {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
 
-        if let trackingAreaRef {
+        if let trackingAreaRef = trackingAreaRef {
             removeTrackingArea(trackingAreaRef)
         }
 

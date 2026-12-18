@@ -10,7 +10,7 @@ enum SystemResourceMetricSeverity {
 /// Text and severity shared by the taskbar widget and the menu bar status item.
 enum SystemResourceFormatting {
     static func percentString(_ value: Double?) -> String {
-        guard let value else {
+        guard let value = value else {
             return "--"
         }
 
@@ -45,7 +45,7 @@ enum SystemResourceFormatting {
 
     /// Compact byte rate that never exceeds four characters, e.g. "0K", "34K", "1.2M", "118M".
     static func rateString(_ bytesPerSecond: Double?) -> String {
-        guard let bytesPerSecond else {
+        guard let bytesPerSecond = bytesPerSecond else {
             return "--"
         }
 
@@ -69,7 +69,7 @@ enum SystemResourceFormatting {
     }
 
     static func linkSpeedString(_ bitsPerSecond: UInt64?) -> String? {
-        guard let bitsPerSecond, bitsPerSecond > 0 else {
+        guard let bitsPerSecond = bitsPerSecond, bitsPerSecond > 0 else {
             return nil
         }
 
@@ -118,7 +118,7 @@ enum SystemResourceFormatting {
             return .warning
         }
 
-        guard let percent else {
+        guard let percent = percent else {
             return .unknown
         }
 

@@ -8,7 +8,7 @@ struct AppRuntimeState: Equatable {
     var progressFraction: Double?
 
     var activitySummary: String? {
-        guard let cpuPercent, let memoryMB else {
+        guard let cpuPercent = cpuPercent, let memoryMB = memoryMB else {
             return nil
         }
 
@@ -16,7 +16,7 @@ struct AppRuntimeState: Equatable {
     }
 
     var normalizedProgressFraction: Double? {
-        guard let progressFraction else {
+        guard let progressFraction = progressFraction else {
             return nil
         }
 

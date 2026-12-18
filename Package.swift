@@ -1,27 +1,19 @@
-// swift-tools-version: 5.9
+// swift-tools-version:5.3
+
+// WinDock / DeskbarCatalina: builds with Xcode 12.4 (Swift 5.3) on macOS 10.15 Catalina.
+// The upstream test suite used swift-testing (Swift 6), which cannot run here, so it was removed.
 
 import PackageDescription
 
 let package = Package(
     name: "DeskBar",
     platforms: [
-        .macOS(.v14)
-    ],
-    dependencies: [
-        .package(url: "https://github.com/swiftlang/swift-testing.git", exact: "6.2.4")
+        .macOS(.v10_15)
     ],
     targets: [
-        .executableTarget(
+        .target(
             name: "DeskBar",
             path: "Sources/DeskBar"
-        ),
-        .testTarget(
-            name: "DeskBarTests",
-            dependencies: [
-                "DeskBar",
-                .product(name: "Testing", package: "swift-testing")
-            ],
-            path: "Tests/DeskBarTests"
         )
     ]
 )

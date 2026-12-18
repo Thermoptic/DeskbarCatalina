@@ -85,14 +85,14 @@ struct NetworkSnapshot: Equatable {
         linkSpeedBitsPerSecond: UInt64?,
         newErrorCount: UInt64
     ) -> (NetworkHealth, [String]) {
-        guard isOnline, let interfaceKind else {
+        guard isOnline, let interfaceKind = interfaceKind else {
             return (.offline, ["No network connection"])
         }
 
         var reasons: [String] = []
         if interfaceKind != .wiredEthernet {
             reasons.append("Using \(interfaceKind.displayName), not Ethernet")
-        } else if let linkSpeedBitsPerSecond, linkSpeedBitsPerSecond > 0,
+        } else if let linkSpeedBitsPerSecond = linkSpeedBitsPerSecond, linkSpeedBitsPerSecond > 0,
                   linkSpeedBitsPerSecond < gigabitBitsPerSecond {
             reasons.append("Link negotiated below 1 Gbps (check cable)")
         }
@@ -126,7 +126,7 @@ struct SystemResourceSnapshot: Equatable {
     )
 
     var memoryUsedPercent: Double? {
-        guard let memoryUsedBytes, let memoryTotalBytes, memoryTotalBytes > 0 else {
+        guard let memoryUsedBytes = memoryUsedBytes, let memoryTotalBytes = memoryTotalBytes, memoryTotalBytes > 0 else {
             return memoryPressurePercent
         }
 

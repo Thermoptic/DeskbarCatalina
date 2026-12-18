@@ -103,8 +103,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
         "hourglass",
         "hourglass.bottomhalf.filled"
     ].compactMap {
-        NSImage(systemSymbolName: $0, accessibilityDescription: nil)?
-            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 9, weight: .semibold))
+        SymbolImage.named($0, pointSize: 9)
     }
     private static let waitingAnimationViews = NSHashTable<TaskButtonView>.weakObjects()
     private static var waitingAnimationTimer: Timer?
@@ -129,9 +128,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
         }
 
         let timer = Timer(timeInterval: waitingAnimationInterval, repeats: true) { _ in
-            MainActor.assumeIsolated {
-                advanceWaitingAnimation()
-            }
+            advanceWaitingAnimation()
         }
         // The step is decorative, so let the system coalesce it with other work
         // rather than waking the CPU on a strict schedule.
@@ -216,7 +213,8 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }()
     private var trackingAreaRef: NSTrackingArea?
     private var hoverWorkItem: DispatchWorkItem?
-    private var thumbnailRequestTask: Task<Void, Never>?
+    /// Bumped to invalidate an in-flight thumbnail request (Catalina: no Task cancellation).
+    private var thumbnailRequestGeneration = 0
     private var maxWidthConstraint: NSLayoutConstraint?
     private var widthCap: CGFloat?
     private var usesAdaptiveWidth = false
@@ -241,7 +239,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
         }
     }
 
-    var thumbnailProvider: (@MainActor (CGWindowID) async -> NSImage?)?
+    var thumbnailProvider: ((CGWindowID, @escaping (NSImage?) -> Void) -> Void)?
     private var isUpdatingState = false
 
     var isActive: Bool {
@@ -303,7 +301,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     /// Extra room the sm pill needs once it carries the elapsed wait, so the
     /// decoration widens the button instead of eating into the title.
     private var waitingActionExtraWidth: CGFloat {
-        guard showsPluginActionButton, let waitingDecoration else {
+        guard showsPluginActionButton, let waitingDecoration = waitingDecoration else {
             return 0
         }
 
@@ -463,7 +461,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
 
-        if let trackingAreaRef {
+        if let trackingAreaRef = trackingAreaRef {
             removeTrackingArea(trackingAreaRef)
         }
 
@@ -516,7 +514,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
             return
         }
 
-        guard let mouseDownLocation else {
+        guard let mouseDownLocation = mouseDownLocation else {
             return
         }
 
@@ -754,7 +752,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
             .store(in: &cancellables)
 
         let updateForSessionManagerSettings: () -> Void = { [weak self] in
-            guard let self else {
+            guard let self = self else {
                 return
             }
 
@@ -796,7 +794,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     private func resolvedTitle() -> String {
         if settings.enableSessionManagerPlugin,
            settings.showSessionManagerAgentTitles,
-           let agentAnnotation {
+           let agentAnnotation = agentAnnotation {
             let friendlyName = agentAnnotation.friendlyName.trimmingCharacters(in: .whitespacesAndNewlines)
             if !friendlyName.isEmpty {
                 return friendlyName
@@ -822,7 +820,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     private func resolvedToolTip() -> String {
         var lines = [displayTitle()]
 
-        if settings.enableSessionManagerPlugin, let agentAnnotation {
+        if settings.enableSessionManagerPlugin, let agentAnnotation = agentAnnotation {
             lines.append("SM: \(agentAnnotation.activityState.displayName) - \(agentAnnotation.provider) - \(agentAnnotation.sessionStatus)")
             if let agentStatusText = trimmed(agentAnnotation.agentStatusText) {
                 lines.append(agentStatusText)
@@ -868,7 +866,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     /// waiting agent is distinguishable from an available one without seeing the
     /// badge. Returns nil for non-agent buttons, which keep AppKit's default.
     private func resolvedAccessibilityLabel() -> String? {
-        guard settings.enableSessionManagerPlugin, let agentAnnotation else {
+        guard settings.enableSessionManagerPlugin, let agentAnnotation = agentAnnotation else {
             return nil
         }
 
@@ -882,7 +880,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
 
     private func trimmed(_ value: String?) -> String? {
         let trimmedValue = value?.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let trimmedValue, !trimmedValue.isEmpty else {
+        guard let trimmedValue = trimmedValue, !trimmedValue.isEmpty else {
             return nil
         }
 
@@ -905,29 +903,25 @@ final class TaskButtonView: NSView, NSDraggingSource {
             TaskButtonView.activeHoverView === self,
             let cgWindowID = windowInfo.cgWindowID,
             cgWindowID != 0,
-            let thumbnailProvider
+            let thumbnailProvider = thumbnailProvider
         else {
             return
         }
 
-        thumbnailRequestTask?.cancel()
+        thumbnailRequestGeneration += 1
+        let requestGeneration = thumbnailRequestGeneration
 
-        thumbnailRequestTask = Task { @MainActor [weak self] in
-            let thumbnail = await thumbnailProvider(cgWindowID)
-
-            guard !Task.isCancelled else {
-                return
-            }
-
+        thumbnailProvider(cgWindowID) { [weak self] thumbnail in
             guard
-                let self,
+                let self = self,
+                requestGeneration == self.thumbnailRequestGeneration,
                 self.isHovered,
                 TaskButtonView.activeHoverView === self
             else {
                 return
             }
 
-            if let thumbnail {
+            if let thumbnail = thumbnail {
                 self.thumbnailPopover.show(thumbnail: thumbnail, relativeTo: self)
             }
         }
@@ -936,8 +930,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     private func cancelHoverPreview() {
         hoverWorkItem?.cancel()
         hoverWorkItem = nil
-        thumbnailRequestTask?.cancel()
-        thumbnailRequestTask = nil
+        thumbnailRequestGeneration += 1
         thumbnailPopover.close()
     }
 
@@ -948,7 +941,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     private func beginDragSession(with event: NSEvent) {
         guard
             !didBeginDraggingSession,
-            let dragConfiguration,
+            let dragConfiguration = dragConfiguration,
             let pasteboardItem = Self.makePasteboardItem(for: dragConfiguration.payload)
         else {
             return
@@ -985,7 +978,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private func updateDropIndicator(_ edge: DeskBarDropEdge?) {
-        guard let edge else {
+        guard let edge = edge else {
             dropIndicatorView.isHidden = true
             dropIndicatorLeadingConstraint?.isActive = false
             dropIndicatorTrailingConstraint?.isActive = false
@@ -1013,7 +1006,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
                     let item = NSMenuItem(title: title, action: #selector(activateSpecificWindow(_:)), keyEquivalent: "")
                     item.target = self
                     item.representedObject = axWindow
-                    item.image = NSImage(systemSymbolName: "macwindow", accessibilityDescription: nil)
+                    item.image = SymbolImage.named("macwindow")
                     item.image?.size = NSSize(width: 14, height: 14)
                     // Checkmark on active window
                     if app.processIdentifier == frontmostPID {
@@ -1161,7 +1154,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     /// room for the hourglass but not the text. Dropping the text keeps the pill
     /// from pushing the icon and title out of a narrow button.
     private var waitingPillText: String? {
-        guard showsWaitingInPluginActionButton, let waitingDecoration else {
+        guard showsWaitingInPluginActionButton, let waitingDecoration = waitingDecoration else {
             return nil
         }
 
@@ -1268,7 +1261,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
 
     @objc
     private func closeWindow(_ sender: Any?) {
-        guard let windowElement else {
+        guard let windowElement = windowElement else {
             return
         }
 
@@ -1277,7 +1270,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
 
     @objc
     private func minimizeWindow(_ sender: Any?) {
-        guard let windowElement else {
+        guard let windowElement = windowElement else {
             return
         }
 
@@ -1310,7 +1303,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
         guard let menuItem = sender as? NSMenuItem,
               let obj = menuItem.representedObject else { return }
         let axWindow = obj as! AXUIElement
-        if let owningApplication {
+        if let owningApplication = owningApplication {
             accessibilityService.raiseAndActivate(element: axWindow, app: owningApplication)
         }
     }
@@ -1358,7 +1351,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
             baseIcon = windowInfo.icon
         }
 
-        guard let baseIcon else {
+        guard let baseIcon = baseIcon else {
             return nil
         }
 
@@ -1562,7 +1555,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
         application: NSRunningApplication?,
         accessibilityService: AccessibilityService
     ) -> AXUIElement? {
-        guard let application else {
+        guard let application = application else {
             return nil
         }
 
@@ -1640,7 +1633,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
         guard
             settings.dragReorder,
-            let dragConfiguration,
+            let dragConfiguration = dragConfiguration,
             let payload = Self.decodeDragPayload(from: sender.draggingPasteboard)
         else {
             updateDropIndicator(nil)
@@ -1672,7 +1665,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
 
         guard
             settings.dragReorder,
-            let dragConfiguration,
+            let dragConfiguration = dragConfiguration,
             let payload = Self.decodeDragPayload(from: sender.draggingPasteboard)
         else {
             return false
@@ -1717,7 +1710,7 @@ private final class TaskButtonPluginActionButton: NSButton {
     /// Width the pill needs for its current content: the square glyph pill when
     /// idle, widened by the elapsed text while waiting.
     var preferredWidth: CGFloat {
-        guard let waitingText, !waitingText.isEmpty else {
+        guard let waitingText = waitingText, !waitingText.isEmpty else {
             return TaskButtonView.pluginActionButtonWidth
         }
 
@@ -1747,7 +1740,7 @@ private final class TaskButtonPluginActionButton: NSButton {
         self.isWaiting = isWaiting
         waitingText = isWaiting ? text : nil
 
-        guard isWaiting, let frame else {
+        guard isWaiting, let frame = frame else {
             image = nil
             imagePosition = .noImage
             self.title = isWaiting ? (text ?? title) : title
@@ -1767,7 +1760,7 @@ private final class TaskButtonPluginActionButton: NSButton {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
 
-        if let trackingAreaRef {
+        if let trackingAreaRef = trackingAreaRef {
             removeTrackingArea(trackingAreaRef)
         }
 

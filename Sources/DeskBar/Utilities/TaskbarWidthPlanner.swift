@@ -52,7 +52,7 @@ enum TaskbarWidthPlanner {
     private static func totalWidth(for items: [TaskbarWidthPlanItem], cap: CGFloat?) -> CGFloat {
         items.reduce(0) { total, item in
             let width: CGFloat
-            if let cap {
+            if let cap = cap {
                 width = min(item.preferredWidth, max(item.minimumWidth, cap))
             } else {
                 width = item.preferredWidth

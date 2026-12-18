@@ -151,7 +151,7 @@ final class LauncherButtonView: NSView {
     }
 
     private func activateApplication() {
-        guard let runningApplication else {
+        guard let runningApplication = runningApplication else {
             launchApplication()
             return
         }
@@ -169,7 +169,7 @@ final class LauncherButtonView: NSView {
     }
 
     private func hasAnyApplicationWindows() -> Bool? {
-        guard let runningApplication else {
+        guard let runningApplication = runningApplication else {
             return nil
         }
 
@@ -180,7 +180,7 @@ final class LauncherButtonView: NSView {
     }
 
     private func activateMostRecentWindow() {
-        guard let runningApplication else {
+        guard let runningApplication = runningApplication else {
             return
         }
 
@@ -275,7 +275,7 @@ final class LauncherButtonView: NSView {
 
         guard
             AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-            let value,
+            let value = value,
             CFGetTypeID(value) == AXUIElementGetTypeID()
         else {
             return nil
@@ -322,7 +322,7 @@ final class LauncherButtonView: NSView {
     @objc
     private func activateWindowFromMenu(_ sender: NSMenuItem) {
         guard
-            let runningApplication,
+            let runningApplication = runningApplication,
             let windowInfo = sender.representedObject as? WindowInfo
         else {
             return

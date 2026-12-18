@@ -378,7 +378,7 @@ final class RunningAppTrayView: NSStackView {
     }
 
     private func normalizedVisibleApplicationCapacity(_ capacity: Int?) -> Int? {
-        guard let capacity else {
+        guard let capacity = capacity else {
             return nil
         }
 

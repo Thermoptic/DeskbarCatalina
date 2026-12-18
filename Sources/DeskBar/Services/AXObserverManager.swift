@@ -109,7 +109,7 @@ final class AXObserverManager {
         let context = UnsafeMutableRawPointer(Unmanaged.passUnretained(self).toOpaque())
         let error = AXObserverCreate(pid, observerCallback, &observer)
 
-        guard error == .success, let observer else {
+        guard error == .success, let observer = observer else {
             return
         }
 
@@ -148,7 +148,7 @@ final class AXObserverManager {
         pendingRefresh.add(notification, element: element)
 
         debouncer.debounce { [weak self] in
-            guard let self else { return }
+            guard let self = self else { return }
             let batch = self.pendingRefresh
             self.pendingRefresh = AXRefreshBatch()
             if batch.needsFullRefresh {
@@ -165,7 +165,7 @@ final class AXObserverManager {
 }
 
 private let observerCallback: AXObserverCallback = { _, element, notification, refcon in
-    guard let refcon else {
+    guard let refcon = refcon else {
         return
     }
 

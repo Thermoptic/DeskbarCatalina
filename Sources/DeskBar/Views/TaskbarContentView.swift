@@ -110,7 +110,7 @@ final class TaskbarContentView: NSView {
             monitor: systemResourceMonitor,
             displayID: displayID
         )
-        if let smPluginService {
+        if let smPluginService = smPluginService {
             sessionManagerWidgetView = SessionManagerWidgetView(
                 settings: settings,
                 service: smPluginService,
@@ -168,19 +168,19 @@ final class TaskbarContentView: NSView {
     }
 
     deinit {
-        if let localClickMonitor {
+        if let localClickMonitor = localClickMonitor {
             NSEvent.removeMonitor(localClickMonitor)
         }
 
-        if let globalClickMonitor {
+        if let globalClickMonitor = globalClickMonitor {
             NSEvent.removeMonitor(globalClickMonitor)
         }
 
-        if let localFlagsMonitor {
+        if let localFlagsMonitor = localFlagsMonitor {
             NSEvent.removeMonitor(localFlagsMonitor)
         }
 
-        if let globalFlagsMonitor {
+        if let globalFlagsMonitor = globalFlagsMonitor {
             NSEvent.removeMonitor(globalFlagsMonitor)
         }
     }
@@ -426,7 +426,7 @@ final class TaskbarContentView: NSView {
         zonesStackView.addArrangedSubview(launcherZoneView)
         zonesStackView.addArrangedSubview(taskZoneContainer)
         zonesStackView.taskZoneView = taskZoneContainer
-        if let sessionManagerWidgetView {
+        if let sessionManagerWidgetView = sessionManagerWidgetView {
             zonesStackView.addArrangedSubview(sessionManagerWidgetView)
         }
         zonesStackView.addArrangedSubview(systemResourceWidgetView)
@@ -518,7 +518,7 @@ final class TaskbarContentView: NSView {
         settings.$groupingMode
             .receive(on: RunLoop.main)
             .sink { [weak self] groupingMode in
-                guard let self else {
+                guard let self = self else {
                     return
                 }
 
@@ -568,7 +568,7 @@ final class TaskbarContentView: NSView {
         settings.$enableActivityMode
             .receive(on: RunLoop.main)
             .sink { [weak self] isEnabled in
-                guard let self else {
+                guard let self = self else {
                     return
                 }
 
@@ -669,7 +669,7 @@ final class TaskbarContentView: NSView {
 
         taskZoneRebuildScheduled = true
         DispatchQueue.main.async { [weak self] in
-            guard let self else {
+            guard let self = self else {
                 return
             }
 
@@ -774,7 +774,7 @@ final class TaskbarContentView: NSView {
 
     private func smScopedWindows(baseWindows: [WindowInfo]) -> [WindowInfo] {
         guard
-            let smPluginService,
+            let smPluginService = smPluginService,
             settings.enableSessionManagerPlugin,
             ScreenGeometry.screen(for: displayID) != nil
         else {
@@ -793,7 +793,7 @@ final class TaskbarContentView: NSView {
     }
 
     private func terminalWindowHasNonAgentTabs(windowID: CGWindowID) -> Bool {
-        guard let smPluginService else {
+        guard let smPluginService = smPluginService else {
             return false
         }
 
@@ -828,7 +828,7 @@ final class TaskbarContentView: NSView {
 
         preferredWidthNotificationScheduled = true
         DispatchQueue.main.async { [weak self] in
-            guard let self else {
+            guard let self = self else {
                 return
             }
 
@@ -889,9 +889,13 @@ final class TaskbarContentView: NSView {
         ) { [weak self] windowInfo in
             self?.activate(windowInfo: windowInfo)
         }
-        if let thumbnailService {
-            buttonView.thumbnailProvider = { [weak thumbnailService] cgWindowID in
-                await thumbnailService?.captureThumbnail(windowID: cgWindowID)
+        if let thumbnailService = thumbnailService {
+            buttonView.thumbnailProvider = { [weak thumbnailService] cgWindowID, completion in
+                guard let thumbnailService = thumbnailService else {
+                    completion(nil)
+                    return
+                }
+                thumbnailService.captureThumbnail(windowID: cgWindowID, completion: completion)
             }
         }
         buttonView.heightAnchor.constraint(equalToConstant: 32).isActive = true
@@ -1063,7 +1067,7 @@ final class TaskbarContentView: NSView {
                 .map(\.id)
         )
 
-        if let expandedGroupID, !multiWindowGroupIDs.contains(expandedGroupID) {
+        if let expandedGroupID = expandedGroupID, !multiWindowGroupIDs.contains(expandedGroupID) {
             self.expandedGroupID = nil
         }
 
@@ -1118,7 +1122,7 @@ final class TaskbarContentView: NSView {
     }
 
     private func taskbarZone(for window: WindowInfo, on screen: NSScreen?) -> TaskbarWindowZone {
-        guard let screen else {
+        guard let screen = screen else {
             return .neutral
         }
 
@@ -1224,7 +1228,7 @@ final class TaskbarContentView: NSView {
             return false
         }
 
-        if let frontmostWindowID {
+        if let frontmostWindowID = frontmostWindowID {
             return window.id == frontmostWindowID
         }
 
@@ -1253,7 +1257,7 @@ final class TaskbarContentView: NSView {
 
         guard
             AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-            let value
+            let value = value
         else {
             return nil
         }
@@ -1392,7 +1396,7 @@ final class TaskbarContentView: NSView {
     }
 
     private func hasBadge(for bundleIdentifier: String?) -> Bool {
-        guard let bundleIdentifier else {
+        guard let bundleIdentifier = bundleIdentifier else {
             return false
         }
 
@@ -1791,7 +1795,7 @@ final class TaskbarContentView: NSView {
 
         responsiveWidthUpdateScheduled = true
         DispatchQueue.main.async { [weak self] in
-            guard let self else {
+            guard let self = self else {
                 return
             }
             guard self.responsiveWidthUpdateScheduled else {
@@ -2077,7 +2081,7 @@ final class TaskbarContentView: NSView {
         }
 
         let pointInView = convert(event.locationInWindow, from: nil)
-        guard let expandedGroupView else {
+        guard let expandedGroupView = expandedGroupView else {
             collapseExpandedGroup()
             return
         }
@@ -2124,7 +2128,7 @@ final class TaskbarContentView: NSView {
         let applicationURL = windowInfo.applicationURL ?? windowInfo.bundleIdentifier.flatMap {
             NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0)
         }
-        guard let applicationURL else {
+        guard let applicationURL = applicationURL else {
             return
         }
 
@@ -2185,7 +2189,7 @@ final class TaskbarContentView: NSView {
     }
 
     private func axWindowID(for element: AXUIElement) -> CGWindowID? {
-        guard let axGetWindow else {
+        guard let axGetWindow = axGetWindow else {
             return nil
         }
 
@@ -2323,7 +2327,7 @@ struct TaskZoneOrderingState {
         for itemID in orderedItemIDs {
             if reorderedItemIDs.contains(itemID) {
                 previousVisibleItemID = itemID
-            } else if let previousVisibleItemID {
+            } else if let previousVisibleItemID = previousVisibleItemID {
                 absentItemIDsByPredecessor[previousVisibleItemID, default: []].append(itemID)
             } else {
                 leadingAbsentItemIDs.append(itemID)
@@ -2368,7 +2372,7 @@ final class TaskbarZonesStackView: NSStackView {
         let localPoint = convert(point, from: superview)
         guard !isHiddenOrHasHiddenAncestor,
               bounds.contains(localPoint),
-              let taskZoneView,
+              let taskZoneView = taskZoneView,
               !taskZoneView.isHiddenOrHasHiddenAncestor else {
             return super.hitTest(point)
         }
@@ -2483,7 +2487,7 @@ private final class TaskZoneGroupButtonView: NSView, NSDraggingSource {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
 
-        if let trackingAreaRef {
+        if let trackingAreaRef = trackingAreaRef {
             removeTrackingArea(trackingAreaRef)
         }
 
@@ -2512,7 +2516,7 @@ private final class TaskZoneGroupButtonView: NSView, NSDraggingSource {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard settings.dragReorder, let dragConfiguration, let mouseDownLocation else {
+        guard settings.dragReorder, let dragConfiguration = dragConfiguration, let mouseDownLocation = mouseDownLocation else {
             return
         }
 
@@ -2721,7 +2725,7 @@ private final class TaskZoneGroupButtonView: NSView, NSDraggingSource {
     }
 
     private func updateDropIndicator(_ edge: DeskBarDropEdge?) {
-        guard let edge else {
+        guard let edge = edge else {
             dropIndicatorView.isHidden = true
             dropIndicatorLeadingConstraint?.isActive = false
             dropIndicatorTrailingConstraint?.isActive = false
@@ -2760,7 +2764,7 @@ private final class TaskZoneGroupButtonView: NSView, NSDraggingSource {
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
         guard
             settings.dragReorder,
-            let dragConfiguration,
+            let dragConfiguration = dragConfiguration,
             let payload = TaskButtonView.decodeDragPayload(from: sender.draggingPasteboard)
         else {
             updateDropIndicator(nil)
@@ -2792,7 +2796,7 @@ private final class TaskZoneGroupButtonView: NSView, NSDraggingSource {
 
         guard
             settings.dragReorder,
-            let dragConfiguration,
+            let dragConfiguration = dragConfiguration,
             let payload = TaskButtonView.decodeDragPayload(from: sender.draggingPasteboard)
         else {
             return false

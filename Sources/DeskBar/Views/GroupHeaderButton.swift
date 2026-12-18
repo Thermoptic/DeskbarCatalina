@@ -52,7 +52,7 @@ final class GroupHeaderButton: NSView {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
 
-        if let trackingAreaRef {
+        if let trackingAreaRef = trackingAreaRef {
             removeTrackingArea(trackingAreaRef)
         }
 

@@ -29,7 +29,7 @@ enum AppsLauncher {
             return NSWorkspace.shared.icon(forFile: url.path).scaled(to: NSSize(width: 32, height: 32))
         }
 
-        let image = NSImage(systemSymbolName: "square.grid.3x3.fill", accessibilityDescription: "Apps")
+        let image = SymbolImage.named("square.grid.3x3.fill", accessibilityDescription: "Apps")
         image?.isTemplate = true
         return image
     }

@@ -3,7 +3,6 @@ import ApplicationServices
 import Combine
 import Darwin
 
-@MainActor
 final class AppStateMonitor: ObservableObject {
     @Published private(set) var states: [pid_t: AppRuntimeState] = [:]
 
@@ -67,11 +66,11 @@ final class AppStateMonitor: ObservableObject {
                 object: nil,
                 queue: .main
             ) { [weak self] notification in
-                guard let self else {
+                guard let self = self else {
                     return
                 }
 
-                Task { @MainActor [weak self] in
+                DispatchQueue.main.async { [weak self] in
                     self?.handleWorkspaceNotification(name: name, notification: notification)
                 }
             }
@@ -109,8 +108,8 @@ final class AppStateMonitor: ObservableObject {
 
     private func startPollTimer() {
         pollTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                guard let self, self.requiresPeriodicRefresh else {
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self, self.requiresPeriodicRefresh else {
                     return
                 }
 
@@ -150,14 +149,14 @@ final class AppStateMonitor: ObservableObject {
             let progressFraction = shouldInspectWindows ? progressFraction(for: windows) : nil
             let previousProgress = previousProgressFractions[pid]
 
-            if let previousProgress,
-               let progressFraction,
+            if let previousProgress = previousProgress,
+               let progressFraction = progressFraction,
                progressFraction > previousProgress + 0.08,
                frontmostPID != pid {
                 attentionDeadlines[pid] = now.addingTimeInterval(1.2)
             }
 
-            if let progressFraction {
+            if let progressFraction = progressFraction {
                 previousProgressFractions[pid] = progressFraction
             } else {
                 previousProgressFractions.removeValue(forKey: pid)

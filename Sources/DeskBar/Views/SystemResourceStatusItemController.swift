@@ -3,7 +3,6 @@ import Combine
 
 /// Shows the system resource widget as a menu bar status item when
 /// `systemResourceWidgetLocation == .menuBar`, so it costs no taskbar space.
-@MainActor
 final class SystemResourceStatusItemController: NSObject, NSMenuDelegate {
     private let settings: TaskbarSettings
     private let monitor: SystemResourceMonitor
@@ -45,7 +44,7 @@ final class SystemResourceStatusItemController: NSObject, NSMenuDelegate {
 
     private func updateStatusItem() {
         guard settings.showsSystemResourceWidgetInMenuBar else {
-            if let statusItem {
+            if let statusItem = statusItem {
                 NSStatusBar.system.removeStatusItem(statusItem)
             }
             statusItem = nil
@@ -62,7 +61,7 @@ final class SystemResourceStatusItemController: NSObject, NSMenuDelegate {
 
             let statusView = SystemResourceStatusView()
             statusView.heightDidChange = { [weak self] in
-                guard let self else {
+                guard let self = self else {
                     return
                 }
                 self.render(self.monitor.snapshot)
@@ -98,7 +97,7 @@ final class SystemResourceStatusItemController: NSObject, NSMenuDelegate {
     }
 
     private func render(_ snapshot: SystemResourceSnapshot) {
-        guard let statusItem, let statusView else {
+        guard let statusItem = statusItem, let statusView = statusView else {
             return
         }
 

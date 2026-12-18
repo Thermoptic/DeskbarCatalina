@@ -33,7 +33,7 @@ final class AppsLauncherButtonView: NSView {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
 
-        if let trackingAreaRef {
+        if let trackingAreaRef = trackingAreaRef {
             removeTrackingArea(trackingAreaRef)
         }
 

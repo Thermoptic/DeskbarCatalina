@@ -11,7 +11,6 @@ struct NetworkInterfaceCounters: Equatable {
 
 /// Samples throughput and health of the primary physical interface. Path changes arrive from
 /// `NWPathMonitor`; byte and error counters are read from the routing sysctl on each `sample()`.
-@MainActor
 final class NetworkMonitor {
     private struct PrimaryInterface: Equatable {
         let name: String
@@ -33,7 +32,7 @@ final class NetworkMonitor {
                 from: path.availableInterfaces,
                 isUsed: { path.usesInterfaceType($0) }
             )
-            Task { @MainActor [weak self] in
+            DispatchQueue.main.async { [weak self] in
                 self?.hasReceivedPath = true
                 self?.isOnline = isOnline
                 self?.primaryInterface = primary
@@ -51,7 +50,7 @@ final class NetworkMonitor {
             return .empty
         }
 
-        guard let primaryInterface, let counters = Self.readCounters(interfaceName: primaryInterface.name) else {
+        guard let primaryInterface = primaryInterface, let counters = Self.readCounters(interfaceName: primaryInterface.name) else {
             resetRateBaseline()
             let (health, reasons) = NetworkSnapshot.health(
                 isOnline: isOnline,
@@ -77,8 +76,8 @@ final class NetworkMonitor {
         var newErrors: UInt64 = 0
 
         if previousInterfaceName == primaryInterface.name,
-           let previousCounters,
-           let previousSampleTime,
+           let previousCounters = previousCounters,
+           let previousSampleTime = previousSampleTime,
            now > previousSampleTime {
             let elapsed = now - previousSampleTime
             downloadRate = Self.rate(current: counters.receivedBytes, previous: previousCounters.receivedBytes, elapsed: elapsed)
@@ -119,7 +118,7 @@ final class NetworkMonitor {
     /// Picks the physical interface the path actually routes over, so a dormant Wi-Fi link on a
     /// dual-homed Mac is not sampled and a VPN tunnel (`utun`, type `.other`) reports the
     /// ethernet or Wi-Fi link it rides on.
-    private nonisolated static func primaryInterface(
+    private static func primaryInterface(
         from interfaces: [NWInterface],
         isUsed: (NWInterface.InterfaceType) -> Bool
     ) -> PrimaryInterface? {
@@ -148,7 +147,7 @@ final class NetworkMonitor {
         return PrimaryInterface(name: interface.name, kind: kind)
     }
 
-    nonisolated static func rate(current: UInt64, previous: UInt64, elapsed: TimeInterval) -> Double? {
+    static func rate(current: UInt64, previous: UInt64, elapsed: TimeInterval) -> Double? {
         guard elapsed > 0, current >= previous else {
             return nil
         }

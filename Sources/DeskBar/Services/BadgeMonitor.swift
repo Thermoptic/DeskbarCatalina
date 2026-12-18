@@ -152,7 +152,7 @@ final class BadgeMonitor: ObservableObject {
             bundleIdentifiersByName: bundleIdentifiersByName
         ) ?? inheritedBundleIdentifier
 
-        if let bundleIdentifier, elementHasBadgeIndicator(element) {
+        if let bundleIdentifier = bundleIdentifier, elementHasBadgeIndicator(element) {
             badges[bundleIdentifier] = true
         }
 

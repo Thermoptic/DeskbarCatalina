@@ -77,7 +77,7 @@ final class WindowManager: ObservableObject {
         pollTimer?.invalidate()
         promotionWorkItems.values.forEach { $0.cancel() }
 
-        if let blacklistObserver {
+        if let blacklistObserver = blacklistObserver {
             NotificationCenter.default.removeObserver(blacklistObserver)
         }
     }
@@ -129,7 +129,7 @@ final class WindowManager: ObservableObject {
         for delay in [0.08, 0.20, 0.45] {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
                 guard
-                    let self,
+                    let self = self,
                     self.focusRevisionSequence == sequence
                 else {
                     return
@@ -584,8 +584,8 @@ final class WindowManager: ObservableObject {
         guard
             AXUIElementCopyAttributeValue(element, kAXPositionAttribute as CFString, &positionValue) == .success,
             AXUIElementCopyAttributeValue(element, kAXSizeAttribute as CFString, &sizeValue) == .success,
-            let positionValue,
-            let sizeValue
+            let positionValue = positionValue,
+            let sizeValue = sizeValue
         else {
             return nil
         }
@@ -646,7 +646,7 @@ final class WindowManager: ObservableObject {
         }
 
         let workItem = DispatchWorkItem { [weak self] in
-            guard let self else {
+            guard let self = self else {
                 return
             }
 
@@ -898,7 +898,7 @@ final class WindowManager: ObservableObject {
     }
 
     private func isBlacklisted(bundleIdentifier: String?) -> Bool {
-        guard let bundleIdentifier else {
+        guard let bundleIdentifier = bundleIdentifier else {
             return false
         }
 
@@ -953,8 +953,8 @@ final class WindowManager: ObservableObject {
         inferredBundleURL: URL?
     ) -> Bool {
         guard
-            let knownApplicationBundleURL,
-            let inferredBundleURL
+            let knownApplicationBundleURL = knownApplicationBundleURL,
+            let inferredBundleURL = inferredBundleURL
         else {
             return false
         }
@@ -1248,7 +1248,7 @@ final class WindowManager: ObservableObject {
     }
 
     private static func trayCandidateKey(pid: pid_t, bundleIdentifier: String?) -> String {
-        if let bundleIdentifier {
+        if let bundleIdentifier = bundleIdentifier {
             return "bundle:\(bundleIdentifier)"
         }
 

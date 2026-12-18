@@ -20,7 +20,7 @@ enum ActivityMonitorLauncher {
         configuration.activates = true
 
         NSWorkspace.shared.openApplication(at: applicationURL, configuration: configuration) { _, error in
-            if let error {
+            if let error = error {
                 print("DeskBar: failed to open Activity Monitor: \(error.localizedDescription)")
                 return
             }
@@ -94,7 +94,7 @@ enum ActivityMonitorLauncher {
     private static func runNavigationScript(for pane: ActivityMonitorPane) {
         var errorInfo: NSDictionary?
         NSAppleScript(source: navigationScript(for: pane))?.executeAndReturnError(&errorInfo)
-        if let errorInfo {
+        if let errorInfo = errorInfo {
             print("DeskBar: failed to select Activity Monitor pane: \(errorInfo)")
         }
     }
@@ -160,7 +160,7 @@ enum ActivityMonitorLauncher {
     private static func axAttribute(_ element: AXUIElement, _ attribute: CFString) -> AXUIElement? {
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-              let value else {
+              let value = value else {
             return nil
         }
 

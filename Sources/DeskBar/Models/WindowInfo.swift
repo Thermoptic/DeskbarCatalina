@@ -42,7 +42,7 @@ struct WindowInfo: Equatable, Identifiable {
     }
 
     var id: String {
-        if let cgWindowID {
+        if let cgWindowID = cgWindowID {
             return "\(pid)-\(cgWindowID)"
         }
 

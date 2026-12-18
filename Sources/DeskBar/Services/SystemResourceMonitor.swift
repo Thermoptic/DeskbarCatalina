@@ -3,7 +3,6 @@ import Darwin
 import Foundation
 import IOKit
 
-@MainActor
 final class SystemResourceMonitor: ObservableObject {
     @Published private(set) var snapshot: SystemResourceSnapshot = .empty
 
@@ -38,7 +37,7 @@ final class SystemResourceMonitor: ObservableObject {
 
     private func startTimer() {
         timer = Timer.scheduledTimer(withTimeInterval: sampleInterval, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
+            DispatchQueue.main.async { [weak self] in
                 self?.refresh()
             }
         }
@@ -107,7 +106,7 @@ final class SystemResourceMonitor: ObservableObject {
             )
         }
 
-        guard let totalBytes, let freePercent else {
+        guard let totalBytes = totalBytes, let freePercent = freePercent else {
             return nil
         }
 
@@ -123,7 +122,7 @@ final class SystemResourceMonitor: ObservableObject {
             previousCPUTicks = currentTicks
         }
 
-        guard let previousCPUTicks else {
+        guard let previousCPUTicks = previousCPUTicks else {
             return nil
         }
 
@@ -150,7 +149,7 @@ final class SystemResourceMonitor: ObservableObject {
             &processorInfoCount
         )
 
-        guard result == KERN_SUCCESS, let processorInfo else {
+        guard result == KERN_SUCCESS, let processorInfo = processorInfo else {
             return nil
         }
 
@@ -255,7 +254,7 @@ final class SystemResourceMonitor: ObservableObject {
         }
     }
 
-    nonisolated static func activityMonitorUsedMemoryBytes(
+    static func activityMonitorUsedMemoryBytes(
         stats: vm_statistics64,
         pageSize: UInt64,
         totalBytes: UInt64?
@@ -268,7 +267,7 @@ final class SystemResourceMonitor: ObservableObject {
             UInt64(stats.compressor_page_count)
         let usedBytes = usedPages * pageSize
 
-        guard let totalBytes else {
+        guard let totalBytes = totalBytes else {
             return usedBytes
         }
 

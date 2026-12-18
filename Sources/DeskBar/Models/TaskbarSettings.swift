@@ -135,7 +135,7 @@ class TaskbarSettings: ObservableObject {
 
     @Published var systemResourceWidgetPinnedDisplayID: CGDirectDisplayID? {
         didSet {
-            if let systemResourceWidgetPinnedDisplayID {
+            if let systemResourceWidgetPinnedDisplayID = systemResourceWidgetPinnedDisplayID {
                 defaults.set(Int(systemResourceWidgetPinnedDisplayID), forKey: "systemResourceWidgetPinnedDisplayID")
             } else {
                 defaults.removeObject(forKey: "systemResourceWidgetPinnedDisplayID")
@@ -149,7 +149,7 @@ class TaskbarSettings: ObservableObject {
 
     @Published var sessionManagerWidgetPinnedDisplayID: CGDirectDisplayID? {
         didSet {
-            if let sessionManagerWidgetPinnedDisplayID {
+            if let sessionManagerWidgetPinnedDisplayID = sessionManagerWidgetPinnedDisplayID {
                 defaults.set(Int(sessionManagerWidgetPinnedDisplayID), forKey: "sessionManagerWidgetPinnedDisplayID")
             } else {
                 defaults.removeObject(forKey: "sessionManagerWidgetPinnedDisplayID")
@@ -256,7 +256,7 @@ class TaskbarSettings: ObservableObject {
         enableWindowSwitcher = defaults.object(forKey: "enableWindowSwitcher") as? Bool ?? false
         enableBareCommandLauncher = defaults.object(forKey: "enableBareCommandLauncher") as? Bool ?? false
         appsLauncherShortcut = AppsLauncherShortcut(rawValue: defaults.string(forKey: "appsLauncherShortcut") ?? "") ?? .controlOptionReturn
-        enableSessionManagerPlugin = defaults.object(forKey: "enableSessionManagerPlugin") as? Bool ?? true
+        enableSessionManagerPlugin = false // WinDock: SM plugin removed
         showSessionManagerAgentTitles = defaults.object(forKey: "showSessionManagerAgentTitles") as? Bool ?? true
         showSessionManagerActivityIndicators = defaults.object(forKey: "showSessionManagerActivityIndicators") as? Bool ?? true
         animateSessionManagerActivity = defaults.object(forKey: "animateSessionManagerActivity") as? Bool ?? false

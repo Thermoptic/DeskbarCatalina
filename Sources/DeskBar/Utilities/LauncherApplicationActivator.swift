@@ -40,7 +40,7 @@ enum LauncherApplicationActivator {
         bundleIdentifier: String,
         completion: @escaping () -> Void
     ) {
-        if let application {
+        if let application = application {
             application.unhide()
             _ = application.activate(options: .activateAllWindows)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
@@ -56,8 +56,8 @@ enum LauncherApplicationActivator {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         NSWorkspace.shared.openApplication(at: applicationURL, configuration: configuration) { application, error in
-            guard error == nil, let application else {
-                if let error {
+            guard error == nil, let application = application else {
+                if let error = error {
                     print("DeskBar: failed to open launcher application at \(applicationURL.path): \(error)")
                 }
                 return
@@ -129,7 +129,7 @@ enum LauncherApplicationActivator {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         NSWorkspace.shared.openApplication(at: applicationURL, configuration: configuration) { _, error in
-            if let error {
+            if let error = error {
                 print("DeskBar: failed to open launcher application at \(applicationURL.path): \(error)")
             }
         }

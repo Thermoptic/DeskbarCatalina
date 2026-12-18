@@ -137,7 +137,7 @@ final class SystemResourceWidgetView: NSView {
         button.contentTintColor = .secondaryLabelColor
         button.toolTip = tooltip
 
-        if let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: tooltip) {
+        if let image = SymbolImage.named(symbolName, accessibilityDescription: tooltip) {
             image.isTemplate = true
             button.image = image
             button.imagePosition = .imageOnly
@@ -464,7 +464,7 @@ final class CollapsedSystemResourceWidgetView: NSView {
         button.target = self
         button.action = #selector(expandWidget(_:))
 
-        if let image = NSImage(systemSymbolName: "chart.bar.xaxis", accessibilityDescription: "System resource widget") {
+        if let image = SymbolImage.named("chart.bar.xaxis", accessibilityDescription: "System resource widget") {
             image.isTemplate = true
             button.image = image
             button.imagePosition = .imageOnly
@@ -699,7 +699,7 @@ private final class SystemResourceMetricControl: NSControl {
     }
 
     private func updateFillWidth() {
-        guard let fillWidthConstraint else {
+        guard let fillWidthConstraint = fillWidthConstraint else {
             return
         }
 

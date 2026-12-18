@@ -118,32 +118,32 @@ final class ThumbnailPopover: NSPopover, NSPopoverDelegate {
     }
 
     private func removeDismissalMonitors() {
-        if let localMouseDownMonitor {
+        if let localMouseDownMonitor = localMouseDownMonitor {
             NSEvent.removeMonitor(localMouseDownMonitor)
             self.localMouseDownMonitor = nil
         }
 
-        if let globalMouseDownMonitor {
+        if let globalMouseDownMonitor = globalMouseDownMonitor {
             NSEvent.removeMonitor(globalMouseDownMonitor)
             self.globalMouseDownMonitor = nil
         }
 
-        if let localKeyboardMonitor {
+        if let localKeyboardMonitor = localKeyboardMonitor {
             NSEvent.removeMonitor(localKeyboardMonitor)
             self.localKeyboardMonitor = nil
         }
 
-        if let globalKeyboardMonitor {
+        if let globalKeyboardMonitor = globalKeyboardMonitor {
             NSEvent.removeMonitor(globalKeyboardMonitor)
             self.globalKeyboardMonitor = nil
         }
 
-        if let appResignActiveObserver {
+        if let appResignActiveObserver = appResignActiveObserver {
             NotificationCenter.default.removeObserver(appResignActiveObserver)
             self.appResignActiveObserver = nil
         }
 
-        if let workspaceActivateObserver {
+        if let workspaceActivateObserver = workspaceActivateObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(workspaceActivateObserver)
             self.workspaceActivateObserver = nil
         }

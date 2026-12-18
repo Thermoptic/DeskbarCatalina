@@ -38,7 +38,7 @@ final class PermissionsManager: ObservableObject {
         let isGranted = AXIsProcessTrustedWithOptions(options)
 
         DispatchQueue.main.async { [weak self] in
-            guard let self else {
+            guard let self = self else {
                 return
             }
 
@@ -66,7 +66,7 @@ final class PermissionsManager: ObservableObject {
         let isGranted = AXIsProcessTrusted()
 
         DispatchQueue.main.async { [weak self] in
-            guard let self, self.isAccessibilityGranted != isGranted else {
+            guard let self = self, self.isAccessibilityGranted != isGranted else {
                 return
             }
 

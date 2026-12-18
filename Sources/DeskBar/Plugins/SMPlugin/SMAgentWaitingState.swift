@@ -89,12 +89,12 @@ struct SMWaitingItem: Equatable {
     /// Friendly job label, or `owner/repo #pr` for a review. The server's review
     /// label already carries a "Review" prefix, so it is only a fallback.
     var displayLabel: String {
-        if kind == .review, let repo, let prNumber {
+        if kind == .review, let repo = repo, let prNumber = prNumber {
             return "\(repo) #\(prNumber)"
         }
 
         let trimmedLabel = label?.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let trimmedLabel, !trimmedLabel.isEmpty {
+        if let trimmedLabel = trimmedLabel, !trimmedLabel.isEmpty {
             return trimmedLabel
         }
 
@@ -112,12 +112,12 @@ struct SMWaitingItem: Equatable {
             parts.append(state)
         }
         parts.append(elapsedText)
-        if let requesterDisplayName {
+        if let requesterDisplayName = requesterDisplayName {
             parts.append("requested by \(requesterDisplayName)")
         }
 
         var line = parts.joined(separator: " - ")
-        if let reviewHistory {
+        if let reviewHistory = reviewHistory {
             line += " (sm-tracked: \(reviewHistory.requestCount) requested, \(reviewHistory.landedCount) landed)"
         }
 
@@ -183,7 +183,7 @@ struct SMAgentWaitingState: Equatable {
             lines.append("+\(hiddenCount) more")
         }
 
-        if let staleLine {
+        if let staleLine = staleLine {
             lines.append(staleLine)
         }
 
@@ -213,7 +213,7 @@ struct SMAgentWaitingState: Equatable {
         displayNameBySessionID: [String: String],
         now: Date
     ) -> SMAgentWaitingState? {
-        guard activityState == .idle, let obligations, !obligations.items.isEmpty else {
+        guard activityState == .idle, let obligations = obligations, !obligations.items.isEmpty else {
             return nil
         }
 
@@ -236,7 +236,7 @@ struct SMAgentWaitingState: Equatable {
         let items = sortedItems.map { item -> SMWaitingItem in
             let requesterSessionID = SMWaitingFormatter.trimmed(item.requesterSessionID)
             let requesterDisplayName: String?
-            if let requesterSessionID, requesterSessionID != sessionID {
+            if let requesterSessionID = requesterSessionID, requesterSessionID != sessionID {
                 requesterDisplayName = displayNameBySessionID[requesterSessionID] ?? requesterSessionID
             } else {
                 requesterDisplayName = nil
@@ -275,7 +275,7 @@ struct SMAgentWaitingState: Equatable {
     }
 
     private static func elapsedMinutes(since: Date?, now: Date) -> Int? {
-        guard let since else {
+        guard let since = since else {
             return nil
         }
 
@@ -292,7 +292,7 @@ enum SMWaitingFormatter {
     private static let maxErrorLength = 120
 
     static func elapsedText(minutes: Int?) -> String {
-        guard let minutes else {
+        guard let minutes = minutes else {
             return "?"
         }
 
@@ -317,7 +317,7 @@ enum SMWaitingFormatter {
 
     static func trimmed(_ value: String?) -> String? {
         let trimmedValue = value?.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let trimmedValue, !trimmedValue.isEmpty else {
+        guard let trimmedValue = trimmedValue, !trimmedValue.isEmpty else {
             return nil
         }
 

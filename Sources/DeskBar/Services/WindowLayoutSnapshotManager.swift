@@ -53,7 +53,7 @@ final class WindowLayoutSnapshotManager: ObservableObject {
     private static let pendingWakeRestoreWindow: TimeInterval = 60
     private static let frameMatchTolerance: CGFloat = 4
     private static let displayReconfigurationCallback: CGDisplayReconfigurationCallBack = { _, _, userInfo in
-        guard let userInfo else {
+        guard let userInfo = userInfo else {
             return
         }
 
@@ -173,7 +173,7 @@ final class WindowLayoutSnapshotManager: ObservableObject {
     }
 
     func restoreLatestSnapshot(manual: Bool) {
-        guard let latestSnapshot, !latestSnapshot.windows.isEmpty else {
+        guard let latestSnapshot = latestSnapshot, !latestSnapshot.windows.isEmpty else {
             if manual {
                 print("DeskBar: no sleep window layout snapshot is available.")
             }
@@ -374,7 +374,7 @@ final class WindowLayoutSnapshotManager: ObservableObject {
     }
 
     private func attemptPendingAutomaticRestore() {
-        guard let pendingAutomaticRestoreUntil else {
+        guard let pendingAutomaticRestoreUntil = pendingAutomaticRestoreUntil else {
             return
         }
 
@@ -384,7 +384,7 @@ final class WindowLayoutSnapshotManager: ObservableObject {
         }
 
         guard
-            let latestSnapshot,
+            let latestSnapshot = latestSnapshot,
             Self.mappedDisplays(
                 capturedDisplays: latestSnapshot.displays,
                 currentDisplays: currentDisplaySnapshots()
@@ -550,7 +550,7 @@ final class WindowLayoutSnapshotManager: ObservableObject {
     }
 
     private func persistLatestSnapshot() {
-        guard let latestSnapshot else {
+        guard let latestSnapshot = latestSnapshot else {
             return
         }
 

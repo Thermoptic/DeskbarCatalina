@@ -214,7 +214,7 @@ final class DockManager {
                 arguments: ["write", "com.apple.dock", "autohide", "-bool", autohide ? "true" : "false"]
             )
 
-            if let autohideDelay {
+            if let autohideDelay = autohideDelay {
                 _ = try runProcess(
                     executable: "/usr/bin/defaults",
                     arguments: [

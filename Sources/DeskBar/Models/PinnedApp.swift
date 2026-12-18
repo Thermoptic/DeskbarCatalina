@@ -11,7 +11,7 @@ struct PinnedApp: Codable, Identifiable, Equatable {
     }
 
     var icon: NSImage? {
-        guard let applicationURL else {
+        guard let applicationURL = applicationURL else {
             return nil
         }
 

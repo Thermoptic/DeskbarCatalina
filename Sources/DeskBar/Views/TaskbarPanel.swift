@@ -166,7 +166,7 @@ final class TaskbarPanel: NSPanel {
         }
 
         let hostedFrame = visualEffectView.bounds
-        if let hostedView, !Self.framesApproximatelyEqual(hostedView.frame, hostedFrame) {
+        if let hostedView = hostedView, !Self.framesApproximatelyEqual(hostedView.frame, hostedFrame) {
             hostedView.frame = hostedFrame
         }
         updateVisualStyle(for: chromeFrame)
@@ -177,7 +177,7 @@ final class TaskbarPanel: NSPanel {
         taskbarHeight: CGFloat,
         screen: NSScreen?
     ) -> NSRect {
-        guard let screen else {
+        guard let screen = screen else {
             return .zero
         }
 
@@ -255,7 +255,7 @@ final class TaskbarPanel: NSPanel {
 
         frameNormalizationScheduled = true
         DispatchQueue.main.async { [weak self] in
-            guard let self else {
+            guard let self = self else {
                 return
             }
 
@@ -322,7 +322,7 @@ private final class TaskbarPanelRootView: NSView {
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         if settings.layoutMode.limitsHitTestingToChrome,
-           let chromeView,
+           let chromeView = chromeView,
            !chromeView.frame.contains(point) {
             return nil
         }
@@ -331,7 +331,7 @@ private final class TaskbarPanelRootView: NSView {
     }
 
     override var fittingSize: NSSize {
-        if let preferredCarrierSize, !settings.layoutMode.usesCompactWidth {
+        if let preferredCarrierSize = preferredCarrierSize, !settings.layoutMode.usesCompactWidth {
             return preferredCarrierSize
         }
 
@@ -339,7 +339,7 @@ private final class TaskbarPanelRootView: NSView {
     }
 
     override var intrinsicContentSize: NSSize {
-        if let preferredCarrierSize, !settings.layoutMode.usesCompactWidth {
+        if let preferredCarrierSize = preferredCarrierSize, !settings.layoutMode.usesCompactWidth {
             return preferredCarrierSize
         }
 

@@ -166,12 +166,12 @@ final class WindowSwitcherService {
 
         let step = reverse ? -1 : 1
 
-        if let sessionIndex,
+        if let sessionIndex = sessionIndex,
            candidateIDs.indices.contains(sessionIndex) {
             return (sessionIndex + step + candidateIDs.count) % candidateIDs.count
         }
 
-        guard let currentWindowID,
+        guard let currentWindowID = currentWindowID,
               let currentIndex = candidateIDs.firstIndex(of: currentWindowID) else {
             return reverse ? candidateIDs.count - 1 : 0
         }
@@ -226,12 +226,12 @@ final class WindowSwitcherService {
             .dropFirst()
             .receive(on: RunLoop.main)
             .sink { [weak self] enableWindowSwitcher, enableBareCommandLauncher in
-                guard let self else {
+                guard let self = self else {
                     return
                 }
 
                 if !enableWindowSwitcher {
-                    Task { @MainActor [weak self] in
+                    DispatchQueue.main.async { [weak self] in
                         self?.endSession(commitSelection: false)
                     }
                 }
@@ -248,7 +248,7 @@ final class WindowSwitcherService {
             .dropFirst()
             .receive(on: RunLoop.main)
             .sink { [weak self] shortcut in
-                guard let self else {
+                guard let self = self else {
                     return
                 }
 
@@ -276,11 +276,11 @@ final class WindowSwitcherService {
             self.endSession(commitSelection: false)
         }
 
-        if let runLoopSource {
+        if let runLoopSource = runLoopSource {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
         }
 
-        if let eventTap {
+        if let eventTap = eventTap {
             CFMachPortInvalidate(eventTap)
         }
 
@@ -288,23 +288,19 @@ final class WindowSwitcherService {
         eventTap = nil
     }
 
-    private func runOnMainActorSynchronously(_ operation: @MainActor @escaping () -> Void) {
+    private func runOnMainActorSynchronously(_ operation: @escaping () -> Void) {
         if Thread.isMainThread {
-            MainActor.assumeIsolated {
-                operation()
-            }
+            operation()
             return
         }
 
         DispatchQueue.main.sync {
-            MainActor.assumeIsolated {
-                operation()
-            }
+            operation()
         }
     }
 
     private static let eventTapCallback: CGEventTapCallBack = { _, type, event, userInfo in
-        guard let userInfo else {
+        guard let userInfo = userInfo else {
             return Unmanaged.passUnretained(event)
         }
 
@@ -316,7 +312,7 @@ final class WindowSwitcherService {
 
     private func handleEvent(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let eventTap {
+            if let eventTap = eventTap {
                 CGEvent.tapEnable(tap: eventTap, enable: true)
             }
             return Unmanaged.passUnretained(event)
@@ -341,7 +337,7 @@ final class WindowSwitcherService {
             }
 
             if !flags.contains(.maskAlternate) {
-                Task { @MainActor [weak self] in
+                DispatchQueue.main.async { [weak self] in
                     self?.endSession(commitSelection: true)
                 }
             }
@@ -353,7 +349,7 @@ final class WindowSwitcherService {
         if keyCode == Self.escapeKeyCode, !sessionWindows.isEmpty {
             if type == .keyDown {
                 bareCommandDetector.handleKeyDown()
-                Task { @MainActor [weak self] in
+                DispatchQueue.main.async { [weak self] in
                     self?.endSession(commitSelection: false)
                 }
             }
@@ -388,7 +384,7 @@ final class WindowSwitcherService {
 
         if type == .keyDown {
             let reverse = flags.contains(.maskShift)
-            Task { @MainActor [weak self] in
+            DispatchQueue.main.async { [weak self] in
                 self?.cycleWindow(reverse: reverse)
             }
         }
@@ -396,7 +392,6 @@ final class WindowSwitcherService {
         return nil
     }
 
-    @MainActor
     private func cycleWindow(reverse: Bool) {
         guard AXIsProcessTrusted() else {
             return
@@ -429,11 +424,10 @@ final class WindowSwitcherService {
         showOverlay()
     }
 
-    @MainActor
     private func endSession(commitSelection: Bool) {
         let selectedWindow: WindowInfo?
         if commitSelection,
-           let selectedIndex,
+           let selectedIndex = selectedIndex,
            sessionWindows.indices.contains(selectedIndex) {
             selectedWindow = sessionWindows[selectedIndex]
         } else {
@@ -446,14 +440,13 @@ final class WindowSwitcherService {
         sessionWindows.removeAll()
         selectedIndex = nil
 
-        if let selectedWindow {
+        if let selectedWindow = selectedWindow {
             activate(window: selectedWindow)
         }
     }
 
-    @MainActor
     private func showOverlay() {
-        guard let selectedIndex,
+        guard let selectedIndex = selectedIndex,
               !sessionWindows.isEmpty else {
             return
         }
@@ -495,13 +488,11 @@ final class WindowSwitcherService {
         }
     }
 
-    @MainActor
     private func closeOverlayPanels() {
         overlayPanels.values.forEach { $0.closeSwitcher() }
         overlayPanels.removeAll()
     }
 
-    @MainActor
     private func activate(window: WindowInfo) {
         guard let application = NSWorkspace.shared.runningApplications.first(where: {
             $0.processIdentifier == window.pid
@@ -523,7 +514,7 @@ final class WindowSwitcherService {
             hasMatchedAXWindow: element != nil
         ) {
         case .raiseAXWindow:
-            guard let element else {
+            guard let element = element else {
                 return
             }
             accessibilityService.raiseAndActivate(element: element, app: application)

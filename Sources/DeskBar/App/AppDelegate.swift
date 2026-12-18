@@ -68,8 +68,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let appStateMonitor = AppStateMonitor()
         self.appStateMonitor = appStateMonitor
 
-        let smPluginService = SMPluginService(isEnabled: settings.enableSessionManagerPlugin)
-        self.smPluginService = smPluginService
+        // WinDock: the Session Manager plugin is not part of this build.
+        self.smPluginService = nil
 
         let systemResourceMonitor = SystemResourceMonitor()
         self.systemResourceMonitor = systemResourceMonitor
@@ -108,12 +108,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             monitor: systemResourceMonitor
         )
         bindDockMode(settings: settings)
-        bindSessionManagerPlugin(settings: settings, smPluginService: smPluginService)
         configureSignalHandlers()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        if let screenObserver {
+        if let screenObserver = screenObserver {
             NotificationCenter.default.removeObserver(screenObserver)
         }
 
@@ -154,25 +153,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &cancellables)
     }
 
-    private func bindSessionManagerPlugin(settings: TaskbarSettings, smPluginService: SMPluginService) {
-        settings.$enableSessionManagerPlugin
-            .removeDuplicates()
-            .receive(on: RunLoop.main)
-            .sink { isEnabled in
-                Task { @MainActor in
-                    smPluginService.setEnabled(isEnabled)
-                }
-            }
-            .store(in: &cancellables)
-    }
-
     private func configureSignalHandlers() {
         [SIGTERM, SIGINT].forEach { signalNumber in
             signal(signalNumber, SIG_IGN)
 
             let source = DispatchSource.makeSignalSource(signal: signalNumber, queue: .main)
             source.setEventHandler { [weak self] in
-                guard let self else {
+                guard let self = self else {
                     return
                 }
 
@@ -194,10 +181,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
         if let button = statusItem.button {
-            let image = NSImage(
-                systemSymbolName: "gear",
-                accessibilityDescription: "Settings"
-            )
+            let image = SymbolImage.named("gear", accessibilityDescription: "Settings")
             image?.isTemplate = true
             button.image = image
         }
@@ -272,7 +256,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings.$showOverFullScreenApps
             .receive(on: RunLoop.main)
             .sink { [weak self] showOverFullScreenApps in
-                guard let self else {
+                guard let self = self else {
                     return
                 }
 
@@ -317,15 +301,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func reconcilePanels() {
         guard
-            let settings,
-            let windowManager,
-            let permissionsManager,
-            let badgeMonitor,
-            let appStateMonitor,
-            let smPluginService,
-            let systemResourceMonitor,
-            let blacklistManager,
-            let pinnedAppManager
+            let settings = settings,
+            let windowManager = windowManager,
+            let permissionsManager = permissionsManager,
+            let badgeMonitor = badgeMonitor,
+            let appStateMonitor = appStateMonitor,
+            let systemResourceMonitor = systemResourceMonitor,
+            let blacklistManager = blacklistManager,
+            let pinnedAppManager = pinnedAppManager
         else {
             return
         }
@@ -392,7 +375,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func updatePanelVisibility() {
-        guard let settings, let windowManager else {
+        guard let settings = settings, let windowManager = windowManager else {
             return
         }
 

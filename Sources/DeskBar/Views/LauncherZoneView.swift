@@ -88,7 +88,7 @@ final class LauncherZoneView: NSStackView {
         guard !rebuildScheduled else { return }
         rebuildScheduled = true
         DispatchQueue.main.async { [weak self] in
-            guard let self, self.rebuildScheduled else { return }
+            guard let self = self, self.rebuildScheduled else { return }
             self.rebuildScheduled = false
             self.rebuildButtons()
         }
@@ -150,7 +150,7 @@ final class LauncherZoneView: NSStackView {
             icon = nil
         }
 
-        if let icon {
+        if let icon = icon {
             iconCache[pinnedApp.bundleIdentifier] = icon
         }
         return icon
@@ -393,7 +393,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard settings.dragReorder, let dragConfiguration, let mouseDownLocation else {
+        guard settings.dragReorder, let dragConfiguration = dragConfiguration, let mouseDownLocation = mouseDownLocation else {
             return
         }
 
@@ -513,7 +513,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
     }
 
     private func activateApplication() {
-        guard let runningApplication else {
+        guard let runningApplication = runningApplication else {
             launchApplication()
             return
         }
@@ -531,7 +531,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
     }
 
     private func hasAnyApplicationWindows() -> Bool? {
-        guard let runningApplication else {
+        guard let runningApplication = runningApplication else {
             return nil
         }
 
@@ -542,7 +542,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
     }
 
     private func activateMostRecentWindow() {
-        guard let runningApplication else {
+        guard let runningApplication = runningApplication else {
             return
         }
 
@@ -634,7 +634,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
 
         guard
             AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-            let value
+            let value = value
         else {
             return nil
         }
@@ -683,7 +683,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
     }
 
     private func addWindowItems(to menu: NSMenu) {
-        guard AXIsProcessTrusted(), let runningApplication else {
+        guard AXIsProcessTrusted(), let runningApplication = runningApplication else {
             return
         }
 
@@ -704,10 +704,10 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
             )
             item.target = self
             item.representedObject = window
-            item.image = NSImage(systemSymbolName: "macwindow", accessibilityDescription: nil)
+            item.image = SymbolImage.named("macwindow")
             item.image?.size = NSSize(width: 14, height: 14)
             if runningApplication.processIdentifier == frontmostPID,
-               let focusedWindow,
+               let focusedWindow = focusedWindow,
                CFEqual(window, focusedWindow) {
                 item.state = .on
             }
@@ -787,7 +787,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
         var focusedWindow: CFTypeRef?
         guard
             AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &focusedWindow) == .success,
-            let focusedWindow,
+            let focusedWindow = focusedWindow,
             CFGetTypeID(focusedWindow) == AXUIElementGetTypeID()
         else {
             return nil
@@ -808,7 +808,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
     @objc
     private func activateWindowFromMenu(_ sender: NSMenuItem) {
         guard
-            let runningApplication,
+            let runningApplication = runningApplication,
             let object = sender.representedObject
         else {
             return
@@ -888,7 +888,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
     }
 
     private func updateDropIndicator(_ edge: DeskBarDropEdge?) {
-        guard let edge else {
+        guard let edge = edge else {
             dropIndicatorView.isHidden = true
             dropIndicatorLeadingConstraint?.isActive = false
             dropIndicatorTrailingConstraint?.isActive = false
@@ -927,7 +927,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
         guard
             settings.dragReorder,
-            let dragConfiguration,
+            let dragConfiguration = dragConfiguration,
             let payload = TaskButtonView.decodeDragPayload(from: sender.draggingPasteboard)
         else {
             updateDropIndicator(nil)
@@ -959,7 +959,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
 
         guard
             settings.dragReorder,
-            let dragConfiguration,
+            let dragConfiguration = dragConfiguration,
             let payload = TaskButtonView.decodeDragPayload(from: sender.draggingPasteboard)
         else {
             return false

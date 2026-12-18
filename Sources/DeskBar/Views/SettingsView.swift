@@ -170,9 +170,8 @@ final class SettingsView: NSView {
             makeCheckboxRow(showSystemResourceMemoryMetricCheckbox),
             makeCheckboxRow(showSystemResourceCPUMetricCheckbox),
             makeCheckboxRow(showSystemResourceGPUMetricCheckbox),
-            makeCheckboxRow(showSystemResourceNetworkMetricCheckbox),
-            makeCheckboxRow(showSessionManagerWidgetCheckbox),
-            makeLabeledControlRow(label: "SM widget show on", control: sessionManagerWidgetDisplayPopupButton)
+            makeCheckboxRow(showSystemResourceNetworkMetricCheckbox)
+            // WinDock: Session Manager widget rows removed (plugin not included).
         ])
 
         let pluginsTab = NSTabViewItem(identifier: "plugins")
@@ -204,7 +203,10 @@ final class SettingsView: NSView {
             makeButtonRow(showAllHiddenTrayAppsButton)
         ])
 
-        [generalTab, appearanceTab, behaviorTab, widgetsTab, pluginsTab, launcherTab, trayTab, blacklistTab].forEach(tabView.addTabViewItem)
+        // WinDock: the Plugins tab (Session Manager) is not shown.
+        _ = pluginsTab
+        let visibleTabs = [generalTab, appearanceTab, behaviorTab, widgetsTab, launcherTab, trayTab, blacklistTab]
+        visibleTabs.forEach(tabView.addTabViewItem)
     }
 
     private func configureWidgetDisplayPopupButton() {
@@ -476,7 +478,7 @@ final class SettingsView: NSView {
         settings.$taskbarHeight
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
-                self?.taskbarHeightSlider.doubleValue = value
+                self?.taskbarHeightSlider.doubleValue = Double(value)
             }
             .store(in: &cancellables)
 
@@ -502,14 +504,14 @@ final class SettingsView: NSView {
         settings.$titleFontSize
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
-                self?.titleFontSizeSlider.doubleValue = value
+                self?.titleFontSizeSlider.doubleValue = Double(value)
             }
             .store(in: &cancellables)
 
         settings.$maxTaskWidth
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
-                self?.maxTaskWidthSlider.doubleValue = value
+                self?.maxTaskWidthSlider.doubleValue = Double(value)
             }
             .store(in: &cancellables)
 
@@ -523,7 +525,7 @@ final class SettingsView: NSView {
         settings.$thumbnailSize
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
-                self?.thumbnailSizeSlider.doubleValue = value
+                self?.thumbnailSizeSlider.doubleValue = Double(value)
             }
             .store(in: &cancellables)
 
@@ -761,19 +763,19 @@ final class SettingsView: NSView {
         pinnedAppManager.$pinnedApps
             .receive(on: RunLoop.main)
             .sink { [weak self] pinnedApps in
-                guard let self else {
+                guard let self = self else {
                     return
                 }
 
-                let selectedBundleIdentifier = selectedPinnedApp?.bundleIdentifier
-                launcherTableView.reloadData()
+                let selectedBundleIdentifier = self.selectedPinnedApp?.bundleIdentifier
+                self.launcherTableView.reloadData()
 
-                if let selectedBundleIdentifier,
+                if let selectedBundleIdentifier = selectedBundleIdentifier,
                    let selectedRow = pinnedApps.firstIndex(where: { $0.bundleIdentifier == selectedBundleIdentifier }) {
-                    launcherTableView.selectRowIndexes(IndexSet(integer: selectedRow), byExtendingSelection: false)
+                    self.launcherTableView.selectRowIndexes(IndexSet(integer: selectedRow), byExtendingSelection: false)
                 }
 
-                updateRemoveButtonState()
+                self.updateRemoveButtonState()
             }
             .store(in: &cancellables)
     }
@@ -1243,7 +1245,7 @@ final class SettingsView: NSView {
 
     @objc
     private func taskbarHeightChanged(_ sender: NSSlider) {
-        settings.taskbarHeight = sender.doubleValue
+        settings.taskbarHeight = CGFloat(sender.doubleValue)
     }
 
     @objc
@@ -1262,12 +1264,12 @@ final class SettingsView: NSView {
 
     @objc
     private func titleFontSizeChanged(_ sender: NSSlider) {
-        settings.titleFontSize = sender.doubleValue
+        settings.titleFontSize = CGFloat(sender.doubleValue)
     }
 
     @objc
     private func maxTaskWidthChanged(_ sender: NSSlider) {
-        settings.maxTaskWidth = sender.doubleValue
+        settings.maxTaskWidth = CGFloat(sender.doubleValue)
     }
 
     @objc
@@ -1277,7 +1279,7 @@ final class SettingsView: NSView {
 
     @objc
     private func thumbnailSizeChanged(_ sender: NSSlider) {
-        settings.thumbnailSize = sender.doubleValue
+        settings.thumbnailSize = CGFloat(sender.doubleValue)
     }
 
     @objc
@@ -1504,7 +1506,7 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
     }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        guard let tableColumn else {
+        guard let tableColumn = tableColumn else {
             return nil
         }
 
@@ -1559,7 +1561,7 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
         }
     }
 
-    func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> (any NSPasteboardWriting)? {
+    func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> (NSPasteboardWriting)? {
         guard tableView === launcherTableView else {
             return nil
         }
@@ -1571,7 +1573,7 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
 
     func tableView(
         _ tableView: NSTableView,
-        validateDrop info: any NSDraggingInfo,
+        validateDrop info: NSDraggingInfo,
         proposedRow row: Int,
         proposedDropOperation dropOperation: NSTableView.DropOperation
     ) -> NSDragOperation {
@@ -1589,7 +1591,7 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
 
     func tableView(
         _ tableView: NSTableView,
-        acceptDrop info: any NSDraggingInfo,
+        acceptDrop info: NSDraggingInfo,
         row: Int,
         dropOperation: NSTableView.DropOperation
     ) -> Bool {

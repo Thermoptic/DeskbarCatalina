@@ -120,7 +120,7 @@ enum LauncherMenuActionProvider {
     ) -> [LauncherMenuAction] {
         guard
             AXIsProcessTrusted(),
-            let application,
+            let application = application,
             let menuBar = copyAXElementAttribute(
                 from: AXUIElementCreateApplication(application.processIdentifier),
                 attribute: kAXMenuBarAttribute as CFString
@@ -143,7 +143,7 @@ enum LauncherMenuActionProvider {
                 title: title
             )
             guard
-                let identifier,
+                let identifier = identifier,
                 !title.isEmpty,
                 seenIdentifiers.insert(identifier).inserted,
                 isEnabled(item)
@@ -168,7 +168,7 @@ enum LauncherMenuActionProvider {
     ) -> String? {
         guard
             commandCharacter?.uppercased() == "N",
-            let commandModifiers,
+            let commandModifiers = commandModifiers,
             commandModifiers & ~axMenuItemModifierShift == 0
         else {
             return nil
@@ -257,7 +257,7 @@ enum LauncherMenuActionProvider {
         var value: CFTypeRef?
         guard
             AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-            let value,
+            let value = value,
             CFGetTypeID(value) == AXUIElementGetTypeID()
         else {
             return nil

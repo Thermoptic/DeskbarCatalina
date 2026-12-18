@@ -14,7 +14,7 @@ struct ImageMetadataSignature: Equatable {
     private let representations: [Representation]
 
     init(_ image: NSImage?) {
-        guard let image else {
+        guard let image = image else {
             size = nil
             isTemplate = nil
             representations = []

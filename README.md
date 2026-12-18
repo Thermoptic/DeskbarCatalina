@@ -1,8 +1,10 @@
-# DeskBar
+# DeskBar (Catalina fork)
+
+> **This fork builds on macOS 10.15 Catalina with Xcode 12.4.** See [CATALINA.md](CATALINA.md) (Swedish) for build steps and the list of changes from upstream [rajeshgoli/deskbar](https://github.com/rajeshgoli/deskbar).
 
 A native macOS taskbar replacement built with Swift and AppKit. Sits at the bottom of your screen and shows your running windows — click to switch, right-click for a Dock-style menu.
 
-![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue) ![Swift](https://img.shields.io/badge/Swift-5.9-orange) ![License](https://img.shields.io/badge/license-MIT-green)
+![macOS 10.15+](https://img.shields.io/badge/macOS-10.15%2B-blue) ![Swift](https://img.shields.io/badge/Swift-5.3-orange) ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## Why
 
@@ -147,7 +149,7 @@ Accessible via the gear icon in the menu bar.
 
 ## Requirements
 
-- macOS 14.0+
+- macOS 10.15 Catalina+ (built with Xcode 12.4 / Swift 5.3)
 - No external dependencies — system frameworks only
 - No Xcode required — builds with Swift Package Manager
 

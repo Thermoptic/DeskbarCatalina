@@ -1,0 +1,61 @@
+# DeskbarCatalina / WinDock: bygga på macOS 10.15 Catalina
+
+Det här är en fork av [rajeshgoli/deskbar](https://github.com/rajeshgoli/deskbar) (MIT) som har gjorts om så att den byggs med **Xcode 12.4 / Swift 5.3** och körs på **macOS 10.15 Catalina**.
+
+## Krav
+
+- macOS **10.15.4 eller senare** (det kräver Xcode 12.4)
+- **Xcode 12.4**: ladda ner från <https://developer.apple.com/download/all/> (logga in med ditt Apple-ID och sök på "Xcode 12.4"). Öppna Xcode en gång efter installationen och godkänn licensen.
+- Kontrollera i Terminal:
+
+```bash
+sudo xcode-select -s /Applications/Xcode.app
+swift --version   # ska visa Swift version 5.3.x
+```
+
+## Bygga och köra
+
+```bash
+git clone -b catalina https://github.com/Thermoptic/DeskbarCatalina.git
+cd DeskbarCatalina
+swift build -c release
+bash scripts/package.sh
+ditto .build/release/DeskBar.app /Applications/DeskBar.app
+open /Applications/DeskBar.app
+```
+
+`package.sh` varnar om att appen är ad-hoc-signerad. Det är väntat: se "Signering" nedan.
+
+**Om bygget misslyckas:** kopiera de rader som innehåller `error:` och skicka dem till Claude. Omvandlingen gjordes utan tillgång till en Swift 5.3-kompilator, så några rättningsvändor är troliga.
+
+## Behörigheter vid första start
+
+1. **Hjälpmedel (Accessibility):** Systeminställningar → Säkerhet och integritet → Integritet → Hjälpmedel → lägg till DeskBar. Krävs för fönsterlistan.
+2. **Skärminspelning (valfritt):** samma ställe → Skärminspelning. Krävs för förhandsbilder och för fönstertitlar på Catalina.
+
+## Signering
+
+Med ad-hoc-signering frågar macOS om behörigheterna igen efter varje ombyggnad. Det löser du genom att skapa ett eget självsignerat certifikat. Följ "Code signing" i README.md och fyll i `config/signing.env`.
+
+## Vad som ändrats jämfört med deskbar
+
+| Ändring | Varför |
+|---|---|
+| `Package.swift`: swift-tools 5.3, `.macOS(.v10_15)`, `.target` istället för `.executableTarget` | Xcode 12.4 / SwiftPM 5.3 |
+| Testerna (swift-testing) borttagna | swift-testing kräver Swift 6 |
+| Session Manager-pluginet ersatt med en tom stub, borttaget ur inställningarna | Originalförfattarens privata AI-agentverktyg, inte en del av WinDock |
+| `ThumbnailService`: ScreenCaptureKit → `CGWindowListCreateImage`, async → completion handlers | ScreenCaptureKit kräver macOS 12.3 |
+| SF Symbols via `SymbolImage` (riktiga symboler på 11+, inbyggda/ritade ikoner på 10.15) | SF Symbols kräver macOS 11 |
+| `Task { @MainActor … }` → `DispatchQueue.main.async`, `@MainActor`/`nonisolated` borttagna | Swift Concurrency finns inte i Swift 5.3 |
+| `if let x {` → `if let x = x {` (203 ställen) | Förkortningen kom i Swift 5.7 |
+| Explicit `self.` i `[weak self]`-closures, explicita CGFloat/Double-konverteringar, `any` borttaget | Swift 5.8 / 5.5 / 5.6-funktioner |
+| `Info.plist`: `LSMinimumSystemVersion` 10.15 | |
+| `config/signing.env`: originalförfattarens certifikat borttaget | Finns bara på hans dator |
+
+## Att testa extra noga på Catalina
+
+- Fönsterknappar: klicka för att aktivera, minimera och återställa
+- Alt+Tab-växlaren (Option+Tab)
+- Förhandsbilder vid hovring (kräver Skärminspelning)
+- Dock-lägena (auto-hide / dold) under Inställningar → General
+- Flera skärmar
