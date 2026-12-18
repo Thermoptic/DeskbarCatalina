@@ -85,7 +85,8 @@ final class SettingsView: NSView {
         (NSButton(checkboxWithTitle: "Eject (only while a removable drive is connected)", target: nil, action: nil), \TaskbarSettings.showTrayEject)
     ]
 
-    private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (Start button, tray)", target: nil, action: nil)
+    private let systemTrayToggleAllButton = NSButton(title: "Turn All Off", target: nil, action: nil)
+    private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (around the tray icons)", target: nil, action: nil)
     private let showOverFullscreenAppsCheckbox = NSButton(checkboxWithTitle: "Show over full-screen apps", target: nil, action: nil)
     private let showOnAllMonitorsCheckbox = NSButton(checkboxWithTitle: "Show on all monitors", target: nil, action: nil)
     private let flashAttentionIndicatorsCheckbox = NSButton(checkboxWithTitle: "Flash apps that want attention", target: nil, action: nil)
@@ -1111,6 +1112,10 @@ final class SettingsView: NSView {
             option.checkbox.state = settings[keyPath: option.keyPath] ? .on : .off
             rows.append(makeCheckboxRow(option.checkbox))
         }
+        rows.append(makeCheckboxRow(systemTrayToggleAllButton))
+        systemTrayToggleAllButton.target = self
+        systemTrayToggleAllButton.action = #selector(toggleAllSystemTrayIcons(_:))
+        updateSystemTrayToggleAllButton()
         rows.append(makeDescriptionLabel("Shown left of the clock. Click an icon for its menu. Items that don't apply to this Mac (battery, eject) stay hidden automatically."))
         return rows
     }
@@ -1121,6 +1126,23 @@ final class SettingsView: NSView {
             return
         }
         settings[keyPath: systemTrayOptions[sender.tag].keyPath] = sender.state == .on
+        updateSystemTrayToggleAllButton()
+    }
+
+    /// "Turn all off" while any tray icon is on, otherwise "Turn all on".
+    @objc
+    private func toggleAllSystemTrayIcons(_ sender: NSButton) {
+        let anyOn = systemTrayOptions.contains { settings[keyPath: $0.keyPath] }
+        for option in systemTrayOptions {
+            settings[keyPath: option.keyPath] = !anyOn
+            option.checkbox.state = anyOn ? .off : .on
+        }
+        updateSystemTrayToggleAllButton()
+    }
+
+    private func updateSystemTrayToggleAllButton() {
+        let anyOn = systemTrayOptions.contains { settings[keyPath: $0.keyPath] }
+        systemTrayToggleAllButton.title = anyOn ? "Turn All Off" : "Turn All On"
     }
 
     private func makeGroup(_ title: String, rows: [NSView]) -> NSView {

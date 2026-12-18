@@ -13,7 +13,6 @@ final class SystemTrayView: NSStackView {
 
     static let itemWidth: CGFloat = 28
     static let textItemWidth: CGFloat = 30
-    private static let leadingPadding: CGFloat = 4
 
     private let settings: TaskbarSettings
     private let volumeItem = SystemTrayItemView(width: SystemTrayView.itemWidth)
@@ -22,6 +21,8 @@ final class SystemTrayView: NSStackView {
     private let batteryItem = SystemTrayItemView(width: SystemTrayView.itemWidth)
     private let inputSourceItem = SystemTrayItemView(width: SystemTrayView.textItemWidth)
     private let ejectItem = SystemTrayItemView(width: SystemTrayView.itemWidth)
+    private let leadingSeparator = TaskbarSeparatorView()
+    private let trailingSeparator = TaskbarSeparatorView()
     private var cancellables = Set<AnyCancellable>()
     private var refreshTimer: Timer?
     private var lastReportedWidth: CGFloat = -1
@@ -35,15 +36,19 @@ final class SystemTrayView: NSStackView {
         alignment = .centerY
         distribution = .fill
         spacing = 0
-        edgeInsets = NSEdgeInsets(top: 0, left: Self.leadingPadding, bottom: 0, right: 0)
+        edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
         translatesAutoresizingMaskIntoConstraints = false
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
 
         // Same order as the Windows notification area: input, eject, network, sound, battery.
+        // Separator slots on both sides: always there (padding), line drawn only when
+        // "Show separator lines" is on.
+        addArrangedSubview(leadingSeparator)
         for item in [inputSourceItem, ejectItem, bluetoothItem, networkItem, volumeItem, batteryItem] {
             addArrangedSubview(item)
         }
+        addArrangedSubview(trailingSeparator)
 
         configureItems()
         bindSettings()
@@ -72,7 +77,7 @@ final class SystemTrayView: NSStackView {
         guard !items.isEmpty else {
             return 0
         }
-        var width = Self.leadingPadding
+        var width = TaskbarSeparatorView.slotWidth * 2
         for item in items {
             width += item.itemWidth
         }
@@ -122,6 +127,14 @@ final class SystemTrayView: NSStackView {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.refreshAll()
+            }
+            .store(in: &cancellables)
+
+        settings.$showZoneSeparators
+            .receive(on: RunLoop.main)
+            .sink { [weak self] isVisible in
+                self?.leadingSeparator.isLineVisible = isVisible
+                self?.trailingSeparator.isLineVisible = isVisible
             }
             .store(in: &cancellables)
     }

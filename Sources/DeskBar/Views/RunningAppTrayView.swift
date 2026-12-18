@@ -6,13 +6,13 @@ final class RunningAppTrayView: NSStackView {
     private static let iconWidth: CGFloat = 24
     private static let iconSpacing: CGFloat = 4
     private static let overflowButtonWidth: CGFloat = 24
-    private static let dividerWidth: CGFloat = 1
+    private static let dividerWidth: CGFloat = TaskbarSeparatorView.slotWidth
 
     private let windowManager: WindowManager
     private let pinnedAppManager: PinnedAppManager
     private let settings: TaskbarSettings
     private let displayID: CGDirectDisplayID
-    private let dividerView = NSView()
+    private let dividerView = TaskbarSeparatorView()
     private let iconsStackView = NSStackView()
     private let overflowButton = NSButton()
     private let collapsedSystemResourceWidgetView: CollapsedSystemResourceWidgetView
@@ -51,7 +51,7 @@ final class RunningAppTrayView: NSStackView {
         orientation = .horizontal
         alignment = .centerY
         distribution = .fill
-        spacing = 8
+        spacing = 4   // the separator slot carries its own padding
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
         translatesAutoresizingMaskIntoConstraints = false
@@ -75,21 +75,13 @@ final class RunningAppTrayView: NSStackView {
         settings.$showZoneSeparators
             .receive(on: RunLoop.main)
             .sink { [weak self] isVisible in
-                self?.dividerView.alphaValue = isVisible ? 1 : 0
+                self?.dividerView.isLineVisible = isVisible
             }
             .store(in: &cancellables)
     }
 
     private func configureDividerView() {
-        dividerView.wantsLayer = true
-        dividerView.layer?.backgroundColor = NSColor.separatorColor.withAlphaComponent(0.5).cgColor
-        dividerView.translatesAutoresizingMaskIntoConstraints = false
-
         addArrangedSubview(dividerView)
-        NSLayoutConstraint.activate([
-            dividerView.widthAnchor.constraint(equalToConstant: 1),
-            dividerView.heightAnchor.constraint(equalToConstant: 24)
-        ])
     }
 
     private func configureIconsStackView() {

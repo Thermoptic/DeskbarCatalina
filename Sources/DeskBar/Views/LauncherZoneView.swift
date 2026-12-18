@@ -97,6 +97,7 @@ final class LauncherZoneView: NSStackView {
         dividerView.translatesAutoresizingMaskIntoConstraints = false
 
         addArrangedSubview(dividerView)
+        dividerView.isHidden = true   // WinDock: no separator next to the Start button
         NSLayoutConstraint.activate([
             dividerView.widthAnchor.constraint(equalToConstant: 1),
             dividerView.heightAnchor.constraint(equalToConstant: 28)
@@ -233,7 +234,7 @@ final class LauncherZoneView: NSStackView {
         // width planner then flipped between two layouts forever.
         let hasButtons = !buttonsStackView.arrangedSubviews.isEmpty
         buttonsStackView.isHidden = !hasButtons
-        dividerView.isHidden = !hasButtons
+        dividerView.isHidden = true   // WinDock: no separator next to the Start button
         isHidden = !hasButtons
 
         let contentWidth = preferredContentWidth()
