@@ -50,6 +50,32 @@ enum StartButtonAction: String, CaseIterable {
     case systemPreferences
 }
 
+/// WinDock: taskbar clock.
+enum ClockTimeFormat: String, CaseIterable {
+    case hour24
+    case hour12
+}
+
+enum ClockFont: String, CaseIterable {
+    case system
+    case systemMonospacedDigits
+    case helveticaNeue
+    case avenirNext
+    case futura
+    case menlo
+    case georgia
+    case courier
+}
+
+enum ClockDateFormat: String, CaseIterable {
+    case isoDate        // 2026-12-18
+    case dayMonthYear   // 18/12/2026
+    case monthDayYear   // 12/18/2026
+    case shortMonth     // 18 dec. 2026 (localized)
+    case weekdayShort   // fre 18 dec (localized)
+    case weekdayLong    // fredag 18 december (localized)
+}
+
 enum SystemResourceWidgetLocation: String, CaseIterable {
     case taskbar
     case menuBar
@@ -195,6 +221,30 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(showOnAllMonitors, forKey: "showOnAllMonitors") }
     }
 
+    @Published var showClock: Bool {
+        didSet { defaults.set(showClock, forKey: "windockShowClock") }
+    }
+
+    @Published var clockTimeFormat: ClockTimeFormat {
+        didSet { defaults.set(clockTimeFormat.rawValue, forKey: "windockClockTimeFormat") }
+    }
+
+    @Published var clockFont: ClockFont {
+        didSet { defaults.set(clockFont.rawValue, forKey: "windockClockFont") }
+    }
+
+    @Published var clockFontSize: CGFloat {
+        didSet { defaults.set(Double(clockFontSize), forKey: "windockClockFontSize") }
+    }
+
+    @Published var clockShowDate: Bool {
+        didSet { defaults.set(clockShowDate, forKey: "windockClockShowDate") }
+    }
+
+    @Published var clockDateFormat: ClockDateFormat {
+        didSet { defaults.set(clockDateFormat.rawValue, forKey: "windockClockDateFormat") }
+    }
+
     @Published var showStartButton: Bool {
         didSet { defaults.set(showStartButton, forKey: "windockShowStartButton") }
     }
@@ -306,6 +356,12 @@ class TaskbarSettings: ObservableObject {
         layoutMode = DeskBarLayoutMode(rawValue: defaults.string(forKey: "layoutMode") ?? "") ?? .fullWidth
         themeStyle = TaskbarThemeStyle(rawValue: defaults.string(forKey: "windockThemeStyle") ?? "") ?? .lightGlass
         showStartButton = defaults.object(forKey: "windockShowStartButton") as? Bool ?? true
+        showClock = defaults.object(forKey: "windockShowClock") as? Bool ?? true
+        clockTimeFormat = ClockTimeFormat(rawValue: defaults.string(forKey: "windockClockTimeFormat") ?? "") ?? .hour24
+        clockFont = ClockFont(rawValue: defaults.string(forKey: "windockClockFont") ?? "") ?? .system
+        clockFontSize = CGFloat(defaults.object(forKey: "windockClockFontSize") as? Double ?? 12)
+        clockShowDate = defaults.object(forKey: "windockClockShowDate") as? Bool ?? false
+        clockDateFormat = ClockDateFormat(rawValue: defaults.string(forKey: "windockClockDateFormat") ?? "") ?? .isoDate
         startButtonIcon = StartButtonIcon(rawValue: defaults.string(forKey: "windockStartButtonIcon") ?? "") ?? .launchpad
         startButtonCustomIconPath = defaults.string(forKey: "windockStartButtonCustomIconPath")
         startButtonAction = StartButtonAction(rawValue: defaults.string(forKey: "windockStartButtonAction") ?? "") ?? .launchpad

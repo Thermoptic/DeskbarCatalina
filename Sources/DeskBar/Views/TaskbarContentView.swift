@@ -18,6 +18,8 @@ final class TaskbarContentView: NSView {
     private let sessionManagerWidgetView: SessionManagerWidgetView?
     private let systemResourceWidgetView: SystemResourceWidgetView
     private let runningAppTrayView: RunningAppTrayView
+    /// WinDock: clock at the far right.
+    private let clockView: ClockView
     private let axGetWindow: AXUIElementGetWindowFunc?
     private let accessibilityService = AccessibilityService()
 
@@ -130,6 +132,7 @@ final class TaskbarContentView: NSView {
             systemResourceMonitor: systemResourceMonitor,
             displayID: displayID
         )
+        clockView = ClockView(settings: settings)
         if let symbol = dlsym(dlopen(nil, RTLD_LAZY), "_AXUIElementGetWindow") {
             axGetWindow = unsafeBitCast(symbol, to: AXUIElementGetWindowFunc.self)
         } else {
@@ -159,6 +162,10 @@ final class TaskbarContentView: NSView {
             self?.applyResponsiveWidthCapsNowOrSchedule()
         }
         runningAppTrayView.preferredWidthDidChange = { [weak self] in
+            self?.schedulePreferredWidthNotification()
+            self?.applyResponsiveWidthCapsNowOrSchedule()
+        }
+        clockView.preferredWidthDidChange = { [weak self] in
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()
         }
@@ -201,7 +208,7 @@ final class TaskbarContentView: NSView {
         var contentWidth: CGFloat = launcherZoneView.preferredContentWidth()
         contentWidth += preferredTaskZoneWidth()
         contentWidth += sessionManagerWidgetView?.preferredContentWidth() ?? 0
-        contentWidth += systemResourceWidgetView.preferredContentWidth()
+        contentWidth += (systemResourceWidgetView.preferredContentWidth() + clockView.preferredContentWidth())
         contentWidth += runningAppTrayView.preferredContentWidth()
         contentWidth += zonesStackView.edgeInsets.left
         contentWidth += zonesStackView.edgeInsets.right
@@ -308,6 +315,7 @@ final class TaskbarContentView: NSView {
             sessionManagerWidgetView,
             systemResourceWidgetView,
             runningAppTrayView,
+            clockView,
             leftTaskZoneSeparatorView,
             rightTaskZoneSeparatorView
         ].compactMap { $0 } + Array(taskItemViews.values)
@@ -435,6 +443,7 @@ final class TaskbarContentView: NSView {
         }
         zonesStackView.addArrangedSubview(systemResourceWidgetView)
         zonesStackView.addArrangedSubview(runningAppTrayView)
+        zonesStackView.addArrangedSubview(clockView)
     }
 
     private func bindState() {
@@ -1617,7 +1626,7 @@ final class TaskbarContentView: NSView {
         let fixedZoneWidth: CGFloat =
             launcherZoneView.preferredContentWidth() +
             (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
-            systemResourceWidgetView.preferredContentWidth() +
+            (systemResourceWidgetView.preferredContentWidth() + clockView.preferredContentWidth()) +
             runningAppTrayView.minimumOverflowContentWidth() +
             zoneEdgeInsetsWidth(compactZoneEdgeInsets)
 
@@ -1634,7 +1643,7 @@ final class TaskbarContentView: NSView {
         let fixedZoneWidth: CGFloat =
             launcherZoneView.preferredContentWidth() +
             (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
-            systemResourceWidgetView.preferredContentWidth() +
+            (systemResourceWidgetView.preferredContentWidth() + clockView.preferredContentWidth()) +
             runningAppTrayView.plannedContentWidth(visibleApplicationCapacity: nil) +
             zoneEdgeInsetsWidth(regularZoneEdgeInsets)
         let fullPreferredWidth = fixedZoneWidth + fullMeasurement.preferredWidth
@@ -1666,7 +1675,7 @@ final class TaskbarContentView: NSView {
             let nonTrayFixedWidth: CGFloat =
                 launcherZoneView.preferredContentWidth() +
                 (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
-                systemResourceWidgetView.preferredContentWidth() +
+                (systemResourceWidgetView.preferredContentWidth() + clockView.preferredContentWidth()) +
                 zoneEdgeInsetsWidth(compactZoneEdgeInsets)
             let availableTrayWidth = layoutBudgetContentWidth - nonTrayFixedWidth - taskMinimumWidth
             trayVisibleApplicationCapacity = runningAppTrayView.visibleApplicationCapacity(
@@ -1682,7 +1691,7 @@ final class TaskbarContentView: NSView {
             effectiveFixedZoneWidth =
                 launcherZoneView.preferredContentWidth() +
                 (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
-                systemResourceWidgetView.preferredContentWidth() +
+                (systemResourceWidgetView.preferredContentWidth() + clockView.preferredContentWidth()) +
                 runningAppTrayView.plannedContentWidth(visibleApplicationCapacity: nil) +
                 zoneEdgeInsetsWidth(usesCompactOuterInsets ? compactZoneEdgeInsets : regularZoneEdgeInsets)
         }

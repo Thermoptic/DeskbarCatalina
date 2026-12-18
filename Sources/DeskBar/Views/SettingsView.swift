@@ -37,6 +37,13 @@ final class SettingsView: NSView {
     private let startButtonIconPopupButton = NSPopUpButton()
     private let chooseStartButtonImageButton = NSButton(title: "Choose Image…", target: nil, action: nil)
     private let startButtonActionPopupButton = NSPopUpButton()
+    // WinDock: Clock tab.
+    private let showClockCheckbox = NSButton(checkboxWithTitle: "Show clock", target: nil, action: nil)
+    private let clockTimeFormatPopupButton = NSPopUpButton()
+    private let clockFontPopupButton = NSPopUpButton()
+    private let clockFontSizeSlider = NSSlider(value: 12, minValue: 9, maxValue: 20, target: nil, action: nil)
+    private let clockShowDateCheckbox = NSButton(checkboxWithTitle: "Show date under the time", target: nil, action: nil)
+    private let clockDateFormatPopupButton = NSPopUpButton()
     /// WinDock: popup order of the themes.
     private let themeStyleOptions: [(TaskbarThemeStyle, String)] = [
         (.lightGlass, "Light glass (Dock)"),
@@ -131,6 +138,12 @@ final class SettingsView: NSView {
         themeStylePopupButton.addItems(withTitles: themeStyleOptions.map { $0.1 })
         startButtonIconPopupButton.addItems(withTitles: StartButtonIcon.allCases.map { StartButton.title(for: $0) })
         startButtonActionPopupButton.addItems(withTitles: StartButtonAction.allCases.map { StartButton.title(for: $0) })
+        clockTimeFormatPopupButton.addItems(withTitles: ClockTimeFormat.allCases.map { (format) -> String in
+            let name = format == .hour24 ? "24-hour" : "12-hour"
+            return "\(name)  (\(ClockView.example(for: format)))"
+        })
+        clockFontPopupButton.addItems(withTitles: ClockFont.allCases.map { ClockView.title(for: $0) })
+        clockDateFormatPopupButton.addItems(withTitles: ClockDateFormat.allCases.map { ClockView.example(for: $0) })
         appsLauncherShortcutPopupButton.addItems(withTitles: ["Control-Option-Return", "Option-Space", "Control-Option-Space", "Tap Command"])
         systemResourceWidgetLocationPopupButton.addItems(withTitles: ["DeskBar Taskbar", "Menu Bar"])
         configureWidgetDisplayPopupButton()
@@ -213,6 +226,20 @@ final class SettingsView: NSView {
             startButtonDescription
         ])
 
+        let clockTab = NSTabViewItem(identifier: "clock")
+        clockTab.label = "Clock"
+        let clockDescription = NSTextField(wrappingLabelWithString: "The clock sits at the right end of the taskbar. Click it to open Calendar.")
+        clockDescription.textColor = .secondaryLabelColor
+        clockTab.view = makeFormView(rows: [
+            makeCheckboxRow(showClockCheckbox),
+            makeLabeledControlRow(label: "Time format", control: clockTimeFormatPopupButton),
+            makeLabeledControlRow(label: "Font", control: clockFontPopupButton),
+            makeLabeledControlRow(label: "Font size", control: clockFontSizeSlider),
+            makeCheckboxRow(clockShowDateCheckbox),
+            makeLabeledControlRow(label: "Date format", control: clockDateFormatPopupButton),
+            clockDescription
+        ])
+
         let launcherTab = NSTabViewItem(identifier: "launcher")
         launcherTab.label = "Launcher"
         launcherTab.view = makeLauncherView()
@@ -233,7 +260,7 @@ final class SettingsView: NSView {
 
         // WinDock: the Plugins tab (Session Manager) is not shown.
         _ = pluginsTab
-        let visibleTabs = [generalTab, appearanceTab, startButtonTab, behaviorTab, widgetsTab, launcherTab, trayTab, blacklistTab]
+        let visibleTabs = [generalTab, appearanceTab, startButtonTab, clockTab, behaviorTab, widgetsTab, launcherTab, trayTab, blacklistTab]
         visibleTabs.forEach(tabView.addTabViewItem)
     }
 
@@ -365,6 +392,18 @@ final class SettingsView: NSView {
         layoutModePopupButton.action = #selector(layoutModeChanged(_:))
         themeStylePopupButton.target = self
         themeStylePopupButton.action = #selector(themeStyleChanged(_:))
+        showClockCheckbox.target = self
+        showClockCheckbox.action = #selector(showClockChanged(_:))
+        clockTimeFormatPopupButton.target = self
+        clockTimeFormatPopupButton.action = #selector(clockTimeFormatChanged(_:))
+        clockFontPopupButton.target = self
+        clockFontPopupButton.action = #selector(clockFontChanged(_:))
+        clockFontSizeSlider.target = self
+        clockFontSizeSlider.action = #selector(clockFontSizeChanged(_:))
+        clockShowDateCheckbox.target = self
+        clockShowDateCheckbox.action = #selector(clockShowDateChanged(_:))
+        clockDateFormatPopupButton.target = self
+        clockDateFormatPopupButton.action = #selector(clockDateFormatChanged(_:))
         showStartButtonCheckbox.target = self
         showStartButtonCheckbox.action = #selector(showStartButtonChanged(_:))
         startButtonIconPopupButton.target = self
@@ -517,6 +556,54 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.taskbarHeightSlider.doubleValue = Double(value)
+            }
+            .store(in: &cancellables)
+
+        settings.$showClock
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateClockControls()
+            }
+            .store(in: &cancellables)
+
+        settings.$clockShowDate
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateClockControls()
+            }
+            .store(in: &cancellables)
+
+        settings.$clockTimeFormat
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                if let index = ClockTimeFormat.allCases.firstIndex(of: value) {
+                    self?.clockTimeFormatPopupButton.selectItem(at: index)
+                }
+            }
+            .store(in: &cancellables)
+
+        settings.$clockFont
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                if let index = ClockFont.allCases.firstIndex(of: value) {
+                    self?.clockFontPopupButton.selectItem(at: index)
+                }
+            }
+            .store(in: &cancellables)
+
+        settings.$clockFontSize
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                self?.clockFontSizeSlider.doubleValue = Double(value)
+            }
+            .store(in: &cancellables)
+
+        settings.$clockDateFormat
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                if let index = ClockDateFormat.allCases.firstIndex(of: value) {
+                    self?.clockDateFormatPopupButton.selectItem(at: index)
+                }
             }
             .store(in: &cancellables)
 
@@ -1325,6 +1412,59 @@ final class SettingsView: NSView {
     @objc
     private func taskbarHeightChanged(_ sender: NSSlider) {
         settings.taskbarHeight = CGFloat(sender.doubleValue)
+    }
+
+    private func updateClockControls() {
+        let isClockShown = settings.showClock
+        showClockCheckbox.state = isClockShown ? .on : .off
+        clockShowDateCheckbox.state = settings.clockShowDate ? .on : .off
+        clockTimeFormatPopupButton.isEnabled = isClockShown
+        clockFontPopupButton.isEnabled = isClockShown
+        clockFontSizeSlider.isEnabled = isClockShown
+        clockShowDateCheckbox.isEnabled = isClockShown
+        clockDateFormatPopupButton.isEnabled = isClockShown && settings.clockShowDate
+    }
+
+    @objc
+    private func showClockChanged(_ sender: NSButton) {
+        settings.showClock = sender.state == .on
+    }
+
+    @objc
+    private func clockTimeFormatChanged(_ sender: NSPopUpButton) {
+        let formats = ClockTimeFormat.allCases
+        guard formats.indices.contains(sender.indexOfSelectedItem) else {
+            return
+        }
+        settings.clockTimeFormat = formats[sender.indexOfSelectedItem]
+    }
+
+    @objc
+    private func clockFontChanged(_ sender: NSPopUpButton) {
+        let fonts = ClockFont.allCases
+        guard fonts.indices.contains(sender.indexOfSelectedItem) else {
+            return
+        }
+        settings.clockFont = fonts[sender.indexOfSelectedItem]
+    }
+
+    @objc
+    private func clockFontSizeChanged(_ sender: NSSlider) {
+        settings.clockFontSize = CGFloat(sender.doubleValue.rounded())
+    }
+
+    @objc
+    private func clockShowDateChanged(_ sender: NSButton) {
+        settings.clockShowDate = sender.state == .on
+    }
+
+    @objc
+    private func clockDateFormatChanged(_ sender: NSPopUpButton) {
+        let formats = ClockDateFormat.allCases
+        guard formats.indices.contains(sender.indexOfSelectedItem) else {
+            return
+        }
+        settings.clockDateFormat = formats[sender.indexOfSelectedItem]
     }
 
     @objc
