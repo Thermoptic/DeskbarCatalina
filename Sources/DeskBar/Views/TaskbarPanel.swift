@@ -263,11 +263,12 @@ final class TaskbarPanel: NSPanel {
         let width: CGFloat
 
         switch layoutMode {
-        case .fullWidth:
+        case .fullWidth, .compact:
+            // "Centered Tasks" (.compact) is a full-width bar; only the task buttons are centered.
             width = bounds.width
         case .fullWidthGlass:
             width = max(120, bounds.width - glassHorizontalMargin * 2)
-        case .compact, .compactGlass:
+        case .compactGlass:
             let maximumWidth = max(120, bounds.width - compactHorizontalMargin * 2)
             let minimumWidth = min(compactMinimumWidth, maximumWidth)
             let desiredWidth = compactContentWidth ?? min(compactFallbackWidth, maximumWidth)

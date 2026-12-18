@@ -246,6 +246,7 @@ final class TaskbarContentView: NSView {
 
     override func layout() {
         super.layout()
+        updateCenteredTasksOffset()
         let contentWidth = availableContentWidth
         if lastResponsiveLayoutContentWidth.map({ abs($0 - contentWidth) >= 0.5 }) ?? true {
             lastResponsiveLayoutContentWidth = contentWidth
@@ -479,6 +480,9 @@ final class TaskbarContentView: NSView {
         clusterSpacerEqualWidthConstraint = clusterLeadingSpacerView.widthAnchor.constraint(
             equalTo: clusterTrailingSpacerView.widthAnchor
         )
+        // WinDock: below required, so the screen-centering offset of "Centered Tasks" degrades
+        // gracefully when there is not enough room.
+        clusterSpacerEqualWidthConstraint?.priority = NSLayoutConstraint.Priority(999)
         clusterSpacerEqualWidthConstraint?.isActive = true
         taskZoneLayoutStackView.setCustomSpacing(0, after: clusterLeadingSpacerView)
 
@@ -1740,12 +1744,21 @@ final class TaskbarContentView: NSView {
             contentWidth: contentWidth,
             usesAdaptiveTaskLayout: usesAdaptiveTaskLayout
         )
-        // WinDock: "Centered Tasks" always centers the task buttons between the Start button
-        // and the right-hand zones (the equal-width edge spacers do the centering).
-        let usesTaskZoneEdgeSpacers = settings.layoutMode == .compact || Self.shouldShowTaskZoneEdgeSpacers(
-            contentWidth: contentWidth,
-            usesAdaptiveTaskLayout: usesAdaptiveTaskLayout
-        )
+        // WinDock: Full Width / Full Width Glass keep the task buttons left-aligned (Windows 10).
+        // "Centered Tasks" centers them on the screen (the edge spacers do the centering, see
+        // updateCenteredTasksOffset). Compact Glass keeps the original DeskBar behaviour.
+        let usesTaskZoneEdgeSpacers: Bool
+        switch settings.layoutMode {
+        case .compact:
+            usesTaskZoneEdgeSpacers = true
+        case .fullWidth, .fullWidthGlass:
+            usesTaskZoneEdgeSpacers = false
+        case .compactGlass:
+            usesTaskZoneEdgeSpacers = Self.shouldShowTaskZoneEdgeSpacers(
+                contentWidth: contentWidth,
+                usesAdaptiveTaskLayout: usesAdaptiveTaskLayout
+            )
+        }
         let layoutBudgetContentWidth = Self.layoutBudgetContentWidth(
             contentWidth: contentWidth,
             usesCompactOuterInsets: usesCompactOuterInsets
@@ -2021,6 +2034,27 @@ final class TaskbarContentView: NSView {
         }
 
         return TaskZoneWidthMeasurement(fixedWidth: preferredWidth(for: view))
+    }
+
+    /// "Centered Tasks": the zone between the Start button and the right-hand zones is not
+    /// centered on the bar (the right side is wider), so the leading spacer gets the
+    /// difference to put the task buttons in the middle of the screen.
+    private func updateCenteredTasksOffset() {
+        guard let constraint = clusterSpacerEqualWidthConstraint else {
+            return
+        }
+
+        var offset: CGFloat = 0
+        if settings.layoutMode == .compact, taskZoneContainer.superview != nil {
+            let containerFrame = convert(taskZoneContainer.bounds, from: taskZoneContainer)
+            let leftGap = containerFrame.minX - bounds.minX
+            let rightGap = bounds.maxX - containerFrame.maxX
+            offset = (rightGap - leftGap).rounded()
+        }
+
+        if abs(constraint.constant - offset) >= 0.5 {
+            constraint.constant = offset
+        }
     }
 
     private func setTaskZoneEdgeSpacersVisible(_ isVisible: Bool) {
