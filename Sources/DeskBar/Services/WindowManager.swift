@@ -41,6 +41,14 @@ final class WindowManager: ObservableObject {
     private var windowOrder: [String] = []
     private var windowOrderAbsentSince: [String: Date] = [:]
     private var axEnumerationFailingSince: [pid_t: Date] = [:]
+    /// WinDock: apps whose AX window list took too long are left alone until this time.
+    /// DeskBar asks every app over AX on the main thread; one app that never answers
+    /// (seen with Activity Monitor on Catalina) otherwise stalls the taskbar for the
+    /// full AX timeout on every refresh.
+    private var axBackoffUntil: [pid_t: Date] = [:]
+    private var axBackoffInterval: [pid_t: TimeInterval] = [:]
+    static let axSlowApplicationThreshold: TimeInterval = 0.5
+    static let axBackoffMaximumInterval: TimeInterval = 120
     private var publishedWindowState = PublishedWindowState(windows: [], boundsByWindowID: [:])
     private var trayCandidateInfosByKey: [String: TrayApplicationInfo] = [:]
     private var hasTrayCandidateInfoCache = false
@@ -198,20 +206,36 @@ final class WindowManager: ObservableObject {
 
         let refreshedAt = Date()
         var nextAXEnumerationFailingSince: [pid_t: Date] = [:]
+        axBackoffUntil = axBackoffUntil.filter { applicationsByPID[$0.key] != nil }
+        axBackoffInterval = axBackoffInterval.filter { applicationsByPID[$0.key] != nil }
 
         for application in regularApplications {
             let pid = application.processIdentifier
-            let enumerationBegin = Date()
-            let enumeration = accessibilityService.windowEnumeration(for: application)
-            let enumerationDuration = Date().timeIntervalSince(enumerationBegin)
-            if enumerationDuration >= 0.2 {
-                WinDockLog.log(String(
-                    format: "SLOW AX windows of %@ (%@, pid %d): %.3f s",
-                    application.localizedName ?? "?",
-                    application.bundleIdentifier ?? "no bundle id",
-                    pid,
-                    enumerationDuration
-                ))
+            let enumeration: AXWindowEnumeration
+            var isBackingOff = false
+            if let backoffUntil = axBackoffUntil[pid], backoffUntil > refreshedAt {
+                enumeration = .unavailable
+                isBackingOff = true
+            } else {
+                let enumerationBegin = Date()
+                enumeration = accessibilityService.windowEnumeration(for: application)
+                let enumerationDuration = Date().timeIntervalSince(enumerationBegin)
+                if enumerationDuration >= Self.axSlowApplicationThreshold {
+                    let interval = min((axBackoffInterval[pid] ?? 7.5) * 2, Self.axBackoffMaximumInterval)
+                    axBackoffInterval[pid] = interval
+                    axBackoffUntil[pid] = Date().addingTimeInterval(interval)
+                    WinDockLog.log(String(
+                        format: "SLOW AX windows of %@ (%@, pid %d): %.3f s; skipping it for %.0f s",
+                        application.localizedName ?? "?",
+                        application.bundleIdentifier ?? "no bundle id",
+                        pid,
+                        enumerationDuration,
+                        interval
+                    ))
+                } else {
+                    axBackoffInterval[pid] = nil
+                    axBackoffUntil[pid] = nil
+                }
             }
             guard case .windows(let axWindows) = enumeration else {
                 // A transient AX failure (busy or unresponsive app) — we do not know this app's
@@ -221,7 +245,10 @@ final class WindowManager: ObservableObject {
                 let failingSince = axEnumerationFailingSince[pid] ?? refreshedAt
                 nextAXEnumerationFailingSince[pid] = failingSince
 
-                if refreshedAt.timeIntervalSince(failingSince) <= Self.axEnumerationCarryForwardInterval {
+                // WinDock: while an app is in AX backoff we chose not to ask it, so keep
+                // its previous windows regardless of how long that has lasted.
+                if isBackingOff ||
+                    refreshedAt.timeIntervalSince(failingSince) <= Self.axEnumerationCarryForwardInterval {
                     carryForwardWindows(
                         forPID: pid,
                         into: &nextAuthoritative,
