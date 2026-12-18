@@ -17,6 +17,7 @@ final class TaskbarPanel: NSPanel {
     private let chromeShadowView: NSView
     private let visualEffectView: NSVisualEffectView
     private let themeBackgroundView = TaskbarThemeBackgroundView(frame: .zero)
+    private var isUpdatingChromeLayout = false
     private weak var hostedView: NSView?
     private var cancellables = Set<AnyCancellable>()
     private var pendingNormalizationFrame: NSRect?
@@ -62,13 +63,16 @@ final class TaskbarPanel: NSPanel {
         rootView.wantsLayer = true
         rootView.layer?.backgroundColor = NSColor.clear.cgColor
 
-        chromeShadowView.autoresizingMask = [.width, .height]
+        // WinDock: no autoresizing for the chrome. Autoresizing stretched the width but kept
+        // the old x, so after switching layouts (compact <-> full width) the bar could start
+        // mid-screen. The chrome frame is always set explicitly by updateChromeLayout().
+        chromeShadowView.autoresizingMask = []
         chromeShadowView.wantsLayer = true
         chromeShadowView.layer?.backgroundColor = NSColor.clear.cgColor
 
         visualEffectView.blendingMode = .behindWindow
         visualEffectView.state = .active
-        visualEffectView.autoresizingMask = [.width, .height]
+        visualEffectView.autoresizingMask = []
         visualEffectView.wantsLayer = true
         themeBackgroundView.frame = visualEffectView.bounds
         themeBackgroundView.autoresizingMask = [.width, .height]
@@ -77,6 +81,10 @@ final class TaskbarPanel: NSPanel {
         rootView.addSubview(chromeShadowView)
         rootView.chromeView = chromeShadowView
         contentView = rootView
+        // Re-derive the chrome from the settings whenever the root view is resized or laid out.
+        rootView.layoutHandler = { [weak self] in
+            self?.updateChromeLayout(animated: false)
+        }
         updateChromeLayout(animated: false)
 
         settings.$taskbarHeight
@@ -89,7 +97,12 @@ final class TaskbarPanel: NSPanel {
         settings.$layoutMode
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
-                self?.updateFrameForCurrentState(animated: true)
+                self?.updateFrameForCurrentState(animated: false)
+                // The content re-plans its width for the new mode on the next pass;
+                // lay the chrome out again once it has.
+                DispatchQueue.main.async {
+                    self?.requestLayoutUpdate(animated: false)
+                }
             }
             .store(in: &cancellables)
 
@@ -170,6 +183,12 @@ final class TaskbarPanel: NSPanel {
     }
 
     private func updateChromeLayout(animated: Bool) {
+        guard !isUpdatingChromeLayout else {
+            return
+        }
+        isUpdatingChromeLayout = true
+        defer { isUpdatingChromeLayout = false }
+
         let compactContentWidth = settings.layoutMode.usesCompactWidth ? self.compactContentWidth() : nil
         let chromeFrame = Self.chromeFrame(
             layoutMode: settings.layoutMode,
@@ -332,7 +351,19 @@ private extension DeskBarLayoutMode {
 private final class TaskbarPanelRootView: NSView {
     private let settings: TaskbarSettings
     weak var chromeView: NSView?
+    /// WinDock: re-lays out the chrome; called after every resize and layout pass.
+    var layoutHandler: (() -> Void)?
     private var preferredCarrierSize: NSSize?
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        layoutHandler?()
+    }
+
+    override func layout() {
+        super.layout()
+        layoutHandler?()
+    }
 
     init(settings: TaskbarSettings, frame frameRect: NSRect) {
         self.settings = settings
