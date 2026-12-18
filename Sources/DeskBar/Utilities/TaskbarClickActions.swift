@@ -1,0 +1,239 @@
+import AppKit
+import ApplicationServices
+
+/// WinDock: mouse shortcuts (Settings > Shortcuts). Window-specific actions are run by
+/// TaskButtonView; the rest run here.
+enum TaskbarClickActions {
+    /// Opens DeskBar Settings; set by the taskbar content view.
+    static var openSettingsHandler: (() -> Void)?
+
+    // MARK: Which actions each target offers
+
+    static let windowActions: [TaskbarClickAction] = [
+        .defaultBehavior, .nothing,
+        .activateOrMinimize, .maximizeOrRestore, .closeWindow, .minimizeWindow,
+        .hideApp, .quitApp, .newWindow, .appExpose, .windowMenu
+    ]
+
+    static let globalActions: [TaskbarClickAction] = [
+        .startButtonAction, .applicationsMenu, .launchpad, .spotlight, .missionControl,
+        .minimizeAllWindows, .hideAllApps, .hideOtherApps, .showDesktop,
+        .lockScreen, .openSettings
+    ]
+
+    static func actions(for target: ClickTarget) -> [TaskbarClickAction] {
+        switch target {
+        case .windowButton:
+            return windowActions + globalActions
+        case .emptyArea, .startButton:
+            return [.defaultBehavior, .nothing] + globalActions
+        }
+    }
+
+    static func buttons(for target: ClickTarget) -> [ClickButton] {
+        target == .emptyArea ? [.left, .middle, .right, .doubleClick] : [.left, .middle, .right]
+    }
+
+    // MARK: Names
+
+    static func title(for button: ClickButton) -> String {
+        switch button {
+        case .left: return "Left click"
+        case .middle: return "Middle click"
+        case .right: return "Right click"
+        case .doubleClick: return "Double-click"
+        }
+    }
+
+    static func title(for target: ClickTarget) -> String {
+        switch target {
+        case .windowButton: return "Window button"
+        case .emptyArea: return "Empty taskbar area"
+        case .startButton: return "Start button"
+        }
+    }
+
+    /// "Default" spells out what the built-in behaviour is for that target and button.
+    static func title(for action: TaskbarClickAction, target: ClickTarget, button: ClickButton) -> String {
+        guard action == .defaultBehavior else {
+            return title(for: action)
+        }
+        switch (target, button) {
+        case (.windowButton, .left): return "Default (activate / minimize)"
+        case (.windowButton, .middle): return "Default (close if enabled in Behavior)"
+        case (.windowButton, .right): return "Default (window menu)"
+        case (.emptyArea, .right): return "Default (DeskBar menu)"
+        case (.startButton, .left): return "Default (Start button action)"
+        case (.startButton, .right): return "Default (Start button menu)"
+        default: return "Default (nothing)"
+        }
+    }
+
+    static func title(for action: TaskbarClickAction) -> String {
+        switch action {
+        case .defaultBehavior: return "Default"
+        case .nothing: return "Do nothing"
+        case .activateOrMinimize: return "Activate / minimize window"
+        case .maximizeOrRestore: return "Maximize / restore window"
+        case .closeWindow: return "Close window"
+        case .minimizeWindow: return "Minimize window"
+        case .hideApp: return "Hide app"
+        case .quitApp: return "Quit app"
+        case .newWindow: return "New window in app"
+        case .appExpose: return "Show all windows of app"
+        case .windowMenu: return "Window menu"
+        case .startButtonAction: return "Start button action"
+        case .applicationsMenu: return "Applications menu"
+        case .launchpad: return "Launchpad"
+        case .spotlight: return "Spotlight search"
+        case .missionControl: return "Mission Control"
+        case .minimizeAllWindows: return "Minimize all windows"
+        case .hideAllApps: return "Hide all apps"
+        case .hideOtherApps: return "Hide other apps"
+        case .showDesktop: return "Show desktop"
+        case .lockScreen: return "Lock screen"
+        case .openSettings: return "Open DeskBar Settings"
+        }
+    }
+
+    // MARK: Global actions
+
+    /// Runs an action that does not need a window. Returns false for window-only actions.
+    @discardableResult
+    static func performGlobal(_ action: TaskbarClickAction, settings: TaskbarSettings, from view: NSView) -> Bool {
+        switch action {
+        case .startButtonAction:
+            StartButton.perform(settings.startButtonAction, from: view)
+        case .applicationsMenu:
+            StartButton.perform(.applicationsMenu, from: view)
+        case .launchpad:
+            StartButton.perform(.launchpad, from: view)
+        case .spotlight:
+            StartButton.perform(.spotlight, from: view)
+        case .missionControl:
+            DesktopActions.shared.perform(.missionControl)
+        case .minimizeAllWindows:
+            DesktopActions.shared.perform(.minimizeAll)
+        case .hideAllApps:
+            DesktopActions.shared.perform(.hideAllApps)
+        case .hideOtherApps:
+            DesktopActions.shared.perform(.hideOtherApps)
+        case .showDesktop:
+            DesktopActions.shared.perform(.showDesktop)
+        case .lockScreen:
+            // Control-Command-Q, the system "Lock Screen" shortcut.
+            postKey(12, flags: [.maskControl, .maskCommand])
+        case .openSettings:
+            openSettingsHandler?()
+        case .nothing:
+            break
+        default:
+            return false
+        }
+        return true
+    }
+
+    static func postKey(_ keyCode: CGKeyCode, flags: CGEventFlags) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        let keyDown = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true)
+        let keyUp = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false)
+        keyDown?.flags = flags
+        keyUp?.flags = flags
+        keyDown?.post(tap: .cghidEventTap)
+        keyUp?.post(tap: .cghidEventTap)
+    }
+
+    /// Mission Control.app with argument "2" shows the frontmost app's windows (App Exposé).
+    static func showApplicationWindows(of application: NSRunningApplication) {
+        application.activate(options: [.activateIgnoringOtherApps])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.exposelauncher") else {
+                return
+            }
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.arguments = ["2"]
+            NSWorkspace.shared.openApplication(at: url, configuration: configuration)
+        }
+    }
+
+    /// Activates the app and presses Command-N.
+    static func openNewWindow(in application: NSRunningApplication) {
+        application.activate(options: [.activateIgnoringOtherApps])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            TaskbarClickActions.postKey(45, flags: .maskCommand)   // 45 = N
+        }
+    }
+}
+
+/// WinDock: Windows-style maximize/restore. Maximize fills the screen's visible area above
+/// the taskbar; doing it again on a maximized window restores its previous frame.
+enum WindowZoom {
+    private static var savedFrames: [CGWindowID: CGRect] = [:]
+
+    static func toggle(element: AXUIElement, windowID: CGWindowID, taskbarHeight: CGFloat) {
+        guard let current = frame(of: element),
+              let primaryScreen = NSScreen.screens.first else {
+            return
+        }
+
+        // AX uses top-left origin on the primary screen; Cocoa uses bottom-left.
+        let primaryHeight = primaryScreen.frame.height
+        let center = NSPoint(x: current.midX, y: primaryHeight - current.midY)
+        let screen = NSScreen.screens.first { $0.frame.contains(center) } ?? primaryScreen
+        let visible = screen.visibleFrame
+        let bottom = max(visible.minY, screen.frame.minY + taskbarHeight)
+        let target = CGRect(
+            x: visible.minX,
+            y: primaryHeight - visible.maxY,
+            width: visible.width,
+            height: visible.maxY - bottom
+        )
+
+        if let saved = savedFrames[windowID], isClose(current, target) {
+            setFrame(saved, of: element)
+            savedFrames[windowID] = nil
+        } else {
+            savedFrames[windowID] = current
+            setFrame(target, of: element)
+        }
+    }
+
+    private static func isClose(_ a: CGRect, _ b: CGRect) -> Bool {
+        abs(a.minX - b.minX) < 8 && abs(a.minY - b.minY) < 8 &&
+            abs(a.width - b.width) < 8 && abs(a.height - b.height) < 8
+    }
+
+    private static func frame(of element: AXUIElement) -> CGRect? {
+        var positionValue: CFTypeRef?
+        var sizeValue: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXPositionAttribute as CFString, &positionValue) == .success,
+              AXUIElementCopyAttributeValue(element, kAXSizeAttribute as CFString, &sizeValue) == .success,
+              let positionRef = positionValue,
+              let sizeRef = sizeValue,
+              CFGetTypeID(positionRef) == AXValueGetTypeID(),
+              CFGetTypeID(sizeRef) == AXValueGetTypeID() else {
+            return nil
+        }
+        var position = CGPoint.zero
+        var size = CGSize.zero
+        // swiftlint:disable:next force_cast
+        AXValueGetValue(positionRef as! AXValue, .cgPoint, &position)
+        // swiftlint:disable:next force_cast
+        AXValueGetValue(sizeRef as! AXValue, .cgSize, &size)
+        return CGRect(origin: position, size: size)
+    }
+
+    private static func setFrame(_ frame: CGRect, of element: AXUIElement) {
+        var position = frame.origin
+        var size = frame.size
+        guard let positionValue = AXValueCreate(.cgPoint, &position),
+              let sizeValue = AXValueCreate(.cgSize, &size) else {
+            return
+        }
+        // Position, size, then position again: some apps clamp the size to the screen
+        // edge they are currently on.
+        _ = AXUIElementSetAttributeValue(element, kAXPositionAttribute as CFString, positionValue)
+        _ = AXUIElementSetAttributeValue(element, kAXSizeAttribute as CFString, sizeValue)
+        _ = AXUIElementSetAttributeValue(element, kAXPositionAttribute as CFString, positionValue)
+    }
+}

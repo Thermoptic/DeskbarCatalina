@@ -37,6 +37,8 @@ final class SettingsView: NSView {
     private let startButtonIconPopupButton = NSPopUpButton()
     private let chooseStartButtonImageButton = NSButton(title: "Choose Image…", target: nil, action: nil)
     private let startButtonActionPopupButton = NSPopUpButton()
+    // WinDock: Shortcuts tab; popups keyed "target.button".
+    private var shortcutPopupButtons: [String: NSPopUpButton] = [:]
     // WinDock: Desktop button section.
     private let showDesktopButtonCheckbox = NSButton(checkboxWithTitle: "Show desktop button (right of the clock)", target: nil, action: nil)
     private let desktopButtonIconPopupButton = NSPopUpButton()
@@ -241,6 +243,10 @@ final class SettingsView: NSView {
             makeCheckboxRow(showSessionManagerActionButtonCheckbox)
         ])
 
+        let shortcutsTab = NSTabViewItem(identifier: "shortcuts")
+        shortcutsTab.label = "Shortcuts"
+        shortcutsTab.view = makeScrollableFormView(rows: makeShortcutRows())
+
         let launcherTab = NSTabViewItem(identifier: "launcher")
         launcherTab.label = "Launcher"
         launcherTab.view = makeLauncherView()
@@ -261,7 +267,7 @@ final class SettingsView: NSView {
 
         // WinDock: the Plugins tab (Session Manager) is not shown.
         _ = pluginsTab
-        let visibleTabs = [generalTab, appearanceTab, behaviorTab, widgetsTab, launcherTab, trayTab, blacklistTab]
+        let visibleTabs = [generalTab, appearanceTab, behaviorTab, widgetsTab, shortcutsTab, launcherTab, trayTab, blacklistTab]
         visibleTabs.forEach(tabView.addTabViewItem)
     }
 
@@ -563,6 +569,13 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.taskbarHeightSlider.doubleValue = Double(value)
+            }
+            .store(in: &cancellables)
+
+        settings.$clickActions
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateShortcutPopupButtons()
             }
             .store(in: &cancellables)
 
@@ -1504,6 +1517,64 @@ final class SettingsView: NSView {
         clockFontSizeSlider.isEnabled = isClockShown
         clockShowDateCheckbox.isEnabled = isClockShown
         clockDateFormatPopupButton.isEnabled = isClockShown && settings.clockShowDate
+    }
+
+    // MARK: WinDock shortcuts
+
+    private func makeShortcutRows() -> [NSView] {
+        var rows: [NSView] = []
+        for target in ClickTarget.allCases {
+            rows.append(makeSectionHeader(TaskbarClickActions.title(for: target)))
+            let actions = TaskbarClickActions.actions(for: target)
+            for button in TaskbarClickActions.buttons(for: target) {
+                let popup = NSPopUpButton()
+                popup.addItems(withTitles: actions.map {
+                    TaskbarClickActions.title(for: $0, target: target, button: button)
+                })
+                let key = "\(target.rawValue).\(button.rawValue)"
+                popup.identifier = NSUserInterfaceItemIdentifier(key)
+                popup.target = self
+                popup.action = #selector(shortcutChanged(_:))
+                shortcutPopupButtons[key] = popup
+                rows.append(makeLabeledControlRow(label: TaskbarClickActions.title(for: button), control: popup))
+            }
+        }
+        rows.append(makeDescriptionLabel("\"Default\" keeps DeskBar's built-in behaviour. \"Maximize / restore\" fills the screen above the taskbar; do it again to restore the window. Lock screen and Spotlight use the standard macOS keyboard shortcuts."))
+        return rows
+    }
+
+    private func shortcutTargetAndButton(for key: String) -> (ClickTarget, ClickButton)? {
+        let parts = key.split(separator: ".").map(String.init)
+        guard parts.count == 2,
+              let target = ClickTarget(rawValue: parts[0]),
+              let button = ClickButton(rawValue: parts[1]) else {
+            return nil
+        }
+        return (target, button)
+    }
+
+    private func updateShortcutPopupButtons() {
+        for (key, popup) in shortcutPopupButtons {
+            guard let pair = shortcutTargetAndButton(for: key),
+                  let index = TaskbarClickActions.actions(for: pair.0).firstIndex(of: settings.clickAction(pair.0, pair.1)) else {
+                continue
+            }
+            popup.selectItem(at: index)
+        }
+    }
+
+    @objc
+    private func shortcutChanged(_ sender: NSPopUpButton) {
+        guard let key = sender.identifier?.rawValue,
+              let pair = shortcutTargetAndButton(for: key) else {
+            return
+        }
+        let (target, button) = pair
+        let actions = TaskbarClickActions.actions(for: target)
+        guard actions.indices.contains(sender.indexOfSelectedItem) else {
+            return
+        }
+        settings.setClickAction(actions[sender.indexOfSelectedItem], for: target, button)
     }
 
     @objc

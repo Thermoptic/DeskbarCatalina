@@ -172,6 +172,9 @@ final class TaskbarContentView: NSView {
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()
         }
+        TaskbarClickActions.openSettingsHandler = { [weak self] in
+            self?.openSettingsHandler()
+        }
         clockView.preferredWidthDidChange = { [weak self] in
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()
@@ -298,9 +301,43 @@ final class TaskbarContentView: NSView {
         return max(0, view.fittingSize.width)
     }
 
+    // WinDock: the taskbar panel never becomes key, so accept the first click on empty space.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
+    // WinDock: Settings > Shortcuts for clicks on an empty part of the taskbar.
+    override func mouseDown(with event: NSEvent) {
+        guard shouldOpenSettingsMenu(for: event) else {
+            super.mouseDown(with: event)
+            return
+        }
+        let button: ClickButton = event.clickCount == 2 ? .doubleClick : .left
+        let action = settings.clickAction(.emptyArea, button)
+        guard action != .defaultBehavior else {
+            super.mouseDown(with: event)
+            return
+        }
+        TaskbarClickActions.performGlobal(action, settings: settings, from: self)
+    }
+
+    override func otherMouseDown(with event: NSEvent) {
+        guard event.buttonNumber == 2, shouldOpenSettingsMenu(for: event) else {
+            super.otherMouseDown(with: event)
+            return
+        }
+        TaskbarClickActions.performGlobal(settings.clickAction(.emptyArea, .middle), settings: settings, from: self)
+    }
+
     override func rightMouseDown(with event: NSEvent) {
         guard shouldOpenSettingsMenu(for: event) else {
             super.rightMouseDown(with: event)
+            return
+        }
+
+        let rightAction = settings.clickAction(.emptyArea, .right)
+        guard rightAction == .defaultBehavior else {
+            TaskbarClickActions.performGlobal(rightAction, settings: settings, from: self)
             return
         }
 

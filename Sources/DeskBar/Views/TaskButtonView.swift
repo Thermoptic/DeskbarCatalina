@@ -547,7 +547,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
         }
 
         WinDockLog.log("click: \(windowInfo.appName) \"\(windowInfo.title)\" minimized=\(windowInfo.isMinimized)")
-        activationHandler(windowInfo)
+        performClickAction(settings.clickAction(.windowButton, .left), button: .left, event: event)
     }
 
     override func otherMouseDown(with event: NSEvent) {
@@ -556,16 +556,59 @@ final class TaskButtonView: NSView, NSDraggingSource {
             return
         }
 
-        guard settings.middleClickCloses else {
-            return
-        }
-
-        closeWindow(nil)
+        performClickAction(settings.clickAction(.windowButton, .middle), button: .middle, event: event)
     }
 
     override func rightMouseDown(with event: NSEvent) {
-        let menu = makeContextMenu()
-        NSMenu.popUpContextMenu(menu, with: event, for: self)
+        performClickAction(settings.clickAction(.windowButton, .right), button: .right, event: event)
+    }
+
+    /// WinDock: runs the mouse shortcut chosen in Settings > Shortcuts for this button.
+    private func performClickAction(_ action: TaskbarClickAction, button: ClickButton, event: NSEvent) {
+        switch action {
+        case .defaultBehavior:
+            switch button {
+            case .left, .doubleClick:
+                activationHandler(windowInfo)
+            case .middle:
+                if settings.middleClickCloses {
+                    closeWindow(nil)
+                }
+            case .right:
+                NSMenu.popUpContextMenu(makeContextMenu(), with: event, for: self)
+            }
+        case .nothing:
+            break
+        case .activateOrMinimize:
+            activationHandler(windowInfo)
+        case .maximizeOrRestore:
+            if windowInfo.isMinimized {
+                activationHandler(windowInfo)   // restore first; the next click maximizes
+            } else if let windowElement = windowElement, let application = owningApplication {
+                WindowZoom.toggle(element: windowElement, windowID: windowInfo.cgWindowID ?? 0, taskbarHeight: settings.taskbarHeight)
+                _ = accessibilityService.raiseAndActivate(element: windowElement, app: application)
+            }
+        case .closeWindow:
+            closeWindow(nil)
+        case .minimizeWindow:
+            minimizeWindow(nil)
+        case .hideApp:
+            hideApplication(nil)
+        case .quitApp:
+            quitApplication(nil)
+        case .newWindow:
+            if let application = owningApplication {
+                TaskbarClickActions.openNewWindow(in: application)
+            }
+        case .appExpose:
+            if let application = owningApplication {
+                TaskbarClickActions.showApplicationWindows(of: application)
+            }
+        case .windowMenu:
+            NSMenu.popUpContextMenu(makeContextMenu(), with: event, for: self)
+        default:
+            TaskbarClickActions.performGlobal(action, settings: settings, from: self)
+        }
     }
 
     private func setupSubviews() {

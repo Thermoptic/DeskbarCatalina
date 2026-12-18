@@ -68,6 +68,48 @@ enum StartButtonAction: String, CaseIterable {
     case systemPreferences
 }
 
+/// WinDock: where a mouse shortcut applies.
+enum ClickTarget: String, CaseIterable {
+    case windowButton
+    case emptyArea
+    case startButton
+}
+
+enum ClickButton: String, CaseIterable {
+    case left
+    case middle
+    case right
+    case doubleClick   // empty taskbar area only
+}
+
+/// WinDock: what a mouse shortcut does. `defaultBehavior` keeps DeskBar's built-in behaviour.
+enum TaskbarClickAction: String, CaseIterable {
+    case defaultBehavior
+    case nothing
+    // Window button only
+    case activateOrMinimize
+    case maximizeOrRestore
+    case closeWindow
+    case minimizeWindow
+    case hideApp
+    case quitApp
+    case newWindow
+    case appExpose
+    case windowMenu
+    // Anywhere
+    case startButtonAction
+    case applicationsMenu
+    case launchpad
+    case spotlight
+    case missionControl
+    case minimizeAllWindows
+    case hideAllApps
+    case hideOtherApps
+    case showDesktop
+    case lockScreen
+    case openSettings
+}
+
 /// WinDock: taskbar clock.
 enum ClockTimeFormat: String, CaseIterable {
     case hour24
@@ -263,6 +305,19 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(clockDateFormat.rawValue, forKey: "windockClockDateFormat") }
     }
 
+    /// WinDock: mouse shortcuts, keyed "target.button" (e.g. "windowButton.middle").
+    @Published var clickActions: [String: String] {
+        didSet { defaults.set(clickActions, forKey: "windockClickActions") }
+    }
+
+    func clickAction(_ target: ClickTarget, _ button: ClickButton) -> TaskbarClickAction {
+        TaskbarClickAction(rawValue: clickActions["\(target.rawValue).\(button.rawValue)"] ?? "") ?? .defaultBehavior
+    }
+
+    func setClickAction(_ action: TaskbarClickAction, for target: ClickTarget, _ button: ClickButton) {
+        clickActions["\(target.rawValue).\(button.rawValue)"] = action.rawValue
+    }
+
     @Published var showDesktopButton: Bool {
         didSet { defaults.set(showDesktopButton, forKey: "windockShowDesktopButton") }
     }
@@ -387,6 +442,7 @@ class TaskbarSettings: ObservableObject {
         themeStyle = TaskbarThemeStyle(rawValue: defaults.string(forKey: "windockThemeStyle") ?? "") ?? .lightGlass
         showStartButton = defaults.object(forKey: "windockShowStartButton") as? Bool ?? true
         showDesktopButton = defaults.object(forKey: "windockShowDesktopButton") as? Bool ?? true
+        clickActions = defaults.dictionary(forKey: "windockClickActions") as? [String: String] ?? [:]
         desktopButtonIcon = DesktopButtonIcon(rawValue: defaults.string(forKey: "windockDesktopButtonIcon") ?? "") ?? .desktop
         desktopButtonAction = DesktopButtonAction(rawValue: defaults.string(forKey: "windockDesktopButtonAction") ?? "") ?? .minimizeAll
         showClock = defaults.object(forKey: "windockShowClock") as? Bool ?? true

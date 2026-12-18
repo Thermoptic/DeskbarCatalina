@@ -84,12 +84,38 @@ final class AppsLauncherButtonView: NSView {
             return
         }
 
-        IconClickFeedback.show(on: iconView)
-        StartButton.perform(settings.startButtonAction, from: self)
+        performClickAction(settings.clickAction(.startButton, .left), button: .left, event: event)
     }
 
     override func rightMouseDown(with event: NSEvent) {
-        showContextMenu(with: event)
+        performClickAction(settings.clickAction(.startButton, .right), button: .right, event: event)
+    }
+
+    override func otherMouseDown(with event: NSEvent) {
+        guard event.buttonNumber == 2 else {
+            super.otherMouseDown(with: event)
+            return
+        }
+        performClickAction(settings.clickAction(.startButton, .middle), button: .middle, event: event)
+    }
+
+    /// WinDock: Settings > Shortcuts for the Start button.
+    private func performClickAction(_ action: TaskbarClickAction, button: ClickButton, event: NSEvent) {
+        switch action {
+        case .defaultBehavior:
+            switch button {
+            case .left, .doubleClick:
+                IconClickFeedback.show(on: iconView)
+                StartButton.perform(settings.startButtonAction, from: self)
+            case .right:
+                showContextMenu(with: event)
+            case .middle:
+                break
+            }
+        default:
+            IconClickFeedback.show(on: iconView)
+            TaskbarClickActions.performGlobal(action, settings: settings, from: self)
+        }
     }
 
     private func configureSubviews() {
