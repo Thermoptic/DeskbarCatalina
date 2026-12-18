@@ -35,7 +35,25 @@ enum StartButtonIcon: String, CaseIterable {
     case launchpad
     case fourSquares
     case dotGrid
+    case appleLogo
     case custom
+}
+
+/// WinDock: icon of the desktop button at the far right of the taskbar.
+enum DesktopButtonIcon: String, CaseIterable {
+    case desktop        // a small monitor
+    case stackedWindows // windows going down
+    case cornerStrip    // thin vertical bar, as in Windows 10
+    case appleLogo
+}
+
+/// WinDock: what the desktop button does.
+enum DesktopButtonAction: String, CaseIterable {
+    case minimizeAll    // click again restores them
+    case hideAllApps    // click again shows them
+    case hideOtherApps  // everything except the frontmost app
+    case showDesktop    // macOS "Show Desktop": windows slide aside
+    case missionControl
 }
 
 /// WinDock: what the Start button opens.
@@ -245,6 +263,18 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(clockDateFormat.rawValue, forKey: "windockClockDateFormat") }
     }
 
+    @Published var showDesktopButton: Bool {
+        didSet { defaults.set(showDesktopButton, forKey: "windockShowDesktopButton") }
+    }
+
+    @Published var desktopButtonIcon: DesktopButtonIcon {
+        didSet { defaults.set(desktopButtonIcon.rawValue, forKey: "windockDesktopButtonIcon") }
+    }
+
+    @Published var desktopButtonAction: DesktopButtonAction {
+        didSet { defaults.set(desktopButtonAction.rawValue, forKey: "windockDesktopButtonAction") }
+    }
+
     @Published var showStartButton: Bool {
         didSet { defaults.set(showStartButton, forKey: "windockShowStartButton") }
     }
@@ -356,6 +386,9 @@ class TaskbarSettings: ObservableObject {
         layoutMode = DeskBarLayoutMode(rawValue: defaults.string(forKey: "layoutMode") ?? "") ?? .fullWidth
         themeStyle = TaskbarThemeStyle(rawValue: defaults.string(forKey: "windockThemeStyle") ?? "") ?? .lightGlass
         showStartButton = defaults.object(forKey: "windockShowStartButton") as? Bool ?? true
+        showDesktopButton = defaults.object(forKey: "windockShowDesktopButton") as? Bool ?? true
+        desktopButtonIcon = DesktopButtonIcon(rawValue: defaults.string(forKey: "windockDesktopButtonIcon") ?? "") ?? .desktop
+        desktopButtonAction = DesktopButtonAction(rawValue: defaults.string(forKey: "windockDesktopButtonAction") ?? "") ?? .minimizeAll
         showClock = defaults.object(forKey: "windockShowClock") as? Bool ?? true
         clockTimeFormat = ClockTimeFormat(rawValue: defaults.string(forKey: "windockClockTimeFormat") ?? "") ?? .hour24
         clockFont = ClockFont(rawValue: defaults.string(forKey: "windockClockFont") ?? "") ?? .system

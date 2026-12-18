@@ -9,6 +9,7 @@ enum StartButton {
         case .launchpad: return "Launchpad icon"
         case .fourSquares: return "Four squares"
         case .dotGrid: return "Dot grid"
+        case .appleLogo: return "Apple logo"
         case .custom: return "Custom image…"
         }
     }
@@ -38,6 +39,8 @@ enum StartButton {
             return fourSquaresIcon()
         case .dotGrid:
             return dotGridIcon()
+        case .appleLogo:
+            return appleLogoIcon()
         case .custom:
             if let path = settings.startButtonCustomIconPath,
                let image = NSImage(contentsOfFile: path) {
@@ -87,7 +90,20 @@ enum StartButton {
         }
     }
 
-    private static func drawnTemplate(_ draw: @escaping (NSRect) -> Void) -> NSImage {
+    /// The Apple logo glyph (U+F8FF) from the system font, as a template image.
+    static func appleLogoIcon() -> NSImage {
+        drawnTemplate { rect in
+            let font = NSFont.systemFont(ofSize: rect.height * 0.8)
+            let glyph = NSAttributedString(
+                string: "\u{F8FF}",
+                attributes: [.font: font, .foregroundColor: NSColor.black]
+            )
+            let size = glyph.size()
+            glyph.draw(at: NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2))
+        }
+    }
+
+    static func drawnTemplate(_ draw: @escaping (NSRect) -> Void) -> NSImage {
         let image = NSImage(size: iconSize, flipped: false) { rect in
             NSColor.black.setFill()
             draw(rect)

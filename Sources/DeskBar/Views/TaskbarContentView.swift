@@ -20,6 +20,8 @@ final class TaskbarContentView: NSView {
     private let runningAppTrayView: RunningAppTrayView
     /// WinDock: clock at the far right.
     private let clockView: ClockView
+    /// WinDock: show-desktop button right of the clock.
+    private let desktopButtonView: DesktopButtonView
     private let axGetWindow: AXUIElementGetWindowFunc?
     private let accessibilityService = AccessibilityService()
 
@@ -133,6 +135,7 @@ final class TaskbarContentView: NSView {
             displayID: displayID
         )
         clockView = ClockView(settings: settings)
+        desktopButtonView = DesktopButtonView(settings: settings)
         if let symbol = dlsym(dlopen(nil, RTLD_LAZY), "_AXUIElementGetWindow") {
             axGetWindow = unsafeBitCast(symbol, to: AXUIElementGetWindowFunc.self)
         } else {
@@ -170,6 +173,10 @@ final class TaskbarContentView: NSView {
             self?.applyResponsiveWidthCapsNowOrSchedule()
         }
         clockView.preferredWidthDidChange = { [weak self] in
+            self?.schedulePreferredWidthNotification()
+            self?.applyResponsiveWidthCapsNowOrSchedule()
+        }
+        desktopButtonView.preferredWidthDidChange = { [weak self] in
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()
         }
@@ -212,7 +219,9 @@ final class TaskbarContentView: NSView {
         var contentWidth: CGFloat = launcherZoneView.preferredContentWidth()
         contentWidth += preferredTaskZoneWidth()
         contentWidth += sessionManagerWidgetView?.preferredContentWidth() ?? 0
-        contentWidth += (systemResourceWidgetView.preferredContentWidth() + clockView.preferredContentWidth())
+        contentWidth += systemResourceWidgetView.preferredContentWidth()
+        contentWidth += clockView.preferredContentWidth()
+        contentWidth += desktopButtonView.preferredContentWidth()
         contentWidth += runningAppTrayView.preferredContentWidth()
         contentWidth += zonesStackView.edgeInsets.left
         contentWidth += zonesStackView.edgeInsets.right
@@ -320,6 +329,7 @@ final class TaskbarContentView: NSView {
             systemResourceWidgetView,
             runningAppTrayView,
             clockView,
+            desktopButtonView,
             leftTaskZoneSeparatorView,
             rightTaskZoneSeparatorView
         ].compactMap { $0 } + Array(taskItemViews.values)
@@ -448,6 +458,7 @@ final class TaskbarContentView: NSView {
         zonesStackView.addArrangedSubview(systemResourceWidgetView)
         zonesStackView.addArrangedSubview(runningAppTrayView)
         zonesStackView.addArrangedSubview(clockView)
+        zonesStackView.addArrangedSubview(desktopButtonView)
     }
 
     private func bindState() {
@@ -1624,6 +1635,7 @@ final class TaskbarContentView: NSView {
         width += sessionManagerWidgetView?.preferredContentWidth() ?? 0
         width += systemResourceWidgetView.preferredContentWidth()
         width += clockView.preferredContentWidth()
+        width += desktopButtonView.preferredContentWidth()
         return width
     }
 

@@ -37,6 +37,10 @@ final class SettingsView: NSView {
     private let startButtonIconPopupButton = NSPopUpButton()
     private let chooseStartButtonImageButton = NSButton(title: "Choose Image…", target: nil, action: nil)
     private let startButtonActionPopupButton = NSPopUpButton()
+    // WinDock: Desktop button section.
+    private let showDesktopButtonCheckbox = NSButton(checkboxWithTitle: "Show desktop button (right of the clock)", target: nil, action: nil)
+    private let desktopButtonIconPopupButton = NSPopUpButton()
+    private let desktopButtonActionPopupButton = NSPopUpButton()
     // WinDock: Clock tab.
     private let showClockCheckbox = NSButton(checkboxWithTitle: "Show clock", target: nil, action: nil)
     private let clockTimeFormatPopupButton = NSPopUpButton()
@@ -143,6 +147,8 @@ final class SettingsView: NSView {
             return "\(name)  (\(ClockView.example(for: format)))"
         })
         clockFontPopupButton.addItems(withTitles: ClockFont.allCases.map { ClockView.title(for: $0) })
+        desktopButtonIconPopupButton.addItems(withTitles: DesktopButtonIcon.allCases.map { DesktopButtonView.title(for: $0) })
+        desktopButtonActionPopupButton.addItems(withTitles: DesktopButtonAction.allCases.map { DesktopButtonView.title(for: $0) })
         clockDateFormatPopupButton.addItems(withTitles: ClockDateFormat.allCases.map { ClockView.example(for: $0) })
         appsLauncherShortcutPopupButton.addItems(withTitles: ["Control-Option-Return", "Option-Space", "Control-Option-Space", "Tap Command"])
         systemResourceWidgetLocationPopupButton.addItems(withTitles: ["DeskBar Taskbar", "Menu Bar"])
@@ -209,6 +215,11 @@ final class SettingsView: NSView {
             makeCheckboxRow(clockShowDateCheckbox),
             makeLabeledControlRow(label: "Date format", control: clockDateFormatPopupButton),
             makeDescriptionLabel("Click the clock to open Calendar."),
+            makeSectionHeader("Desktop button"),
+            makeCheckboxRow(showDesktopButtonCheckbox),
+            makeLabeledControlRow(label: "Icon", control: desktopButtonIconPopupButton),
+            makeLabeledControlRow(label: "On click", control: desktopButtonActionPopupButton),
+            makeDescriptionLabel("Minimize and hide work as a toggle: click again to bring the windows back. Right-click the button to change what it does."),
             makeSectionHeader("System resources"),
             makeCheckboxRow(showSystemResourceWidgetCheckbox),
             makeLabeledControlRow(label: "Location", control: systemResourceWidgetLocationPopupButton),
@@ -382,6 +393,12 @@ final class SettingsView: NSView {
         layoutModePopupButton.action = #selector(layoutModeChanged(_:))
         themeStylePopupButton.target = self
         themeStylePopupButton.action = #selector(themeStyleChanged(_:))
+        showDesktopButtonCheckbox.target = self
+        showDesktopButtonCheckbox.action = #selector(showDesktopButtonChanged(_:))
+        desktopButtonIconPopupButton.target = self
+        desktopButtonIconPopupButton.action = #selector(desktopButtonIconChanged(_:))
+        desktopButtonActionPopupButton.target = self
+        desktopButtonActionPopupButton.action = #selector(desktopButtonActionChanged(_:))
         showClockCheckbox.target = self
         showClockCheckbox.action = #selector(showClockChanged(_:))
         clockTimeFormatPopupButton.target = self
@@ -546,6 +563,33 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.taskbarHeightSlider.doubleValue = Double(value)
+            }
+            .store(in: &cancellables)
+
+        settings.$showDesktopButton
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                self?.showDesktopButtonCheckbox.state = value ? .on : .off
+                self?.desktopButtonIconPopupButton.isEnabled = value
+                self?.desktopButtonActionPopupButton.isEnabled = value
+            }
+            .store(in: &cancellables)
+
+        settings.$desktopButtonIcon
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                if let index = DesktopButtonIcon.allCases.firstIndex(of: value) {
+                    self?.desktopButtonIconPopupButton.selectItem(at: index)
+                }
+            }
+            .store(in: &cancellables)
+
+        settings.$desktopButtonAction
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                if let index = DesktopButtonAction.allCases.firstIndex(of: value) {
+                    self?.desktopButtonActionPopupButton.selectItem(at: index)
+                }
             }
             .store(in: &cancellables)
 
@@ -1460,6 +1504,29 @@ final class SettingsView: NSView {
         clockFontSizeSlider.isEnabled = isClockShown
         clockShowDateCheckbox.isEnabled = isClockShown
         clockDateFormatPopupButton.isEnabled = isClockShown && settings.clockShowDate
+    }
+
+    @objc
+    private func showDesktopButtonChanged(_ sender: NSButton) {
+        settings.showDesktopButton = sender.state == .on
+    }
+
+    @objc
+    private func desktopButtonIconChanged(_ sender: NSPopUpButton) {
+        let icons = DesktopButtonIcon.allCases
+        guard icons.indices.contains(sender.indexOfSelectedItem) else {
+            return
+        }
+        settings.desktopButtonIcon = icons[sender.indexOfSelectedItem]
+    }
+
+    @objc
+    private func desktopButtonActionChanged(_ sender: NSPopUpButton) {
+        let actions = DesktopButtonAction.allCases
+        guard actions.indices.contains(sender.indexOfSelectedItem) else {
+            return
+        }
+        settings.desktopButtonAction = actions[sender.indexOfSelectedItem]
     }
 
     @objc
