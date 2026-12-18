@@ -1,5 +1,7 @@
 # DeskBar - Catalina Edition
 
+![DeskBar - Catalina Edition on macOS 10.15 Catalina](docs/images/screenshot.png)
+
 A Windows-style taskbar for macOS **10.15 Catalina**, with one button per window, a Start button, a clock and a desktop button.
 
 This edition is made for people who run Catalina on Macs that Apple no longer supports, using [Catalina Patcher](http://dosdude1.com/catalina/) (dosdude1). It works just as well on Macs that run Catalina officially. The original [DeskBar](https://github.com/rajeshgoli/deskbar) by rajeshgoli needs macOS 14 Sonoma or newer. This edition is a port of it that builds and runs on Catalina, plus a number of new features.
