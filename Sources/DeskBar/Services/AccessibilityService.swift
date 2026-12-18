@@ -165,6 +165,20 @@ final class AccessibilityService {
         return didFocus || didActivate
     }
 
+    /// WinDock: minimize a window from its taskbar button. Cancels any delayed
+    /// re-focus still pending from an earlier activation, which would otherwise
+    /// un-minimize the window right after it was minimized.
+    @discardableResult
+    func minimize(element: AXUIElement) -> Bool {
+        cancelDelayedActivationWorkItems()
+        activationRequestID = UUID()
+        return AXUIElementSetAttributeValue(
+            element,
+            kAXMinimizedAttribute as CFString,
+            kCFBooleanTrue
+        ) == .success
+    }
+
     private func scheduleDelayedActivationRefocus(
         after delay: TimeInterval,
         requestID: UUID,

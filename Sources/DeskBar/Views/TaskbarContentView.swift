@@ -2124,11 +2124,7 @@ final class TaskbarContentView: NSView {
         if !windowInfo.isHidden,
            let windowElement = windowElementRaw,
            isFocusedWindow(windowElement, of: application) {
-            _ = AXUIElementSetAttributeValue(
-                windowElement,
-                kAXMinimizedAttribute as CFString,
-                kCFBooleanTrue
-            )
+            accessibilityService.minimize(element: windowElement)
             return
         }
 

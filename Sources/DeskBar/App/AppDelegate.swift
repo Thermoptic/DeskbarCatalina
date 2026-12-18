@@ -39,6 +39,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        // WinDock: cap every Accessibility call at 1 s (system default is about 6 s).
+        // DeskBar talks to other apps over AX on the main thread; a busy app would
+        // otherwise freeze the taskbar for seconds and queue up the user's clicks.
+        AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 1.0)
+
         let settings = TaskbarSettings()
         self.settings = settings
         loginItemManager = LoginItemManager(settings: settings)
