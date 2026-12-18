@@ -190,6 +190,36 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(dragReorder, forKey: "dragReorder") }
     }
 
+    /// WinDock system tray. Sound: icon, click for volume slider / mute / output, scroll to change volume.
+    @Published var showTrayVolume: Bool {
+        didSet { defaults.set(showTrayVolume, forKey: "windockTrayVolume") }
+    }
+
+    /// WinDock system tray. Network: Wi-Fi strength or Ethernet; click to turn Wi-Fi on/off.
+    @Published var showTrayNetwork: Bool {
+        didSet { defaults.set(showTrayNetwork, forKey: "windockTrayNetwork") }
+    }
+
+    /// WinDock system tray. Bluetooth: on/off and paired devices (click to connect/disconnect).
+    @Published var showTrayBluetooth: Bool {
+        didSet { defaults.set(showTrayBluetooth, forKey: "windockTrayBluetooth") }
+    }
+
+    /// WinDock system tray. Battery level; only shown on Macs that have a battery.
+    @Published var showTrayBattery: Bool {
+        didSet { defaults.set(showTrayBattery, forKey: "windockTrayBattery") }
+    }
+
+    /// WinDock system tray. Keyboard input source (e.g. SV / EN); click to switch.
+    @Published var showTrayInputSource: Bool {
+        didSet { defaults.set(showTrayInputSource, forKey: "windockTrayInputSource") }
+    }
+
+    /// WinDock system tray. Eject button; only shown while a removable volume is mounted.
+    @Published var showTrayEject: Bool {
+        didSet { defaults.set(showTrayEject, forKey: "windockTrayEject") }
+    }
+
     /// WinDock: thin separator lines next to the Start button and the tray. Hidden by default.
     @Published var showZoneSeparators: Bool {
         didSet { defaults.set(showZoneSeparators, forKey: "windockShowZoneSeparators") }
@@ -441,6 +471,12 @@ class TaskbarSettings: ObservableObject {
         }
         dragReorder = defaults.object(forKey: "dragReorder") as? Bool ?? true
         showZoneSeparators = defaults.object(forKey: "windockShowZoneSeparators") as? Bool ?? false
+        showTrayVolume = defaults.object(forKey: "windockTrayVolume") as? Bool ?? true
+        showTrayNetwork = defaults.object(forKey: "windockTrayNetwork") as? Bool ?? true
+        showTrayBluetooth = defaults.object(forKey: "windockTrayBluetooth") as? Bool ?? true
+        showTrayBattery = defaults.object(forKey: "windockTrayBattery") as? Bool ?? true
+        showTrayInputSource = defaults.object(forKey: "windockTrayInputSource") as? Bool ?? false
+        showTrayEject = defaults.object(forKey: "windockTrayEject") as? Bool ?? true
         thumbnailSize = defaults.object(forKey: "thumbnailSize") as? CGFloat ?? Self.defaultThumbnailSize
         hoverDelay = defaults.object(forKey: "hoverDelay") as? TimeInterval ?? 0.4
         hiddenTrayApps = defaults.dictionary(forKey: "hiddenTrayApps") as? [String: String] ?? [:]

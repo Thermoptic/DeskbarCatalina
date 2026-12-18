@@ -75,6 +75,16 @@ final class SettingsView: NSView {
         target: nil,
         action: nil
     )
+    /// WinDock: Settings > Widgets > System tray. One checkbox per tray item.
+    private lazy var systemTrayOptions: [(checkbox: NSButton, keyPath: ReferenceWritableKeyPath<TaskbarSettings, Bool>)] = [
+        (NSButton(checkboxWithTitle: "Volume (click for slider and output, scroll to change)", target: nil, action: nil), \TaskbarSettings.showTrayVolume),
+        (NSButton(checkboxWithTitle: "Network (Wi-Fi / Ethernet)", target: nil, action: nil), \TaskbarSettings.showTrayNetwork),
+        (NSButton(checkboxWithTitle: "Bluetooth (on/off and devices)", target: nil, action: nil), \TaskbarSettings.showTrayBluetooth),
+        (NSButton(checkboxWithTitle: "Battery (only on Macs with a battery)", target: nil, action: nil), \TaskbarSettings.showTrayBattery),
+        (NSButton(checkboxWithTitle: "Keyboard language (switch input source)", target: nil, action: nil), \TaskbarSettings.showTrayInputSource),
+        (NSButton(checkboxWithTitle: "Eject (only while a removable drive is connected)", target: nil, action: nil), \TaskbarSettings.showTrayEject)
+    ]
+
     private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (Start button, tray)", target: nil, action: nil)
     private let showOverFullscreenAppsCheckbox = NSButton(checkboxWithTitle: "Show over full-screen apps", target: nil, action: nil)
     private let showOnAllMonitorsCheckbox = NSButton(checkboxWithTitle: "Show on all monitors", target: nil, action: nil)
@@ -236,6 +246,7 @@ final class SettingsView: NSView {
                 makeLabeledControlRow(label: "On click", control: desktopButtonActionPopupButton),
                 makeDescriptionLabel("Minimize and hide work as a toggle: click again to bring the windows back. Right-click the button to change what it does.")
             ]),
+            makeGroup("System tray", rows: makeSystemTrayRows()),
             makeGroup("System resources", rows: [
                 makeCheckboxRow(showSystemResourceWidgetCheckbox),
                 makeLabeledControlRow(label: "Location", control: systemResourceWidgetLocationPopupButton),
@@ -1089,6 +1100,27 @@ final class SettingsView: NSView {
         ])
 
         return scrollView
+    }
+
+    private func makeSystemTrayRows() -> [NSView] {
+        var rows: [NSView] = []
+        for (index, option) in systemTrayOptions.enumerated() {
+            option.checkbox.tag = index
+            option.checkbox.target = self
+            option.checkbox.action = #selector(systemTrayOptionChanged(_:))
+            option.checkbox.state = settings[keyPath: option.keyPath] ? .on : .off
+            rows.append(makeCheckboxRow(option.checkbox))
+        }
+        rows.append(makeDescriptionLabel("Shown left of the clock. Click an icon for its menu. Items that don't apply to this Mac (battery, eject) stay hidden automatically."))
+        return rows
+    }
+
+    @objc
+    private func systemTrayOptionChanged(_ sender: NSButton) {
+        guard systemTrayOptions.indices.contains(sender.tag) else {
+            return
+        }
+        settings[keyPath: systemTrayOptions[sender.tag].keyPath] = sender.state == .on
     }
 
     private func makeGroup(_ title: String, rows: [NSView]) -> NSView {

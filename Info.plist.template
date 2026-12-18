@@ -20,6 +20,8 @@
     <string>10.15</string>
     <key>LSUIElement</key>
     <true/>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>DeskBar shows Bluetooth status and paired devices in the system tray.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>
