@@ -62,6 +62,8 @@ Everything below is new compared with the original DeskBar.
 ### System tray
 A notification area left of the clock, like on Windows. Each icon is turned on or off in **Settings → Widgets → System tray**. There is also a **Turn All Off / Turn All On** button.
 
+![System tray with Bluetooth, Wi-Fi and volume next to the clock](docs/images/system-tray.png)
+
 | Icon | What it does | Default |
 |------|-------------|---------|
 | **Volume** | The speaker shows the level or mute. Click for a volume slider, Mute and the output device list. Scroll over the icon to change the volume. | on |
@@ -86,6 +88,8 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
   - Minimize and hide work as toggles, so a second click brings everything back.
 
 ### Shortcuts
+![Settings > Shortcuts](docs/images/settings-shortcuts.png)
+
 - A new **Shortcuts** tab where you choose what left, middle and right click do (plus double-click on the empty taskbar area) on:
   - **window buttons**: activate/minimize, maximize/restore, close, minimize, hide, quit, new window, show all windows, window menu;
   - **the empty taskbar area**: Start menu, Launchpad, Spotlight, Mission Control, minimize all, show desktop, lock screen, Settings, and more;
