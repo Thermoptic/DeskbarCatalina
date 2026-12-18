@@ -4,6 +4,10 @@ import Combine
 
 final class LauncherZoneView: NSStackView {
     private let settings: TaskbarSettings
+    /// WinDock: called after a rebuild changed this zone's width (Start button shown or
+    /// hidden, apps pinned or unpinned) so the taskbar re-plans its layout.
+    var preferredWidthDidChange: (() -> Void)?
+    private var lastReportedContentWidth: CGFloat?
     private let pinnedAppManager: PinnedAppManager
     private let windowManager: WindowManager
     private let displayID: CGDirectDisplayID
@@ -219,6 +223,17 @@ final class LauncherZoneView: NSStackView {
         buttonsStackView.isHidden = !hasButtons
         dividerView.isHidden = !hasButtons
         isHidden = !hasButtons
+
+        let contentWidth = preferredContentWidth()
+        if let lastReportedContentWidth = lastReportedContentWidth,
+           abs(lastReportedContentWidth - contentWidth) > 0.5 {
+            invalidateIntrinsicContentSize()
+            superview?.needsLayout = true
+            self.lastReportedContentWidth = contentWidth
+            preferredWidthDidChange?()
+        } else {
+            self.lastReportedContentWidth = contentWidth
+        }
     }
 
     private var localWindows: [WindowInfo] {

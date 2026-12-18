@@ -165,6 +165,10 @@ final class TaskbarContentView: NSView {
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()
         }
+        launcherZoneView.preferredWidthDidChange = { [weak self] in
+            self?.schedulePreferredWidthNotification()
+            self?.applyResponsiveWidthCapsNowOrSchedule()
+        }
         clockView.preferredWidthDidChange = { [weak self] in
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()

@@ -192,7 +192,24 @@ final class SettingsView: NSView {
 
         let widgetsTab = NSTabViewItem(identifier: "widgets")
         widgetsTab.label = "Widgets"
-        widgetsTab.view = makeFormView(rows: [
+        // WinDock: Start button and Clock live here too; the tab scrolls because it is
+        // taller than the settings window. Session Manager widget rows were removed.
+        widgetsTab.view = makeScrollableFormView(rows: [
+            makeSectionHeader("Start button"),
+            makeCheckboxRow(showStartButtonCheckbox),
+            makeLabeledControlRow(label: "Icon", control: startButtonIconPopupButton),
+            makeButtonRow(chooseStartButtonImageButton),
+            makeLabeledControlRow(label: "Opens", control: startButtonActionPopupButton),
+            makeDescriptionLabel("Right-click the Start button for a quick way to change what it opens."),
+            makeSectionHeader("Clock"),
+            makeCheckboxRow(showClockCheckbox),
+            makeLabeledControlRow(label: "Time format", control: clockTimeFormatPopupButton),
+            makeLabeledControlRow(label: "Font", control: clockFontPopupButton),
+            makeLabeledControlRow(label: "Font size", control: clockFontSizeSlider),
+            makeCheckboxRow(clockShowDateCheckbox),
+            makeLabeledControlRow(label: "Date format", control: clockDateFormatPopupButton),
+            makeDescriptionLabel("Click the clock to open Calendar."),
+            makeSectionHeader("System resources"),
             makeCheckboxRow(showSystemResourceWidgetCheckbox),
             makeLabeledControlRow(label: "Location", control: systemResourceWidgetLocationPopupButton),
             makeLabeledControlRow(label: "Show on", control: systemResourceWidgetDisplayPopupButton),
@@ -200,7 +217,6 @@ final class SettingsView: NSView {
             makeCheckboxRow(showSystemResourceCPUMetricCheckbox),
             makeCheckboxRow(showSystemResourceGPUMetricCheckbox),
             makeCheckboxRow(showSystemResourceNetworkMetricCheckbox)
-            // WinDock: Session Manager widget rows removed (plugin not included).
         ])
 
         let pluginsTab = NSTabViewItem(identifier: "plugins")
@@ -212,32 +228,6 @@ final class SettingsView: NSView {
             makeCheckboxRow(animateSessionManagerActivityCheckbox),
             makeCheckboxRow(enableSessionManagerTerminalActionsCheckbox),
             makeCheckboxRow(showSessionManagerActionButtonCheckbox)
-        ])
-
-        let startButtonTab = NSTabViewItem(identifier: "startButton")
-        startButtonTab.label = "Start"
-        let startButtonDescription = NSTextField(wrappingLabelWithString: "The Start button is the leftmost taskbar button. Right-click it for a quick way to change what it opens.")
-        startButtonDescription.textColor = .secondaryLabelColor
-        startButtonTab.view = makeFormView(rows: [
-            makeCheckboxRow(showStartButtonCheckbox),
-            makeLabeledControlRow(label: "Icon", control: startButtonIconPopupButton),
-            makeButtonRow(chooseStartButtonImageButton),
-            makeLabeledControlRow(label: "Opens", control: startButtonActionPopupButton),
-            startButtonDescription
-        ])
-
-        let clockTab = NSTabViewItem(identifier: "clock")
-        clockTab.label = "Clock"
-        let clockDescription = NSTextField(wrappingLabelWithString: "The clock sits at the right end of the taskbar. Click it to open Calendar.")
-        clockDescription.textColor = .secondaryLabelColor
-        clockTab.view = makeFormView(rows: [
-            makeCheckboxRow(showClockCheckbox),
-            makeLabeledControlRow(label: "Time format", control: clockTimeFormatPopupButton),
-            makeLabeledControlRow(label: "Font", control: clockFontPopupButton),
-            makeLabeledControlRow(label: "Font size", control: clockFontSizeSlider),
-            makeCheckboxRow(clockShowDateCheckbox),
-            makeLabeledControlRow(label: "Date format", control: clockDateFormatPopupButton),
-            clockDescription
         ])
 
         let launcherTab = NSTabViewItem(identifier: "launcher")
@@ -260,7 +250,7 @@ final class SettingsView: NSView {
 
         // WinDock: the Plugins tab (Session Manager) is not shown.
         _ = pluginsTab
-        let visibleTabs = [generalTab, appearanceTab, startButtonTab, clockTab, behaviorTab, widgetsTab, launcherTab, trayTab, blacklistTab]
+        let visibleTabs = [generalTab, appearanceTab, behaviorTab, widgetsTab, launcherTab, trayTab, blacklistTab]
         visibleTabs.forEach(tabView.addTabViewItem)
     }
 
@@ -975,6 +965,53 @@ final class SettingsView: NSView {
         ])
 
         return container
+    }
+
+    /// WinDock: like makeFormView, but inside a vertical scroll view for long tabs.
+    private func makeScrollableFormView(rows: [NSView]) -> NSView {
+        let stackView = NSStackView(views: rows)
+        stackView.orientation = .vertical
+        stackView.alignment = .leading
+        stackView.distribution = .fill
+        stackView.spacing = 12
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+
+        let documentView = SettingsFlippedView()
+        documentView.translatesAutoresizingMaskIntoConstraints = false
+        documentView.addSubview(stackView)
+
+        let scrollView = NSScrollView()
+        scrollView.hasVerticalScroller = true
+        scrollView.autohidesScrollers = true
+        scrollView.drawsBackground = false
+        scrollView.borderType = .noBorder
+        scrollView.documentView = documentView
+
+        let clipView = scrollView.contentView
+        NSLayoutConstraint.activate([
+            documentView.leadingAnchor.constraint(equalTo: clipView.leadingAnchor),
+            documentView.topAnchor.constraint(equalTo: clipView.topAnchor),
+            documentView.widthAnchor.constraint(equalTo: clipView.widthAnchor),
+            stackView.leadingAnchor.constraint(equalTo: documentView.leadingAnchor, constant: 20),
+            stackView.trailingAnchor.constraint(equalTo: documentView.trailingAnchor, constant: -20),
+            stackView.topAnchor.constraint(equalTo: documentView.topAnchor, constant: 20),
+            stackView.bottomAnchor.constraint(equalTo: documentView.bottomAnchor, constant: -20)
+        ])
+
+        return scrollView
+    }
+
+    private func makeSectionHeader(_ title: String) -> NSView {
+        let label = NSTextField(labelWithString: title)
+        label.font = NSFont.boldSystemFont(ofSize: 13)
+        return label
+    }
+
+    private func makeDescriptionLabel(_ text: String) -> NSView {
+        let label = NSTextField(wrappingLabelWithString: text)
+        label.textColor = .secondaryLabelColor
+        label.preferredMaxLayoutWidth = 560
+        return label
     }
 
     private func makeCheckboxRow(_ checkbox: NSButton) -> NSView {
@@ -1892,5 +1929,12 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
         }
 
         return true
+    }
+}
+
+/// Top-down coordinates so a scrolled settings form starts at the top.
+private final class SettingsFlippedView: NSView {
+    override var isFlipped: Bool {
+        true
     }
 }
