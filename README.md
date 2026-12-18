@@ -2,7 +2,7 @@
 
 ![DeskBar - Catalina Edition on macOS 10.15 Catalina](docs/images/screenshot.png)
 
-A Windows-style taskbar for macOS **10.15 Catalina**, with one button per window, a Start button, a clock and a desktop button.
+A Windows-style taskbar for macOS **10.15 Catalina**, with one button per window, a Start button, a system tray (volume, network, Bluetooth and more), a clock and a desktop button.
 
 This edition is made for people who run Catalina on Macs that Apple no longer supports, using [Catalina Patcher](http://dosdude1.com/catalina/) (dosdude1). It works just as well on Macs that run Catalina officially. The original [DeskBar](https://github.com/rajeshgoli/deskbar) by rajeshgoli needs macOS 14 Sonoma or newer. This edition is a port of it that builds and runs on Catalina, plus a number of new features.
 
@@ -10,7 +10,7 @@ This edition is made for people who run Catalina on Macs that Apple no longer su
 
 ## Download
 
-**[⬇ Download DeskBar - Catalina Edition v0.1.0 (.zip, 2 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.1.0.zip)**
+**[⬇ Download DeskBar - Catalina Edition v0.2.0 (.zip, 2 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.2.0.zip)**
 
 1. Unzip it and move **DeskBar.app** to your Applications folder.
 2. **The first time, right-click DeskBar.app and choose Open**, then click **Open** in the dialog. The app is signed with a local certificate, not by Apple, so Gatekeeper blocks a normal double-click the first time.
@@ -22,7 +22,7 @@ If macOS still refuses to open it, run this once in Terminal:
 xattr -dr com.apple.quarantine /Applications/DeskBar.app
 ```
 
-Older and newer builds are in the [releases](releases) folder. You can also build it yourself, see [Install](#install-build-from-source).
+Older builds are in the [releases](releases) folder. See [What's new](#whats-new) for the changes in each version. You can also build it yourself, see [Install](#install-build-from-source).
 
 ## Requirements
 
@@ -46,7 +46,7 @@ Everything below is new compared with the original DeskBar.
 ### Windows-style taskbar
 - **Click the active window to minimize it.** Click again to bring it back, like on Windows.
 - **Minimized windows keep their button** in the taskbar, dimmed, instead of moving to the tray.
-- **Optional: hide instead of minimize.** The window disappears instantly, with no animation (works like Cmd-H), and its button stays in the taskbar.
+- **Minimize or hide.** In Behavior, *Click active window* has two buttons: **Minimize** and **Hide (instant)**. Hide works like Cmd-H: there is no animation, the button stays in the taskbar, and a click brings the app back. The choice is linked to the left click in the Shortcuts tab.
 - **Icon-only buttons** when "Show titles" is off.
 - **Icon size** setting for the window buttons, 16–32 pt.
 
@@ -57,7 +57,19 @@ Everything below is new compared with the original DeskBar.
   - **macOS grey**: a title-bar-style grey gradient with light buttons.
   - **Dark glass**: the original look.
 - **Dock-style outline**, with a dark outer hairline and a light inner rim.
-- **Even outer margins.** The separator lines next to the Start button and tray are hidden by default and can be turned on.
+- **Even outer margins.** There are optional separator lines on each side of the system tray. They are short (icon height) and light, with space around them. They are off by default, and turning them on or off doesn't move anything.
+
+### System tray
+A notification area left of the clock, like on Windows. Each icon is turned on or off in **Settings → Widgets → System tray**. There is also a **Turn All Off / Turn All On** button.
+
+| Icon | What it does | Default |
+|------|-------------|---------|
+| **Volume** | The speaker shows the level or mute. Click for a volume slider, Mute and the output device list. Scroll over the icon to change the volume. | on |
+| **Network** | Wi-Fi signal bars or Ethernet, dimmed when offline. Click for the network name, Wi-Fi on/off and Network Preferences. | on |
+| **Bluetooth** | Dimmed when off. Click to turn it on or off, and click a paired device to connect or disconnect it. | on |
+| **Battery** | Level and charging state. Only shown on Macs with a battery. | on |
+| **Keyboard language** | Shows the current input source (SV, EN and so on). Click to switch. | off |
+| **Eject** | Only shown while a USB drive, external disk or disk image is mounted. Click to eject it. | on |
 
 ### Widgets
 - **Start button.**
@@ -80,9 +92,31 @@ Everything below is new compared with the original DeskBar.
   - **the Start button**.
 
 ### Settings
-- The Start button, Clock and Desktop button are in the **Widgets** tab, each in its own group.
+- The Start button, Clock, Desktop button and System tray are in the **Widgets** tab, each in its own box. The Shortcuts tab is grouped the same way.
+- **First-launch defaults:**
+  - the macOS grey theme;
+  - the Apple-logo Start button, which opens the Applications menu;
+  - ready-made mouse shortcuts:
+    - empty taskbar area: middle click hides all apps, double-click hides other apps;
+    - Start button: middle click opens Mission Control, right click opens Launchpad.
 - The long tabs scroll.
 - The Session Manager plugin from the original is turned off. It needs newer macOS versions.
+
+### Fixes
+- The small app icon (16/32 px, Finder list view) is stored in a format Catalina draws correctly.
+
+## What's new
+
+### v0.2.0
+- **System tray** with volume, network, Bluetooth, battery, keyboard language and eject, plus a Turn All Off button.
+- **Click active window: Minimize | Hide** in Behavior, linked to Settings → Shortcuts, with the new shortcut action "Activate / hide window (instant)".
+- New first-launch defaults: the macOS grey theme, the Apple-logo Start button and ready-made mouse shortcuts.
+- Shorter, lighter separator lines on each side of the system tray. The line next to the Start button is gone.
+- The settings use grouped boxes, and there is a new Icon size setting.
+- Fixed: the small app icon showed up as noise on Catalina.
+
+### v0.1.0
+- First release: the Catalina port, Windows-style taskbar, themes, Centered Tasks, Start button, clock, desktop button and Shortcuts.
 
 ## Install (build from source)
 
@@ -135,8 +169,14 @@ These are the default actions. Most mouse actions can be changed in **Settings �
 | **Click** a window button | Raises that window. Click the active window again to minimize it (or hide it). |
 | **Middle-click** a window button | Closes the window |
 | **Right-click** a window button | Window menu: windows, Show All Windows, Hide, Pin to Launcher, Blacklist, Quit |
-| **Click** the Start button | Runs the Start button action (Launchpad by default) |
-| **Right-click** the Start button | Quick menu to change what the Start button opens |
+| **Click** the Start button | Runs the Start button action (Applications menu by default) |
+| **Middle-click** the Start button | Mission Control |
+| **Right-click** the Start button | Launchpad. Control-click instead opens a quick menu to change what the Start button opens. |
+| **Middle-click** the empty taskbar area | Hides all apps |
+| **Double-click** the empty taskbar area | Hides all other apps |
+| **Right-click** the empty taskbar area | DeskBar menu |
+| **Click** a system tray icon | Opens its menu (volume slider, Wi-Fi, Bluetooth devices, keyboard language, eject) |
+| **Scroll** over the volume icon | Changes the volume |
 | **Click** the clock | Opens Calendar |
 | **Click** the desktop button | Minimizes all windows. Click again to restore them. |
 | **Click** a pinned (launcher) icon | Activates the app, or launches it if it isn't running |
@@ -153,8 +193,8 @@ Open them from the gear icon in the menu bar.
 |-----|---------|
 | General | Start at login, Dock mode |
 | Appearance | Theme, layout (Full Width, Full Width Glass, Centered Tasks, Compact Glass), taskbar height, title font size, icon size, max button width, show titles, separator lines, thumbnail size |
-| Behavior | Hover delay, window grouping, drag reorder, hide instead of minimize, attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
-| Widgets | Start button, Clock, Desktop button, System resources |
+| Behavior | Hover delay, window grouping, drag reorder, click active window (Minimize / Hide), attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
+| Widgets | Start button, Clock, Desktop button, System tray (Volume, Network, Bluetooth, Battery, Keyboard language, Eject), System resources |
 | Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click) and the Start button |
 | Launcher | Pinned apps (right-click an app and choose **Pin to Launcher**) |
 | Tray | Hide individual apps from the tray |
