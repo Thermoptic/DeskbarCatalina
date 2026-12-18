@@ -607,7 +607,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
 
         progressTrackView.translatesAutoresizingMaskIntoConstraints = false
         progressTrackView.wantsLayer = true
-        progressTrackView.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.08).cgColor
+        progressTrackView.layer?.backgroundColor = resolvedCGColor(TaskbarTheme.subtleFill(0.08))
         progressTrackView.layer?.cornerRadius = 1
         progressTrackView.isHidden = true
 
@@ -1381,7 +1381,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
         } else if runtimeState.needsAttention {
             layer?.backgroundColor = NSColor.systemOrange.withAlphaComponent(0.14).cgColor
         } else if isHovered {
-            layer?.backgroundColor = NSColor.white.withAlphaComponent(0.1).cgColor
+            layer?.backgroundColor = resolvedCGColor(TaskbarTheme.subtleFill(0.1))
         } else {
             layer?.backgroundColor = NSColor.clear.cgColor
         }
@@ -1787,7 +1787,7 @@ private final class TaskButtonPluginActionButton: NSButton {
     private func updateLayerStyle() {
         layer?.backgroundColor = isHovered
             ? activityColor.withAlphaComponent(0.18).cgColor
-            : NSColor.white.withAlphaComponent(0.06).cgColor
+            : resolvedCGColor(TaskbarTheme.subtleFill(0.06))
         layer?.borderWidth = isHovered ? 1 : 0
         layer?.borderColor = activityColor.withAlphaComponent(0.45).cgColor
     }

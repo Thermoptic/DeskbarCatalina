@@ -2627,7 +2627,7 @@ private final class TaskZoneGroupButtonView: NSView, NSDraggingSource {
 
         progressTrackView.translatesAutoresizingMaskIntoConstraints = false
         progressTrackView.wantsLayer = true
-        progressTrackView.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.08).cgColor
+        progressTrackView.layer?.backgroundColor = resolvedCGColor(TaskbarTheme.subtleFill(0.08))
         progressTrackView.layer?.cornerRadius = 1
         progressTrackView.isHidden = true
 
@@ -2743,7 +2743,7 @@ private final class TaskZoneGroupButtonView: NSView, NSDraggingSource {
         } else if runtimeState.needsAttention {
             layer?.backgroundColor = NSColor.systemOrange.withAlphaComponent(0.14).cgColor
         } else if isHovered {
-            layer?.backgroundColor = NSColor.white.withAlphaComponent(0.1).cgColor
+            layer?.backgroundColor = resolvedCGColor(TaskbarTheme.subtleFill(0.1))
         } else {
             layer?.backgroundColor = NSColor.clear.cgColor
         }

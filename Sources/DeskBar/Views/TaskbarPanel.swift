@@ -65,7 +65,7 @@ final class TaskbarPanel: NSPanel {
         chromeShadowView.wantsLayer = true
         chromeShadowView.layer?.backgroundColor = NSColor.clear.cgColor
 
-        visualEffectView.material = .hudWindow
+        visualEffectView.material = TaskbarTheme.backgroundMaterial
         visualEffectView.blendingMode = .behindWindow
         visualEffectView.state = .active
         visualEffectView.autoresizingMask = [.width, .height]
@@ -245,6 +245,9 @@ final class TaskbarPanel: NSPanel {
         visualEffectView.layer?.cornerRadius = cornerRadius
         visualEffectView.layer?.cornerCurve = .continuous
         visualEffectView.layer?.masksToBounds = usesGlassChrome
+        // WinDock: thin Dock-style outline. In full-width mode only the top edge is on screen.
+        visualEffectView.layer?.borderWidth = TaskbarTheme.outlineWidth
+        visualEffectView.layer?.borderColor = resolvedCGColor(TaskbarTheme.outlineColor)
     }
 
     private func scheduleFrameNormalization(to frame: NSRect) {

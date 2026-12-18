@@ -112,10 +112,8 @@ final class AppsLauncherButtonView: NSView {
     }
 
     private func updateBackgroundColor() {
-        layer?.backgroundColor = (
-            isHovered
-                ? NSColor.white.withAlphaComponent(0.1)
-                : NSColor.clear
-        ).cgColor
+        layer?.backgroundColor = resolvedCGColor(
+            isHovered ? TaskbarTheme.subtleFill(0.1) : NSColor.clear
+        )
     }
 }

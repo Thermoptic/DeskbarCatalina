@@ -131,7 +131,7 @@ final class GroupHeaderButton: NSView {
         if isActive {
             layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.3).cgColor
         } else if isHovered {
-            layer?.backgroundColor = NSColor.white.withAlphaComponent(0.1).cgColor
+            layer?.backgroundColor = resolvedCGColor(TaskbarTheme.subtleFill(0.1))
         } else {
             layer?.backgroundColor = NSColor.clear.cgColor
         }
