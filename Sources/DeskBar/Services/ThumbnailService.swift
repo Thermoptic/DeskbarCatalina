@@ -18,7 +18,7 @@ final class ThumbnailService: ObservableObject {
     private let checkScreenCaptureAccess: () -> Bool
     private let captureQueue = DispatchQueue(label: "com.deskbar.thumbnail-capture", qos: .userInitiated)
 
-    init(checkScreenCaptureAccess: @escaping () -> Bool = { CGPreflightScreenCaptureAccess() }) {
+    init(checkScreenCaptureAccess: @escaping () -> Bool = { ScreenCaptureAccess.preflight() }) {
         self.checkScreenCaptureAccess = checkScreenCaptureAccess
         isScreenRecordingGranted = checkScreenCaptureAccess()
     }
@@ -34,7 +34,7 @@ final class ThumbnailService: ObservableObject {
             return true
         }
 
-        let granted = CGRequestScreenCaptureAccess()
+        let granted = ScreenCaptureAccess.request()
         isScreenRecordingGranted = granted
         return granted
     }

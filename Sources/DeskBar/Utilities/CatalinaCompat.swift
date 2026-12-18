@@ -1,4 +1,5 @@
 import Darwin
+import CoreGraphics
 import Foundation
 
 // WinDock / Catalina compatibility shims for Swift 5.3 (Command Line Tools 12.4).
@@ -64,3 +65,77 @@ extension UnsafeRawBufferPointer {
     }
 }
 #endif
+
+// MARK: - Screen Recording permission
+
+/// `CGPreflightScreenCaptureAccess` / `CGRequestScreenCaptureAccess` are declared
+/// as macOS 10.15 in the SDK but are missing from CoreGraphics on 10.15 itself,
+/// so a direct call aborts at launch with "Symbol not found". Resolve them at
+/// run time and fall back to the usual Catalina heuristic: other apps' window
+/// titles are only readable once Screen Recording has been granted.
+enum ScreenCaptureAccess {
+    private typealias BoolFunction = @convention(c) () -> Bool
+
+    private static let preflightFunction: BoolFunction? = {
+        guard let symbol = dlsym(rtldDefault, "CGPreflightScreenCaptureAccess") else {
+            return nil
+        }
+        return unsafeBitCast(symbol, to: BoolFunction.self)
+    }()
+
+    private static let requestFunction: BoolFunction? = {
+        guard let symbol = dlsym(rtldDefault, "CGRequestScreenCaptureAccess") else {
+            return nil
+        }
+        return unsafeBitCast(symbol, to: BoolFunction.self)
+    }()
+
+    static func preflight() -> Bool {
+        if let function = preflightFunction {
+            return function()
+        }
+        return canReadOtherWindowTitles()
+    }
+
+    @discardableResult
+    static func request() -> Bool {
+        if let function = requestFunction {
+            return function()
+        }
+        if canReadOtherWindowTitles() {
+            return true
+        }
+        // On 10.15 the first window capture attempt shows the system's Screen Recording prompt.
+        _ = CGWindowListCreateImage(
+            CGRect(x: 0, y: 0, width: 1, height: 1),
+            .optionOnScreenOnly,
+            kCGNullWindowID,
+            []
+        )
+        return canReadOtherWindowTitles()
+    }
+
+    private static func canReadOtherWindowTitles() -> Bool {
+        guard let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else {
+            return false
+        }
+
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+        for window in windows {
+            guard
+                let pid = window[kCGWindowOwnerPID as String] as? pid_t,
+                pid != ownPID,
+                let ownerName = window[kCGWindowOwnerName as String] as? String,
+                ownerName != "Dock",
+                ownerName != "Window Server"
+            else {
+                continue
+            }
+
+            if let title = window[kCGWindowName as String] as? String, !title.isEmpty {
+                return true
+            }
+        }
+        return false
+    }
+}
