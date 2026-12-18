@@ -146,7 +146,7 @@ final class AppStateMonitor: ObservableObject {
             let resourceSample = isActivitySamplingEnabled
                 ? sampleResources(for: pid, timestamp: timestamp)
                 : ResourceSample(cpuPercent: nil, memoryMB: nil)
-            let progressFraction = shouldInspectWindows ? progressFraction(for: windows) : nil
+            let progressFraction = shouldInspectWindows ? self.progressFraction(for: windows) : nil
             let previousProgress = previousProgressFractions[pid]
 
             if let previousProgress = previousProgress,

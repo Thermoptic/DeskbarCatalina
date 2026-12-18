@@ -76,7 +76,7 @@ final class LauncherAppLoginItemManager {
     }
 
     private func disable(bundleIdentifier: String) throws {
-        let plistURL = plistURL(for: bundleIdentifier)
+        let plistURL = self.plistURL(for: bundleIdentifier)
         guard fileManager.fileExists(atPath: plistURL.path) else {
             return
         }

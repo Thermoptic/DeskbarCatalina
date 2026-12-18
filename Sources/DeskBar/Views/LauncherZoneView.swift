@@ -630,11 +630,11 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
     }
 
     private func copyWindowAttribute(from element: AXUIElement, attribute: CFString) -> AXUIElement? {
-        var value: CFTypeRef?
+        var valueRaw: CFTypeRef?
 
         guard
-            AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-            let value = value
+            AXUIElementCopyAttributeValue(element, attribute, &valueRaw) == .success,
+            let value = valueRaw
         else {
             return nil
         }
@@ -693,7 +693,7 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
         }
 
         let frontmostPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        let focusedWindow = focusedWindow(for: runningApplication)
+        let focusedWindow = self.focusedWindow(for: runningApplication)
 
         for window in windows {
             let title = normalizedTitle(for: window)
@@ -784,10 +784,10 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
 
     private func focusedWindow(for application: NSRunningApplication) -> AXUIElement? {
         let appElement = AXUIElementCreateApplication(application.processIdentifier)
-        var focusedWindow: CFTypeRef?
+        var focusedWindowRaw: CFTypeRef?
         guard
-            AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &focusedWindow) == .success,
-            let focusedWindow = focusedWindow,
+            AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &focusedWindowRaw) == .success,
+            let focusedWindow = focusedWindowRaw,
             CFGetTypeID(focusedWindow) == AXUIElementGetTypeID()
         else {
             return nil

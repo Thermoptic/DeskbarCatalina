@@ -105,11 +105,11 @@ final class AXObserverManager {
             return
         }
 
-        var observer: AXObserver?
+        var observerRaw: AXObserver?
         let context = UnsafeMutableRawPointer(Unmanaged.passUnretained(self).toOpaque())
-        let error = AXObserverCreate(pid, observerCallback, &observer)
+        let error = AXObserverCreate(pid, observerCallback, &observerRaw)
 
-        guard error == .success, let observer = observer else {
+        guard error == .success, let observer = observerRaw else {
             return
         }
 

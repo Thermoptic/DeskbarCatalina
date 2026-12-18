@@ -879,8 +879,8 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private func trimmed(_ value: String?) -> String? {
-        let trimmedValue = value?.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let trimmedValue = trimmedValue, !trimmedValue.isEmpty else {
+        let trimmedValueRaw = value?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let trimmedValue = trimmedValueRaw, !trimmedValue.isEmpty else {
             return nil
         }
 
@@ -1342,16 +1342,16 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private func displayIcon() -> NSImage? {
-        let baseIcon: NSImage?
+        let baseIconRaw: NSImage?
 
         switch windowState {
         case .minimized:
-            baseIcon = desaturatedIcon()
+            baseIconRaw = desaturatedIcon()
         case .active, .normal, .hidden:
-            baseIcon = windowInfo.icon
+            baseIconRaw = windowInfo.icon
         }
 
-        guard let baseIcon = baseIcon else {
+        guard let baseIcon = baseIconRaw else {
             return nil
         }
 
@@ -1530,7 +1530,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
         }
 
         let trackWidth = max(progressTrackView.bounds.width, bounds.width - 12)
-        progressWidthConstraint?.constant = max(2, trackWidth * progressFraction)
+        progressWidthConstraint?.constant = max(2, trackWidth * CGFloat(progressFraction))
     }
 
     private func desaturatedIcon() -> NSImage? {

@@ -257,7 +257,7 @@ final class SystemResourceStatusView: NSView {
             return 0
         }
 
-        let layout = layout
+        let layout = self.layout
         let columns = metrics.map { Self.columnWidth(for: $0, layout: layout) }
         return layout.horizontalPadding * 2 +
             columns.reduce(0, +) +
@@ -265,7 +265,7 @@ final class SystemResourceStatusView: NSView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        let layout = layout
+        let layout = self.layout
         var x = layout.horizontalPadding
         for metric in metrics {
             let width = Self.columnWidth(for: metric, layout: layout)
@@ -386,7 +386,7 @@ final class SystemResourceStatusView: NSView {
             guard metric == .cpu || metric == .gpu else {
                 return .systemGreen
             }
-            return isDark ? .systemCyan : .controlAccentColor
+            return isDark ? NSColor(calibratedRed: 0.35, green: 0.78, blue: 0.98, alpha: 1) : .controlAccentColor
         case .warning:
             return isDark ? .systemYellow : .systemOrange
         case .critical:

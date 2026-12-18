@@ -316,8 +316,8 @@ enum SMWaitingFormatter {
     }
 
     static func trimmed(_ value: String?) -> String? {
-        let trimmedValue = value?.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let trimmedValue = trimmedValue, !trimmedValue.isEmpty else {
+        let trimmedValueRaw = value?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let trimmedValue = trimmedValueRaw, !trimmedValue.isEmpty else {
             return nil
         }
 

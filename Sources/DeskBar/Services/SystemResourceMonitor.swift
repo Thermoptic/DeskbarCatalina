@@ -137,7 +137,7 @@ final class SystemResourceMonitor: ObservableObject {
     }
 
     private func readProcessorTicks() -> ProcessorTicks? {
-        var processorInfo: processor_info_array_t?
+        var processorInfoRaw: processor_info_array_t?
         var processorInfoCount: mach_msg_type_number_t = 0
         var processorCount: natural_t = 0
 
@@ -145,11 +145,11 @@ final class SystemResourceMonitor: ObservableObject {
             mach_host_self(),
             PROCESSOR_CPU_LOAD_INFO,
             &processorCount,
-            &processorInfo,
+            &processorInfoRaw,
             &processorInfoCount
         )
 
-        guard result == KERN_SUCCESS, let processorInfo = processorInfo else {
+        guard result == KERN_SUCCESS, let processorInfo = processorInfoRaw else {
             return nil
         }
 
@@ -182,7 +182,7 @@ final class SystemResourceMonitor: ObservableObject {
         }
 
         var iterator: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(kIOMainPortDefault, matchingDictionary, &iterator) == KERN_SUCCESS else {
+        guard IOServiceGetMatchingServices(kIOMasterPortDefault, matchingDictionary, &iterator) == KERN_SUCCESS else {
             return nil
         }
         defer {

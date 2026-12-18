@@ -362,7 +362,7 @@ private final class SMWidgetIconButton: NSButton {
     }
 
     private func updateLayerStyle() {
-        let alpha = isHovered ? 0.28 : 0.16
+        let alpha: CGFloat = isHovered ? 0.28 : 0.16
         layer?.backgroundColor = activityColor.withAlphaComponent(alpha).cgColor
         layer?.borderColor = activityColor.withAlphaComponent(isHovered ? 0.75 : 0.45).cgColor
         layer?.borderWidth = 1

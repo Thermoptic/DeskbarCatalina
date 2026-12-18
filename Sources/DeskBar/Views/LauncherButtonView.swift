@@ -271,11 +271,11 @@ final class LauncherButtonView: NSView {
     }
 
     private func copyWindowAttribute(from element: AXUIElement, attribute: CFString) -> AXUIElement? {
-        var value: CFTypeRef?
+        var valueRaw: CFTypeRef?
 
         guard
-            AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-            let value = value,
+            AXUIElementCopyAttributeValue(element, attribute, &valueRaw) == .success,
+            let value = valueRaw,
             CFGetTypeID(value) == AXUIElementGetTypeID()
         else {
             return nil

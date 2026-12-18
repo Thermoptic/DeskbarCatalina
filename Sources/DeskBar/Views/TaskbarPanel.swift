@@ -149,7 +149,7 @@ final class TaskbarPanel: NSPanel {
     }
 
     private func updateChromeLayout(animated: Bool) {
-        let compactContentWidth = settings.layoutMode.usesCompactWidth ? compactContentWidth() : nil
+        let compactContentWidth = settings.layoutMode.usesCompactWidth ? self.compactContentWidth() : nil
         let chromeFrame = Self.chromeFrame(
             layoutMode: settings.layoutMode,
             compactContentWidth: compactContentWidth,

@@ -158,9 +158,9 @@ enum ActivityMonitorLauncher {
     }
 
     private static func axAttribute(_ element: AXUIElement, _ attribute: CFString) -> AXUIElement? {
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-              let value = value else {
+        var valueRaw: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute, &valueRaw) == .success,
+              let value = valueRaw else {
             return nil
         }
 

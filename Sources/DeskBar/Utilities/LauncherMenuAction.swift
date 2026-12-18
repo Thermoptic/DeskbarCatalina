@@ -136,14 +136,14 @@ enum LauncherMenuActionProvider {
         var seenIdentifiers = Set<String>()
         return menuItems.compactMap { item -> LauncherMenuAction? in
             let title = normalizedTitle(for: item)
-            let identifier = launcherActionIdentifier(
+            let identifierRaw = launcherActionIdentifier(
                 bundleIdentifier: bundleIdentifier,
                 commandCharacter: commandCharacter(for: item),
                 commandModifiers: commandModifiers(for: item),
                 title: title
             )
             guard
-                let identifier = identifier,
+                let identifier = identifierRaw,
                 !title.isEmpty,
                 seenIdentifiers.insert(identifier).inserted,
                 isEnabled(item)
@@ -254,10 +254,10 @@ enum LauncherMenuActionProvider {
     }
 
     private static func copyAXElementAttribute(from element: AXUIElement, attribute: CFString) -> AXUIElement? {
-        var value: CFTypeRef?
+        var valueRaw: CFTypeRef?
         guard
-            AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-            let value = value,
+            AXUIElementCopyAttributeValue(element, attribute, &valueRaw) == .success,
+            let value = valueRaw,
             CFGetTypeID(value) == AXUIElementGetTypeID()
         else {
             return nil

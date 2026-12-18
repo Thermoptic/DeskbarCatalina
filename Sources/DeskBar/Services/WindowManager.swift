@@ -227,7 +227,7 @@ final class WindowManager: ObservableObject {
 
                 allAXWindows.append(axWindow)
 
-                let provisionalKey = provisionalKey(for: application.processIdentifier, element: axWindow)
+                let provisionalKey = self.provisionalKey(for: application.processIdentifier, element: axWindow)
                 visibleProvisionalKeys.insert(provisionalKey)
 
                 let title = axTitle(for: axWindow) ?? nextAuthoritative.values.first(where: {
@@ -578,14 +578,14 @@ final class WindowManager: ObservableObject {
     }
 
     private func axFrame(for element: AXUIElement) -> CGRect? {
-        var positionValue: CFTypeRef?
-        var sizeValue: CFTypeRef?
+        var positionValueRaw: CFTypeRef?
+        var sizeValueRaw: CFTypeRef?
 
         guard
-            AXUIElementCopyAttributeValue(element, kAXPositionAttribute as CFString, &positionValue) == .success,
-            AXUIElementCopyAttributeValue(element, kAXSizeAttribute as CFString, &sizeValue) == .success,
-            let positionValue = positionValue,
-            let sizeValue = sizeValue
+            AXUIElementCopyAttributeValue(element, kAXPositionAttribute as CFString, &positionValueRaw) == .success,
+            AXUIElementCopyAttributeValue(element, kAXSizeAttribute as CFString, &sizeValueRaw) == .success,
+            let positionValue = positionValueRaw,
+            let sizeValue = sizeValueRaw
         else {
             return nil
         }

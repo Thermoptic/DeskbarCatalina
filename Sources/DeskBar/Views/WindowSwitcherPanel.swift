@@ -331,8 +331,8 @@ private final class WindowSwitcherOverlayView: NSView {
             return
         }
 
-        let generation = generation
-        let selectedIndex = selectedIndex
+        let generation = self.generation
+        let selectedIndex = self.selectedIndex
         thumbnailProvider.requestThumbnail(windowID: cgWindowID) { [weak self] image in
             guard let self = self,
                   self.generation == generation,

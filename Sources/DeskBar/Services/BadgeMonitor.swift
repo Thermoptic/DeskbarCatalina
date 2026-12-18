@@ -212,7 +212,7 @@ final class BadgeMonitor: ObservableObject {
             return true
         }
 
-        let attributeNames = attributeNames(for: element)
+        let attributeNames = self.attributeNames(for: element)
         for attribute in attributeNames where attribute.localizedCaseInsensitiveContains("badge") {
             if let value = stringValue(for: element, attribute: attribute), !value.isEmpty {
                 return true

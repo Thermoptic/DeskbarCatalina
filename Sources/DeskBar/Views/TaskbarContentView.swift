@@ -193,14 +193,14 @@ final class TaskbarContentView: NSView {
 
     func preferredCompactWidth() -> CGFloat {
         layoutSubtreeIfNeeded()
-        let contentWidth =
-            launcherZoneView.preferredContentWidth() +
-            preferredTaskZoneWidth() +
-            (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
-            systemResourceWidgetView.preferredContentWidth() +
-            runningAppTrayView.preferredContentWidth() +
-            zonesStackView.edgeInsets.left +
-            zonesStackView.edgeInsets.right
+        // Summed step by step: Swift 5.3 cannot type-check the single long expression in time.
+        var contentWidth: CGFloat = launcherZoneView.preferredContentWidth()
+        contentWidth += preferredTaskZoneWidth()
+        contentWidth += sessionManagerWidgetView?.preferredContentWidth() ?? 0
+        contentWidth += systemResourceWidgetView.preferredContentWidth()
+        contentWidth += runningAppTrayView.preferredContentWidth()
+        contentWidth += zonesStackView.edgeInsets.left
+        contentWidth += zonesStackView.edgeInsets.right
 
         return ceil(max(contentWidth, 1))
     }
@@ -693,7 +693,7 @@ final class TaskbarContentView: NSView {
         let knownWindows = smScopedWindows(baseWindows: baseKnownWindows)
         let scopedWindows = knownWindows.filter(WindowManager.belongsInTaskZone)
         let screen = ScreenGeometry.screen(for: displayID)
-        let shouldGroupWindows = shouldGroupWindows(scopedWindows)
+        let shouldGroupWindows = self.shouldGroupWindows(scopedWindows)
         if shouldGroupWindows {
             let items = orderedGroupedTaskItems(from: scopedWindows, knownWindows: knownWindows)
             var placedViews: [TaskZonePlacedView] = []
@@ -1253,11 +1253,11 @@ final class TaskbarContentView: NSView {
     }
 
     private func copyWindowAttribute(from element: AXUIElement, attribute: CFString) -> AXUIElement? {
-        var value: CFTypeRef?
+        var valueRaw: CFTypeRef?
 
         guard
-            AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
-            let value = value
+            AXUIElementCopyAttributeValue(element, attribute, &valueRaw) == .success,
+            let value = valueRaw
         else {
             return nil
         }
@@ -1610,7 +1610,7 @@ final class TaskbarContentView: NSView {
             return 0
         }
 
-        let fixedZoneWidth =
+        let fixedZoneWidth: CGFloat =
             launcherZoneView.preferredContentWidth() +
             (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
             systemResourceWidgetView.preferredContentWidth() +
@@ -1627,7 +1627,7 @@ final class TaskbarContentView: NSView {
         }
 
         let fullMeasurement = taskZoneWidthMeasurement(usesAdaptiveTaskWidth: false, includesEdgeSpacers: true)
-        let fixedZoneWidth =
+        let fixedZoneWidth: CGFloat =
             launcherZoneView.preferredContentWidth() +
             (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
             systemResourceWidgetView.preferredContentWidth() +
@@ -1659,7 +1659,7 @@ final class TaskbarContentView: NSView {
         let effectiveFixedZoneWidth: CGFloat
 
         if usesAdaptiveTaskLayout {
-            let nonTrayFixedWidth =
+            let nonTrayFixedWidth: CGFloat =
                 launcherZoneView.preferredContentWidth() +
                 (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
                 systemResourceWidgetView.preferredContentWidth() +
@@ -2125,10 +2125,10 @@ final class TaskbarContentView: NSView {
     }
 
     private func activateOrphanWindowApplication(_ windowInfo: WindowInfo) {
-        let applicationURL = windowInfo.applicationURL ?? windowInfo.bundleIdentifier.flatMap {
+        let applicationURLRaw = windowInfo.applicationURL ?? windowInfo.bundleIdentifier.flatMap {
             NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0)
         }
-        guard let applicationURL = applicationURL else {
+        guard let applicationURL = applicationURLRaw else {
             return
         }
 
@@ -2887,7 +2887,7 @@ private final class TaskZoneGroupButtonView: NSView, NSDraggingSource {
         }
 
         let trackWidth = max(progressTrackView.bounds.width, bounds.width - 12)
-        progressWidthConstraint?.constant = max(2, trackWidth * progressFraction)
+        progressWidthConstraint?.constant = max(2, trackWidth * CGFloat(progressFraction))
     }
 }
 
