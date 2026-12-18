@@ -1612,6 +1612,17 @@ final class TaskbarContentView: NSView {
         }
     }
 
+    /// Width of the fixed zones around the task buttons, tray excluded: launcher, SM widget,
+    /// system resource widget and clock. Summed step by step: Swift 5.3 cannot type-check
+    /// these as one long expression in reasonable time.
+    private var fixedSideZonesWidth: CGFloat {
+        var width: CGFloat = launcherZoneView.preferredContentWidth()
+        width += sessionManagerWidgetView?.preferredContentWidth() ?? 0
+        width += systemResourceWidgetView.preferredContentWidth()
+        width += clockView.preferredContentWidth()
+        return width
+    }
+
     private var availableTaskZoneWidth: CGFloat {
         let width = availableTaskZoneContentWidth
         return width > 0 ? width : max(taskZoneLayoutStackView.bounds.width, 320)
@@ -1624,9 +1635,7 @@ final class TaskbarContentView: NSView {
         }
 
         let fixedZoneWidth: CGFloat =
-            launcherZoneView.preferredContentWidth() +
-            (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
-            (systemResourceWidgetView.preferredContentWidth() + clockView.preferredContentWidth()) +
+            fixedSideZonesWidth +
             runningAppTrayView.minimumOverflowContentWidth() +
             zoneEdgeInsetsWidth(compactZoneEdgeInsets)
 
@@ -1641,9 +1650,7 @@ final class TaskbarContentView: NSView {
 
         let fullMeasurement = taskZoneWidthMeasurement(usesAdaptiveTaskWidth: false, includesEdgeSpacers: true)
         let fixedZoneWidth: CGFloat =
-            launcherZoneView.preferredContentWidth() +
-            (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
-            (systemResourceWidgetView.preferredContentWidth() + clockView.preferredContentWidth()) +
+            fixedSideZonesWidth +
             runningAppTrayView.plannedContentWidth(visibleApplicationCapacity: nil) +
             zoneEdgeInsetsWidth(regularZoneEdgeInsets)
         let fullPreferredWidth = fixedZoneWidth + fullMeasurement.preferredWidth
@@ -1673,9 +1680,7 @@ final class TaskbarContentView: NSView {
 
         if usesAdaptiveTaskLayout {
             let nonTrayFixedWidth: CGFloat =
-                launcherZoneView.preferredContentWidth() +
-                (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
-                (systemResourceWidgetView.preferredContentWidth() + clockView.preferredContentWidth()) +
+                fixedSideZonesWidth +
                 zoneEdgeInsetsWidth(compactZoneEdgeInsets)
             let availableTrayWidth = layoutBudgetContentWidth - nonTrayFixedWidth - taskMinimumWidth
             trayVisibleApplicationCapacity = runningAppTrayView.visibleApplicationCapacity(
@@ -1689,9 +1694,7 @@ final class TaskbarContentView: NSView {
         } else {
             trayVisibleApplicationCapacity = nil
             effectiveFixedZoneWidth =
-                launcherZoneView.preferredContentWidth() +
-                (sessionManagerWidgetView?.preferredContentWidth() ?? 0) +
-                (systemResourceWidgetView.preferredContentWidth() + clockView.preferredContentWidth()) +
+                fixedSideZonesWidth +
                 runningAppTrayView.plannedContentWidth(visibleApplicationCapacity: nil) +
                 zoneEdgeInsetsWidth(usesCompactOuterInsets ? compactZoneEdgeInsets : regularZoneEdgeInsets)
         }
