@@ -37,6 +37,22 @@ enum TaskbarTheme {
         }
     }
 
+    /// Fill for the rounded layouts (Compact, Full Width Rounded). There the bar draws its
+    /// own translucent background, because the window-server blur behind an
+    /// NSVisualEffectView stays square on macOS 10.15 whatever mask is used.
+    static func roundedFill(for style: TaskbarThemeStyle, isDark: Bool) -> (top: NSColor, bottom: NSColor)? {
+        switch style {
+        case .lightGlass:
+            return isDark
+                ? (NSColor(white: 0.22, alpha: 0.86), NSColor(white: 0.18, alpha: 0.86))
+                : (NSColor(white: 1, alpha: 0.72), NSColor(white: 0.97, alpha: 0.68))
+        case .darkGlass:
+            return (NSColor(white: 0.16, alpha: 0.88), NSColor(white: 0.11, alpha: 0.88))
+        case .macOSGray:
+            return backgroundGradient(for: style)
+        }
+    }
+
     static let outlineWidth: CGFloat = 1
 
     /// Outer hairline, drawn on the bar's edge. Like the Catalina Dock: a dark outline

@@ -135,16 +135,18 @@ final class TaskbarPanel: NSPanel {
         visualEffectView.autoresizingMask = []
         themeBackgroundView.frame = visualEffectView.bounds
         themeBackgroundView.autoresizingMask = [.width, .height]
-        visualEffectView.addSubview(themeBackgroundView)
         innerRimView.wantsLayer = true
         innerRimView.layer?.backgroundColor = NSColor.clear.cgColor
         innerRimView.frame = visualEffectView.bounds.insetBy(dx: TaskbarTheme.outlineWidth, dy: TaskbarTheme.outlineWidth)
         innerRimView.autoresizingMask = [.width, .height]
-        visualEffectView.addSubview(innerRimView)
         glassClipView.wantsLayer = true
         glassClipView.autoresizingMask = []
         glassClipView.layer?.backgroundColor = NSColor.clear.cgColor
+        // Order (back to front): window-server glass (square layouts only), theme fill,
+        // inner rim, content (setContentSubview), outline.
         glassClipView.addSubview(visualEffectView)
+        glassClipView.addSubview(themeBackgroundView)
+        glassClipView.addSubview(innerRimView)
         outlineView.wantsLayer = true
         outlineView.layer?.backgroundColor = NSColor.clear.cgColor
         outlineView.autoresizingMask = [.width, .height]
@@ -190,10 +192,25 @@ final class TaskbarPanel: NSPanel {
     /// WinDock: background material, forced appearance, gradient and outline for the theme.
     private func applyTheme() {
         let style = settings.themeStyle
-        visualEffectView.material = TaskbarTheme.backgroundMaterial(for: style)
-        visualEffectView.appearance = TaskbarTheme.appearance(for: style)
-        themeBackgroundView.apply(TaskbarTheme.backgroundGradient(for: style))
+        glassClipView.appearance = TaskbarTheme.appearance(for: style)
+        applyBackground()
         applyOutline(cornerRadius: outlineView.layer?.cornerRadius ?? 0)
+    }
+
+    /// Square layouts use the window-server glass (blur behind the window). Rounded layouts
+    /// draw their own translucent fill inside the clipped shape, because that blur is always
+    /// square on 10.15.
+    private func applyBackground() {
+        let style = settings.themeStyle
+        if settings.layoutMode.usesGlassChrome {
+            let isDark = glassClipView.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            visualEffectView.isHidden = true
+            themeBackgroundView.apply(TaskbarTheme.roundedFill(for: style, isDark: isDark))
+        } else {
+            visualEffectView.isHidden = false
+            visualEffectView.material = TaskbarTheme.backgroundMaterial(for: style)
+            themeBackgroundView.apply(TaskbarTheme.backgroundGradient(for: style))
+        }
     }
 
     /// Dark outer hairline plus light inner rim, like the Catalina Dock.
@@ -220,9 +237,9 @@ final class TaskbarPanel: NSPanel {
 
     func setContentSubview(_ view: NSView) {
         hostedView?.removeFromSuperview()
-        view.frame = visualEffectView.bounds
+        view.frame = glassClipView.bounds
         view.autoresizingMask = [.width, .height]
-        visualEffectView.addSubview(view)
+        glassClipView.addSubview(view, positioned: .below, relativeTo: outlineView)
         hostedView = view
         updateFrameForCurrentState(animated: false)
     }
@@ -301,6 +318,10 @@ final class TaskbarPanel: NSPanel {
         let effectFrame = glassClipView.bounds
         if !Self.framesApproximatelyEqual(visualEffectView.frame, effectFrame) {
             visualEffectView.frame = effectFrame
+        }
+
+        if !Self.framesApproximatelyEqual(themeBackgroundView.frame, effectFrame) {
+            themeBackgroundView.frame = effectFrame
         }
 
         let hostedFrame = visualEffectView.bounds
@@ -397,8 +418,8 @@ final class TaskbarPanel: NSPanel {
         }
         if isCompact {
             // Softer shadow: the bar rests on the screen edge instead of floating.
-            chromeShadowView.layer?.shadowOpacity = 0.18
-            chromeShadowView.layer?.shadowRadius = 8
+            chromeShadowView.layer?.shadowOpacity = 0.1
+            chromeShadowView.layer?.shadowRadius = 5
             chromeShadowView.layer?.shadowOffset = NSSize(width: 0, height: 0)
         }
 
@@ -426,6 +447,7 @@ final class TaskbarPanel: NSPanel {
             visualEffectView.maskImage = nil
         }
         innerRimView.layer?.maskedCorners = roundedCorners
+        applyBackground()
         // WinDock: outline per theme. In full-width mode only the top edge is on screen.
         applyOutline(cornerRadius: cornerRadius)
     }
