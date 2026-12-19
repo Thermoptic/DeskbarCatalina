@@ -50,6 +50,8 @@ Everything below is new compared with the original DeskBar.
 - **Icon-only buttons** when "Show titles" is off.
 - **Icon size** setting for the window buttons, 16–32 pt.
 
+- **Downloads** (Settings → Launcher → Show Downloads): a button after the pinned apps, like the Dock's Downloads stack. Click it for your 20 newest downloads; hold Option to show a file in Finder instead of opening it.
+
 ### Layouts and themes
 - **Compact** layout: a narrow bar centered on the bottom edge, like the Dock. Only the top corners are rounded, with a Dock-like radius. **Full Width Rounded** has the same shape across the whole width.
 - **Centered Tasks** layout. The bar spans the full width, the Start button stays on the left, and the tray, clock and desktop button stay on the right. Only the window buttons are centered on the screen, like Windows 11.
@@ -201,7 +203,7 @@ Open them from the gear icon in the menu bar.
 | Behavior | Hover delay, window grouping, drag reorder, click active window (Minimize / Hide), attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
 | Widgets | Start button, Clock, Desktop button, System tray (Volume, Network, Bluetooth, Battery, Keyboard language, Eject), System resources |
 | Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click) and the Start button |
-| Launcher | Pinned apps (right-click an app and choose **Pin to Launcher**) |
+| Launcher | Pinned apps (right-click an app and choose **Pin to Launcher**), Show Downloads |
 | Tray | Hide individual apps from the tray |
 | Blacklist | Apps that never appear in the taskbar |
 

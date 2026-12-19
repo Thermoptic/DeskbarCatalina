@@ -136,6 +136,15 @@ final class LauncherZoneView: NSStackView {
             }
             .store(in: &cancellables)
 
+        settings.$showDownloadsStack
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.scheduleRebuild()
+            }
+            .store(in: &cancellables)
+
         pinnedAppManager.$pinnedApps
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -196,9 +205,10 @@ final class LauncherZoneView: NSStackView {
             view.removeFromSuperview()
         }
 
+        let hasLauncherItems = !pinnedAppManager.pinnedApps.isEmpty || settings.showDownloadsStack
         if settings.showStartButton {
             buttonsStackView.addArrangedSubview(AppsLauncherButtonView(settings: settings))
-            if !pinnedAppManager.pinnedApps.isEmpty {
+            if hasLauncherItems {
                 // WinDock: separator between the Start button and the pinned apps.
                 buttonsStackView.addArrangedSubview(makeSeparator())
             }
@@ -237,7 +247,11 @@ final class LauncherZoneView: NSStackView {
             buttonsStackView.addArrangedSubview(buttonView)
         }
 
-        if !pinnedAppManager.pinnedApps.isEmpty {
+        if settings.showDownloadsStack {
+            buttonsStackView.addArrangedSubview(DownloadsStackButtonView())
+        }
+
+        if hasLauncherItems {
             // WinDock: separator between the pinned apps and the window buttons.
             buttonsStackView.addArrangedSubview(makeSeparator())
         }

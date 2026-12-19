@@ -85,6 +85,7 @@ final class SettingsView: NSView {
         (NSButton(checkboxWithTitle: "Eject (only while a removable drive is connected)", target: nil, action: nil), \TaskbarSettings.showTrayEject)
     ]
 
+    private let showDownloadsStackCheckbox = NSButton(checkboxWithTitle: "Show Downloads (recent downloads, after the pinned apps)", target: nil, action: nil)
     private let systemTrayToggleAllButton = NSButton(title: "Turn All Off", target: nil, action: nil)
     private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (pinned apps and tray icons)", target: nil, action: nil)
     private let showOverFullscreenAppsCheckbox = NSButton(checkboxWithTitle: "Show over full-screen apps", target: nil, action: nil)
@@ -1216,6 +1217,11 @@ final class SettingsView: NSView {
 
     private func makeLauncherView() -> NSView {
         let container = NSView()
+        showDownloadsStackCheckbox.translatesAutoresizingMaskIntoConstraints = false
+        showDownloadsStackCheckbox.target = self
+        showDownloadsStackCheckbox.action = #selector(showDownloadsStackChanged(_:))
+        showDownloadsStackCheckbox.state = settings.showDownloadsStack ? .on : .off
+        container.addSubview(showDownloadsStackCheckbox)
         let buttonRow = NSStackView(views: [removePinnedAppButton])
         buttonRow.orientation = .horizontal
         buttonRow.alignment = .centerY
@@ -1230,7 +1236,9 @@ final class SettingsView: NSView {
         NSLayoutConstraint.activate([
             launcherScrollView.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
             launcherScrollView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
-            launcherScrollView.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
+            showDownloadsStackCheckbox.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
+            showDownloadsStackCheckbox.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
+            launcherScrollView.topAnchor.constraint(equalTo: showDownloadsStackCheckbox.bottomAnchor, constant: 12),
             launcherScrollView.bottomAnchor.constraint(equalTo: buttonRow.topAnchor, constant: -12),
             launcherScrollView.heightAnchor.constraint(greaterThanOrEqualToConstant: 240),
 
@@ -1239,6 +1247,11 @@ final class SettingsView: NSView {
         ])
 
         return container
+    }
+
+    @objc
+    private func showDownloadsStackChanged(_ sender: NSButton) {
+        settings.showDownloadsStack = sender.state == .on
     }
 
     private func makeBlacklistView() -> NSView {

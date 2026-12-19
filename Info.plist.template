@@ -22,6 +22,8 @@
     <true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>DeskBar shows Bluetooth status and paired devices in the system tray.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>DeskBar lists your recent downloads in the Downloads button.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>

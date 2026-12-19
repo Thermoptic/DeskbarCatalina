@@ -220,6 +220,11 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(showTrayEject, forKey: "windockTrayEject") }
     }
 
+    /// WinDock: Downloads stack (recent downloads menu) after the pinned apps.
+    @Published var showDownloadsStack: Bool {
+        didSet { defaults.set(showDownloadsStack, forKey: "windockShowDownloadsStack") }
+    }
+
     /// WinDock: thin separator lines next to the Start button and the tray. Hidden by default.
     @Published var showZoneSeparators: Bool {
         didSet { defaults.set(showZoneSeparators, forKey: "windockShowZoneSeparators") }
@@ -471,6 +476,7 @@ class TaskbarSettings: ObservableObject {
         }
         dragReorder = defaults.object(forKey: "dragReorder") as? Bool ?? true
         showZoneSeparators = defaults.object(forKey: "windockShowZoneSeparators") as? Bool ?? false
+        showDownloadsStack = defaults.object(forKey: "windockShowDownloadsStack") as? Bool ?? false
         showTrayVolume = defaults.object(forKey: "windockTrayVolume") as? Bool ?? true
         showTrayNetwork = defaults.object(forKey: "windockTrayNetwork") as? Bool ?? true
         showTrayBluetooth = defaults.object(forKey: "windockTrayBluetooth") as? Bool ?? true
