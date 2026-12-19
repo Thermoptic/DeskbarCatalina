@@ -211,7 +211,7 @@ final class SettingsView: NSView {
             makeLabeledControlRow(label: "Theme", control: themeStylePopupButton),
             makeLabeledControlRow(label: "DeskBar layout", control: layoutModePopupButton),
             makeLabeledControlRow(label: "Size", control: sizePresetControl),
-            makeDescriptionLabel("Small (16 pt icons) gives the most screen space, for example on a MacBook. Medium uses 32 pt icons, Large 40 pt. A preset sets the sliders below; adjust them afterwards if you like (the preset then shows as unselected)."),
+            makeDescriptionLabel("Small (16 pt icons) gives the most screen space, for example on a MacBook. Medium (24 pt icons) is the standard size, Large uses 32 pt icons. A preset sets the sliders below; adjust them afterwards if you like (the preset then shows as unselected)."),
             makeLabeledControlRow(label: "Taskbar height", control: taskbarHeightSlider),
             makeLabeledControlRow(label: "Title font size", control: titleFontSizeSlider),
             makeLabeledControlRow(label: "Icon size", control: taskIconSizeSlider),

@@ -174,48 +174,48 @@ enum TaskbarSizePreset: Int, CaseIterable {
     var taskbarHeight: CGFloat {
         switch self {
         case .small: return 32
-        case .medium: return 46
-        case .large: return 56
+        case .medium: return 40
+        case .large: return 46
         }
     }
 
     var iconSize: CGFloat {
         switch self {
         case .small: return 16
-        case .medium: return 32
-        case .large: return 40
+        case .medium: return 24
+        case .large: return 32
         }
     }
 
     var titleFontSize: CGFloat {
         switch self {
         case .small: return 11
-        case .medium: return 13
-        case .large: return 15
+        case .medium: return 12
+        case .large: return 13
         }
     }
 
     var clockFontSize: CGFloat {
         switch self {
         case .small: return 11
-        case .medium: return 13
-        case .large: return 15
+        case .medium: return 12
+        case .large: return 13
         }
     }
 
     var maxTaskWidth: CGFloat {
         switch self {
         case .small: return 170
-        case .medium: return 220
-        case .large: return 280
+        case .medium: return 200
+        case .large: return 220
         }
     }
 
     var thumbnailSize: CGFloat {
         switch self {
         case .small: return 170
-        case .medium: return 220
-        case .large: return 280
+        case .medium: return 200
+        case .large: return 220
         }
     }
 }

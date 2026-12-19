@@ -464,12 +464,12 @@ Choose these in **Settings → Appearance**. Any theme works with any layout.
 | Preset | Icons | Taskbar height | Title and clock text | Widest button | Best for |
 |--------|-------|----------------|----------------------|---------------|----------|
 | **Small** | 16 pt | 32 pt | 11 pt | 170 pt | Small screens, such as a 13" MacBook. It gives the most room for windows. |
-| **Medium** | 32 pt | 46 pt | 13 pt | 220 pt | Ordinary desktop screens |
-| **Large** | 40 pt | 56 pt | 15 pt | 280 pt | Large screens, TVs, or when you sit far away |
+| **Medium** | 24 pt | 40 pt | 12 pt | 200 pt | The standard size, the same as the first-launch defaults |
+| **Large** | 32 pt | 46 pt | 13 pt | 220 pt | Large screens, TVs, or when you sit far away |
 
 A preset sets the sliders under it, and the hover thumbnails follow too. You can fine-tune the sliders afterwards. The preset then shows as unselected, because your sizes no longer match any of them.
 
-Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button, and a 40 pt icon a 48 pt button. The taskbar never gets lower than its buttons.
+Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The taskbar never gets lower than its buttons.
 
 ### Size and details
 
