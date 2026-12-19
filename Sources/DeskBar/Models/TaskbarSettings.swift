@@ -120,6 +120,8 @@ enum TaskbarClickAction: String, CaseIterable {
     case hideOtherApps
     case showDesktop
     case lockScreen
+    case systemPreferences
+    case terminal
     case openSettings
 }
 

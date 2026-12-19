@@ -167,7 +167,7 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 
 - A new **Shortcuts** tab where you choose what left, middle and right click do (plus double-click on the empty taskbar area) on:
   - **window buttons**: activate/minimize, maximize/restore, close, minimize, hide, quit, new window, show all windows, window menu;
-  - **the empty taskbar area**: Start menu, Launchpad, Spotlight, Mission Control, minimize all, show desktop, lock screen, Settings, and more;
+  - **the empty taskbar area**: Start menu, Launchpad, Spotlight, Mission Control, minimize all, show desktop, lock screen, System Preferences, Terminal, Settings, and more;
   - **the Start button**.
 
 ### Settings

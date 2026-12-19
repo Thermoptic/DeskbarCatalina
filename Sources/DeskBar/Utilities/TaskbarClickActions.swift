@@ -22,7 +22,7 @@ enum TaskbarClickActions {
     static let globalActions: [TaskbarClickAction] = [
         .startButtonAction, .applicationsMenu, .launchpad, .spotlight, .showDownloads, .missionControl,
         .minimizeAllWindows, .hideAllApps, .hideOtherApps, .showDesktop,
-        .lockScreen, .openSettings
+        .lockScreen, .systemPreferences, .terminal, .openSettings
     ]
 
     static func actions(for target: ClickTarget) -> [TaskbarClickAction] {
@@ -98,6 +98,8 @@ enum TaskbarClickActions {
         case .hideOtherApps: return "Hide other apps"
         case .showDesktop: return "Show desktop"
         case .lockScreen: return "Lock screen"
+        case .systemPreferences: return "System Preferences"
+        case .terminal: return "Terminal"
         case .openSettings: return "Open DeskBar Settings"
         }
     }
@@ -131,6 +133,10 @@ enum TaskbarClickActions {
         case .lockScreen:
             // Control-Command-Q, the system "Lock Screen" shortcut.
             postKey(12, flags: [.maskControl, .maskCommand])
+        case .systemPreferences:
+            openApplication(bundleIdentifier: "com.apple.systempreferences")
+        case .terminal:
+            openApplication(bundleIdentifier: "com.apple.Terminal")
         case .openSettings:
             openSettingsHandler?()
         case .nothing:
@@ -139,6 +145,17 @@ enum TaskbarClickActions {
             return false
         }
         return true
+    }
+
+    /// Opens (or brings to the front) an app by bundle identifier.
+    static func openApplication(bundleIdentifier: String) {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) else {
+            NSSound.beep()
+            return
+        }
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+        NSWorkspace.shared.openApplication(at: url, configuration: configuration)
     }
 
     static func postKey(_ keyCode: CGKeyCode, flags: CGEventFlags) {
