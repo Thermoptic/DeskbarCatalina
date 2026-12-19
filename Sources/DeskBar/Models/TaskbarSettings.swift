@@ -28,6 +28,12 @@ enum TaskbarThemeStyle: String, CaseIterable {
     case macOSGray
     /// The original DeskBar look: dark translucent glass.
     case darkGlass
+    /// Mac OS X Tiger: brushed aluminium with an Aqua-blue active window.
+    case brushedMetal
+    /// BeOS / Haiku: light grey with the yellow tab as the active window.
+    case yellowTab
+    /// Windows 7: blue-tinted glass with a glossy top half.
+    case aeroGlass
 }
 
 /// WinDock: icon shown on the Start button (leftmost taskbar button).

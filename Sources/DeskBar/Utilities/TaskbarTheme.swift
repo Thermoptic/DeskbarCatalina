@@ -14,6 +14,10 @@ enum TaskbarTheme {
             return .windowBackground  // opaque; the gradient view paints on top
         case .darkGlass:
             return .hudWindow         // original DeskBar
+        case .brushedMetal, .yellowTab:
+            return .windowBackground  // opaque; the gradient view paints on top
+        case .aeroGlass:
+            return .hudWindow         // dark blur; the gradient adds the blue tint and gloss
         }
     }
 
@@ -24,10 +28,12 @@ enum TaskbarTheme {
             return nil
         case .macOSGray:
             return NSAppearance(named: .aqua)
-        case .darkGlass:
+        case .darkGlass, .aeroGlass:
             // Always dark, also when macOS runs in Light mode: white text and light icons
             // (template images and labelColor follow this appearance).
             return NSAppearance(named: .darkAqua)
+        case .brushedMetal, .yellowTab:
+            return NSAppearance(named: .aqua)
         }
     }
 
@@ -41,6 +47,14 @@ enum TaskbarTheme {
             // (near-black #1C1C1C-ish glass with the wallpaper faintly showing through).
             return (NSColor(calibratedRed: 0.13, green: 0.13, blue: 0.14, alpha: 0.62),
                     NSColor(calibratedRed: 0.09, green: 0.09, blue: 0.10, alpha: 0.70))
+        case .brushedMetal:
+            return (NSColor(calibratedWhite: 0.85, alpha: 1), NSColor(calibratedWhite: 0.70, alpha: 1))
+        case .yellowTab:
+            return (NSColor(calibratedWhite: 0.925, alpha: 1), NSColor(calibratedWhite: 0.825, alpha: 1))
+        case .aeroGlass:
+            // Glossy top, deep blue-teal bottom over the dark blur.
+            return (NSColor(calibratedRed: 0.62, green: 0.78, blue: 0.92, alpha: 0.34),
+                    NSColor(calibratedRed: 0.04, green: 0.12, blue: 0.20, alpha: 0.62))
         case .lightGlass:
             return nil
         }
@@ -58,8 +72,11 @@ enum TaskbarTheme {
         case .darkGlass:
             return (NSColor(calibratedRed: 0.15, green: 0.15, blue: 0.16, alpha: 0.90),
                     NSColor(calibratedRed: 0.10, green: 0.10, blue: 0.11, alpha: 0.92))
-        case .macOSGray:
+        case .macOSGray, .brushedMetal, .yellowTab:
             return backgroundGradient(for: style)
+        case .aeroGlass:
+            return (NSColor(calibratedRed: 0.42, green: 0.60, blue: 0.76, alpha: 0.82),
+                    NSColor(calibratedRed: 0.06, green: 0.15, blue: 0.24, alpha: 0.88))
         }
     }
 
@@ -80,6 +97,12 @@ enum TaskbarTheme {
             return NSColor(calibratedWhite: 0.69, alpha: 1)  // title-bar separator grey
         case .darkGlass:
             return NSColor(white: 0, alpha: 0.65)
+        case .brushedMetal:
+            return NSColor(calibratedWhite: 0.54, alpha: 1)
+        case .yellowTab:
+            return NSColor(calibratedWhite: 0.60, alpha: 1)
+        case .aeroGlass:
+            return NSColor(calibratedRed: 0.02, green: 0.06, blue: 0.10, alpha: 0.75)
         }
     }
 
@@ -97,6 +120,10 @@ enum TaskbarTheme {
             return NSColor(white: 1, alpha: 0.55)  // title-bar top highlight
         case .darkGlass:
             return NSColor(white: 1, alpha: 0.09)   // faint top highlight, as on dark glass
+        case .brushedMetal, .yellowTab:
+            return NSColor(white: 1, alpha: 0.75)
+        case .aeroGlass:
+            return NSColor(white: 1, alpha: 0.45)   // bright glass edge
         }
     }
 
@@ -144,6 +171,88 @@ enum TaskbarTheme {
     /// Dark glass title text: near-white, dimmed for minimized / hidden windows.
     static func darkTitleColor(isDimmed: Bool) -> NSColor {
         isDimmed ? NSColor(white: 1, alpha: 0.55) : NSColor(white: 0.97, alpha: 1)
+    }
+
+    /// Button fill and border for themes with their own button look; nil = the default
+    /// (accent-tinted active, subtle hover).
+    static func buttonColors(
+        for style: TaskbarThemeStyle,
+        isActive: Bool,
+        isHovered: Bool,
+        needsAttention: Bool
+    ) -> (fill: NSColor, border: NSColor)? {
+        switch style {
+        case .lightGlass:
+            return nil
+        case .macOSGray:
+            return grayButtonColors(isActive: isActive, isHovered: isHovered, needsAttention: needsAttention)
+        case .darkGlass:
+            return darkButtonColors(isActive: isActive, isHovered: isHovered, needsAttention: needsAttention)
+        case .brushedMetal:
+            // Metal pills; the active window is Aqua blue gel.
+            if isActive {
+                return (NSColor(calibratedRed: 0.24, green: 0.55, blue: 0.95, alpha: 1),
+                        NSColor(calibratedRed: 0.12, green: 0.37, blue: 0.75, alpha: 1))
+            }
+            if needsAttention {
+                return (NSColor(calibratedRed: 1.0, green: 0.85, blue: 0.62, alpha: 1), NSColor(calibratedWhite: 0.50, alpha: 1))
+            }
+            return (NSColor(calibratedWhite: isHovered ? 0.97 : 0.90, alpha: 1), NSColor(calibratedWhite: 0.56, alpha: 1))
+        case .yellowTab:
+            // Square grey tabs; the active window is the yellow tab.
+            if isActive {
+                return (NSColor(calibratedRed: 1.0, green: 0.80, blue: 0.0, alpha: 1),
+                        NSColor(calibratedRed: 0.54, green: 0.43, blue: 0.0, alpha: 1))
+            }
+            if needsAttention {
+                return (NSColor(calibratedRed: 1.0, green: 0.90, blue: 0.51, alpha: 1), NSColor(calibratedRed: 0.54, green: 0.43, blue: 0.0, alpha: 1))
+            }
+            return (NSColor(calibratedWhite: isHovered ? 0.98 : 0.93, alpha: 1), NSColor(calibratedWhite: 0.60, alpha: 1))
+        case .aeroGlass:
+            // Glass tiles with a bright edge; the active one glows.
+            if isActive {
+                return (NSColor(calibratedRed: 0.78, green: 0.90, blue: 1.0, alpha: isHovered ? 0.36 : 0.30),
+                        NSColor(white: 1, alpha: 0.60))
+            }
+            if needsAttention {
+                return (NSColor.systemOrange.withAlphaComponent(0.35), NSColor.systemOrange.withAlphaComponent(0.6))
+            }
+            if isHovered {
+                return (NSColor(white: 1, alpha: 0.16), NSColor(white: 1, alpha: 0.35))
+            }
+            return (NSColor(white: 1, alpha: 0.07), NSColor(white: 1, alpha: 0.20))
+        }
+    }
+
+    /// Title colour for themes that set their own; nil = the system label colours.
+    static func titleColor(for style: TaskbarThemeStyle, isActive: Bool, isDimmed: Bool) -> NSColor? {
+        switch style {
+        case .lightGlass, .macOSGray:
+            return nil
+        case .darkGlass, .aeroGlass:
+            return darkTitleColor(isDimmed: isDimmed)
+        case .brushedMetal:
+            if isActive && !isDimmed {
+                return .white
+            }
+            return NSColor(calibratedWhite: isDimmed ? 0.40 : 0.13, alpha: 1)
+        case .yellowTab:
+            return NSColor(calibratedWhite: isDimmed ? 0.42 : 0.12, alpha: 1)
+        }
+    }
+
+    /// Corner radius of task buttons per theme (nil = the default).
+    static func buttonCornerRadius(for style: TaskbarThemeStyle) -> CGFloat? {
+        switch style {
+        case .brushedMetal:
+            return 11
+        case .yellowTab:
+            return 0
+        case .aeroGlass:
+            return 4
+        case .lightGlass, .macOSGray, .darkGlass:
+            return nil
+        }
     }
 
     /// Hover / track fills that read on both light and dark glass

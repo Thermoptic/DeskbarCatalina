@@ -1434,13 +1434,13 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private func textColor() -> NSColor {
-        if settings.themeStyle == .darkGlass {
-            switch windowState {
-            case .minimized, .hidden:
-                return TaskbarTheme.darkTitleColor(isDimmed: true)
-            case .active, .normal:
-                return TaskbarTheme.darkTitleColor(isDimmed: false)
-            }
+        let isDimmed = windowState == .minimized || windowState == .hidden
+        if let themed = TaskbarTheme.titleColor(
+            for: settings.themeStyle,
+            isActive: isActive,
+            isDimmed: isDimmed
+        ) {
+            return themed
         }
         switch windowState {
         case .minimized, .hidden:
@@ -1483,24 +1483,16 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private func updateBackgroundColor() {
-        // WinDock: the macOS grey theme draws buttons like light title-bar toolbar buttons.
-        if settings.themeStyle == .macOSGray {
-            let colors = TaskbarTheme.grayButtonColors(
-                isActive: isActive,
-                isHovered: isHovered,
-                needsAttention: runtimeState.needsAttention
-            )
-            layer?.backgroundColor = colors.fill.cgColor
-            layer?.borderColor = colors.border.cgColor
-            layer?.borderWidth = 1
-            return
-        }
-        if settings.themeStyle == .darkGlass {
-            let colors = TaskbarTheme.darkButtonColors(
-                isActive: isActive,
-                isHovered: isHovered,
-                needsAttention: runtimeState.needsAttention
-            )
+        // WinDock: themes with their own button look (macOS Grey, Dark Glass, Brushed Metal,
+        // Yellow Tab, Aero Glass). The title colour can depend on the active state too.
+        layer?.cornerRadius = TaskbarTheme.buttonCornerRadius(for: settings.themeStyle) ?? 6
+        titleLabel.textColor = textColor()
+        if let colors = TaskbarTheme.buttonColors(
+            for: settings.themeStyle,
+            isActive: isActive,
+            isHovered: isHovered,
+            needsAttention: runtimeState.needsAttention
+        ) {
             layer?.backgroundColor = colors.fill.cgColor
             layer?.borderColor = colors.border.cgColor
             layer?.borderWidth = 1
