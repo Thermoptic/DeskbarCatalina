@@ -1,16 +1,22 @@
 # DeskBar - Catalina Edition
 
-![DeskBar - Catalina Edition on macOS 10.15 Catalina](docs/images/screenshot.png)
+<p align="center">
+  <img src="docs/images/screenshot.png" alt="DeskBar - Catalina Edition on macOS 10.15 Catalina">
+</p>
 
 A Windows-style taskbar for macOS **10.15 Catalina**, with one button per window, a Start button, a system tray (volume, network, Bluetooth and more), a clock and a desktop button.
 
 This edition is made for people who run Catalina on Macs that Apple no longer supports, using [Catalina Patcher](http://dosdude1.com/catalina/) (dosdude1). It works just as well on Macs that run Catalina officially. The original [DeskBar](https://github.com/rajeshgoli/deskbar) by rajeshgoli needs macOS 14 Sonoma or newer. This edition is a port of it that builds and runs on Catalina, plus a number of new features.
 
-![macOS 10.15+](https://img.shields.io/badge/macOS-10.15%2B-blue) ![Swift](https://img.shields.io/badge/Swift-5.3-orange) ![License](https://img.shields.io/badge/license-MIT-green)
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-10.15%2B-blue" alt="macOS 10.15+">
+  <img src="https://img.shields.io/badge/Swift-5.3-orange" alt="Swift 5.3">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
+</p>
 
 ## Download
 
-**[⬇ Download DeskBar - Catalina Edition v0.2.0 (.zip, 2 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.2.0.zip)**
+**[⬇ Download DeskBar - Catalina Edition v0.3.0 (.zip, 2 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.3.0.zip)**
 
 1. Unzip it and move **DeskBar.app** to your Applications folder.
 2. **The first time, right-click DeskBar.app and choose Open**, then click **Open** in the dialog. The app is signed with a local certificate, not by Apple, so Gatekeeper blocks a normal double-click the first time.
@@ -49,22 +55,28 @@ Everything below is new compared with the original DeskBar.
 - **Minimize or hide.** In Behavior, *Click active window* has two buttons: **Minimize** and **Hide (instant)**. Hide works like Cmd-H: there is no animation, the button stays in the taskbar, and a click brings the app back. The choice is linked to the left click in the Shortcuts tab.
 - **Icon-only buttons** when "Show titles" is off.
 - **Icon size** setting for the window buttons, 16–32 pt.
-- **Downloads** (Settings → Launcher → Show Downloads): a button after the pinned apps, like the Dock's Downloads stack. Click it for your 20 newest downloads; hold Option to show a file in Finder instead of opening it.
+- **Maximized windows stop above the taskbar.** Double-click a title bar or press the green button, and the window fills the screen down to the taskbar, not behind it. This works wherever the Dock is.
+- **Pinned apps sit close together**, about as tightly as the system tray icons, with a separator on each side.
+- **Downloads** (Settings → Launcher → Show Downloads): a button after the pinned apps, like the Dock's Downloads stack. Click it for your 20 newest downloads; hold Option to show a file in Finder instead of opening it. The same menu can be put on any mouse shortcut with **Show Downloads**, for example a middle click on the Start button.
 
 ### Layouts and themes
-- **Compact** layout: a narrow bar centered on the bottom edge, like the Dock. Only the top corners are rounded, with a Dock-like radius. **Full Width Rounded** has the same shape across the whole width.
+- **Compact** layout: a narrow bar centered on the bottom edge, like the Dock. Only the top corners are rounded, with a Dock-like radius, and the bar runs straight down to the screen edge.
+- **Full Width Rounded** layout: the same shape across the whole width, with a small margin on each side.
+- In the rounded layouts the bar draws its own translucent background, clipped to the shape, so the corners are really round. On Catalina the system blur is always square.
 - **Centered Tasks** layout. The bar spans the full width, the Start button stays on the left, and the tray, clock and desktop button stay on the right. Only the window buttons are centered on the screen, like Windows 11.
 - **Three themes:**
   - **Light Glass**: light, translucent and Dock-like.
   - **macOS grey**: a title-bar-style grey gradient with light buttons.
   - **Dark glass**: the original look.
 - **Dock-style outline**, with a dark outer hairline and a light inner rim.
-- **Even outer margins.** There are optional separator lines on each side of the system tray. They are short (icon height) and light, with space around them. They are off by default, and turning them on or off doesn't move anything.
+- **Even outer margins.** There are optional separator lines around the pinned apps, around the system tray and in front of System resources. They are short (icon height) and light, with space around them. **Show separator lines** in Appearance turns them on or off, and doing so doesn't move anything. There is no line next to the Start button.
 
 ### System tray
 A notification area left of the clock, like on Windows. Each icon is turned on or off in **Settings → Widgets → System tray**. There is also a **Turn All Off / Turn All On** button.
 
-![System tray with Bluetooth, Wi-Fi and volume next to the clock](docs/images/system-tray.png)
+<p align="center">
+  <img src="docs/images/system-tray.png" alt="System tray with Bluetooth, Wi-Fi and volume next to the clock">
+</p>
 
 | Icon | What it does | Default |
 |------|-------------|---------|
@@ -90,7 +102,9 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
   - Minimize and hide work as toggles, so a second click brings everything back.
 
 ### Shortcuts
-![Settings > Shortcuts](docs/images/settings-shortcuts.png)
+<p align="center">
+  <img src="docs/images/settings-shortcuts.png" alt="Settings > Shortcuts">
+</p>
 
 - A new **Shortcuts** tab where you choose what left, middle and right click do (plus double-click on the empty taskbar area) on:
   - **window buttons**: activate/minimize, maximize/restore, close, minimize, hide, quit, new window, show all windows, window menu;
@@ -112,6 +126,14 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 - The small app icon (16/32 px, Finder list view) is stored in a format Catalina draws correctly.
 
 ## What's new
+
+### v0.3.0
+- **Compact** (formerly Compact Glass) and **Full Width Rounded** (formerly Full Width Glass) now rest on the bottom edge. Only their top corners are rounded, with a Dock-like radius, and the corners are really round, including with Light Glass.
+- The **Light glass (Dock)** theme is renamed **Light Glass**.
+- **Downloads** button in the launcher, plus a **Show Downloads** action for every mouse shortcut.
+- Pinned apps sit closer together, with separators on both sides.
+- The System resources widget uses the same separator, and it follows **Show separator lines**.
+- The README now mentions that maximized windows stop above the taskbar.
 
 ### v0.2.0
 - **System tray** with volume, network, Bluetooth, battery, keyboard language and eject, plus a Turn All Off button.
