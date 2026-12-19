@@ -72,15 +72,27 @@ There are two ways to open it:
 
 ### Quick Folders
 Pin any folder to the launcher, like a Dock stack for your own folders. In **Settings → Launcher → Add Quick Folder…** choose:
-- **Name**
-- **Folder**
-- **Icon**: a coloured folder (blue, green, red, orange, yellow, purple, pink or graphite), the folder's own icon, or your own image.
-- **Show as**:
-  - **List**: a menu with the folder's contents. Subfolders open as submenus.
-  - **Stack**: a grid of large icons.
-  - **Folder**: opens the folder in Finder.
 
-The Quick Folder appears in the taskbar next to your pinned apps. Right-click it to switch between List, Stack and Folder, open it in Finder, or remove it.
+| Setting | Options |
+|---------|---------|
+| **Type** | **Folder**, or **Smart Folder** (see below). |
+| **Name** | Any name. It defaults to the folder's name. |
+| **Folder** | The folder to show. For a smart folder, this is where it searches. |
+| **Icon** | A coloured folder (blue, green, red, orange, yellow, purple, pink or graphite), the folder's own icon, or your own image. Smart folders get a magnifier on the coloured folder. |
+| **Show as** | **List**: a menu of the contents, where subfolders open as submenus. **Stack**: a grid of large icons. **Folder**: opens it in Finder. |
+| **Sort by** | Name, Date Modified, Date Added, Date Created or Kind, and **Folders first** on or off. |
+| **Badge** | Off by default. When on, a red badge shows how many items are new since you last opened the folder, and it updates as files arrive. |
+
+**Drag and drop.** Drop files on a Quick Folder icon to put them in the folder. As in Finder, a drop moves the files on the same disk and copies them to another disk, and holding **Option** always copies. If a name is taken, the new file gets a number ("Report 2.pdf").
+
+**Smart Folders** use Spotlight and update live. Choose what to find:
+- **Find**: any file, documents, PDF files, images, movies, music, archives (zip, dmg…) or applications.
+- **Changed**: today, in the last 7 or 30 days, in the last year, or any time.
+- **Name contains**: optional text, for example "invoice".
+
+For example, *Find: Documents, Changed: The last 7 days, Search in: Home* gives you a **Recent Documents** folder.
+
+Right-click a Quick Folder in the taskbar to change **Show as**, **Sort by** and the badge, to open it in Finder, to edit it in Settings, or to remove it.
 
 ### Themes and layouts
 DeskBar comes with **8 themes** and **4 layouts**. Choose them in **Settings → Appearance → Theme** and **DeskBar layout**, and combine them however you like. Every theme works with every layout.

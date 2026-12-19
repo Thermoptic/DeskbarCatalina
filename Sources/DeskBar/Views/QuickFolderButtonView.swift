@@ -1,18 +1,28 @@
 import AppKit
 
-/// WinDock: a Quick Folder in the launcher zone. A click opens the folder as a list, a
-/// stack (grid) or in Finder, as set for that folder; a right-click has quick options.
+/// WinDock: a Quick Folder in the launcher zone.
+/// - Click: opens the folder as a list, a stack (grid) or in Finder, as set for it.
+/// - Right-click: quick options.
+/// - Drop files on it: moves them into the folder (copies across disks; Option = copy).
+/// - Optional badge: items added since the folder was last opened.
+/// - Smart folders show live Spotlight results instead of a folder's contents.
 final class QuickFolderButtonView: NSView {
     static let buttonWidth: CGFloat = 32
+    private static let maxSmartResults = 200
 
     private let folder: QuickFolder
     private let settings: TaskbarSettings
     private let iconView = NSImageView()
+    private let badgeView = NSTextField(labelWithString: "")
     private var trackingAreaRef: NSTrackingArea?
+    private var watcher: DispatchSourceFileSystemObject?
+    private var smartQuery: NSMetadataQuery?
+    private var smartResults: [URL] = []
     private var isHovered = false {
-        didSet {
-            layer?.backgroundColor = resolvedCGColor(isHovered ? TaskbarTheme.subtleFill(0.1) : NSColor.clear)
-        }
+        didSet { updateBackground() }
+    }
+    private var isDropTarget = false {
+        didSet { updateBackground() }
     }
 
     init(folder: QuickFolder, settings: TaskbarSettings) {
@@ -29,19 +39,48 @@ final class QuickFolderButtonView: NSView {
         iconView.image = QuickFolderIcons.image(for: folder)
         addSubview(iconView)
 
+        badgeView.translatesAutoresizingMaskIntoConstraints = false
+        badgeView.font = NSFont.boldSystemFont(ofSize: 9)
+        badgeView.textColor = .white
+        badgeView.alignment = .center
+        badgeView.wantsLayer = true
+        badgeView.drawsBackground = false
+        badgeView.layer?.backgroundColor = NSColor.systemRed.cgColor
+        badgeView.layer?.cornerRadius = 7
+        badgeView.isHidden = true
+        addSubview(badgeView)
+
         NSLayoutConstraint.activate([
             widthAnchor.constraint(equalToConstant: Self.buttonWidth),
             heightAnchor.constraint(equalToConstant: 32),
             iconView.centerXAnchor.constraint(equalTo: centerXAnchor),
             iconView.centerYAnchor.constraint(equalTo: centerYAnchor),
             iconView.widthAnchor.constraint(equalToConstant: 26),
-            iconView.heightAnchor.constraint(equalToConstant: 26)
+            iconView.heightAnchor.constraint(equalToConstant: 26),
+            badgeView.topAnchor.constraint(equalTo: topAnchor, constant: 1),
+            badgeView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 1),
+            badgeView.heightAnchor.constraint(equalToConstant: 14),
+            badgeView.widthAnchor.constraint(greaterThanOrEqualToConstant: 14)
         ])
+
+        if folder.kind == .folder {
+            registerForDraggedTypes([.fileURL])
+            startWatchingFolder()
+        } else {
+            startSmartQuery()
+        }
+        updateBadge()
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    deinit {
+        watcher?.cancel()
+        smartQuery?.stop()
+        NotificationCenter.default.removeObserver(self)
     }
 
     override var intrinsicContentSize: NSSize {
@@ -51,6 +90,114 @@ final class QuickFolderButtonView: NSView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
         true
     }
+
+    // MARK: Contents
+
+    /// The items to show, sorted as set for this folder.
+    private func items() -> [URL] {
+        let raw: [URL]
+        if folder.kind == .smart {
+            raw = smartResults
+        } else {
+            raw = FolderContentsMenu.listing(of: folder.url)
+        }
+        return QuickFolderSorter.sort(raw, by: folder.sortOrder, foldersFirst: folder.foldersFirst)
+    }
+
+    private func startWatchingFolder() {
+        let descriptor = Darwin.open(folder.path, O_EVTONLY)
+        guard descriptor >= 0 else {
+            return
+        }
+        let source = DispatchSource.makeFileSystemObjectSource(
+            fileDescriptor: descriptor,
+            eventMask: [.write, .rename, .delete],
+            queue: DispatchQueue.main
+        )
+        source.setEventHandler { [weak self] in
+            self?.updateBadge()
+        }
+        source.setCancelHandler {
+            Darwin.close(descriptor)
+        }
+        source.resume()
+        watcher = source
+    }
+
+    /// Spotlight search for a smart folder; results stay live while the button exists.
+    private func startSmartQuery() {
+        let query = NSMetadataQuery()
+        var predicates: [NSPredicate] = [
+            NSPredicate(format: "%K != %@", "kMDItemContentType", "public.folder")
+        ]
+        let types = folder.smart.fileKind.contentTypes
+        if !types.isEmpty {
+            predicates.append(NSCompoundPredicate(orPredicateWithSubpredicates: types.map {
+                NSPredicate(format: "%K == %@", "kMDItemContentTypeTree", $0)
+            }))
+        }
+        if let cutoff = folder.smart.changedWithin.cutoff {
+            predicates.append(NSPredicate(format: "%K >= %@", "kMDItemFSContentChangeDate", cutoff as NSDate))
+        }
+        let text = folder.smart.nameContains.trimmingCharacters(in: .whitespaces)
+        if !text.isEmpty {
+            predicates.append(NSPredicate(format: "%K LIKE[cd] %@", NSMetadataItemFSNameKey, "*\(text)*"))
+        }
+        query.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
+        query.searchScopes = [folder.url]
+        query.sortDescriptors = [NSSortDescriptor(key: "kMDItemFSContentChangeDate", ascending: false)]
+
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(smartQueryChanged(_:)), name: .NSMetadataQueryDidFinishGathering, object: query)
+        center.addObserver(self, selector: #selector(smartQueryChanged(_:)), name: .NSMetadataQueryDidUpdate, object: query)
+        smartQuery = query
+        query.start()
+    }
+
+    @objc
+    private func smartQueryChanged(_ notification: Notification) {
+        guard let query = smartQuery else {
+            return
+        }
+        query.disableUpdates()
+        var urls: [URL] = []
+        let count = min(query.resultCount, Self.maxSmartResults)
+        for index in 0..<count {
+            if let item = query.result(at: index) as? NSMetadataItem,
+               let path = item.value(forAttribute: NSMetadataItemPathKey) as? String {
+                urls.append(URL(fileURLWithPath: path))
+            }
+        }
+        query.enableUpdates()
+        smartResults = urls
+        updateBadge()
+    }
+
+    // MARK: Badge
+
+    private func updateBadge() {
+        guard folder.showBadge else {
+            badgeView.isHidden = true
+            return
+        }
+        let since = folder.lastOpened ?? Date()
+        let raw = folder.kind == .smart ? smartResults : FolderContentsMenu.listing(of: folder.url)
+        let count = QuickFolderSorter.countNewer(raw, than: since)
+        badgeView.stringValue = count > 99 ? "99+" : " \(count) "
+        badgeView.isHidden = count == 0
+        toolTip = count > 0 ? "\(folder.name) – \(count) new" : folder.name
+    }
+
+    /// Clears the badge: remembers now as the last time the folder was opened.
+    private func markOpened() {
+        guard folder.showBadge,
+              let index = settings.quickFolders.firstIndex(where: { $0.id == folder.id }) else {
+            return
+        }
+        settings.quickFolders[index].lastOpened = Date()
+    }
+
+    // MARK: Mouse
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
@@ -77,14 +224,22 @@ final class QuickFolderButtonView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         isHovered = false
+        let menuContext = FolderContentsMenu.Context(
+            title: folder.name,
+            folderURL: folder.url,
+            sortOrder: folder.sortOrder,
+            foldersFirst: folder.foldersFirst
+        )
         switch folder.display {
         case .folder:
             NSWorkspace.shared.open(folder.url)
         case .list:
-            FolderContentsMenu.shared.showList(of: folder.url, title: folder.name, from: self)
+            FolderContentsMenu.shared.showList(items(), context: menuContext, from: self)
         case .stack:
-            FolderContentsMenu.shared.showStack(of: folder.url, title: folder.name, from: self)
+            FolderContentsMenu.shared.showStack(items(), context: menuContext, from: self)
         }
+        // After the menu closes: the badge restarts from now.
+        markOpened()
     }
 
     override func rightMouseDown(with event: NSEvent) {
@@ -92,27 +247,28 @@ final class QuickFolderButtonView: NSView {
         let menu = NSMenu()
         menu.autoenablesItems = false
 
-        let header = NSMenuItem(title: folder.name, action: nil, keyEquivalent: "")
+        let header = NSMenuItem(title: folder.kind == .smart ? "\(folder.name) (Smart Folder)" : folder.name, action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
 
-        let showAs = NSMenuItem(title: "Show as", action: nil, keyEquivalent: "")
-        let showAsMenu = NSMenu()
-        for display in QuickFolderDisplay.allCases {
-            let item = NSMenuItem(title: display.title, action: #selector(changeDisplay(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = display.rawValue
-            item.state = display == folder.display ? .on : .off
-            showAsMenu.addItem(item)
-        }
-        showAs.submenu = showAsMenu
-        menu.addItem(showAs)
+        menu.addItem(submenu("Show as", QuickFolderDisplay.allCases.map { ($0.title, $0.rawValue, $0 == folder.display) }, #selector(changeDisplay(_:))))
+        let sortMenu = submenu("Sort by", QuickFolderSort.allCases.map { ($0.title, $0.rawValue, $0 == folder.sortOrder) }, #selector(changeSort(_:)))
+        sortMenu.submenu?.addItem(.separator())
+        let foldersFirst = NSMenuItem(title: "Folders First", action: #selector(toggleFoldersFirst(_:)), keyEquivalent: "")
+        foldersFirst.target = self
+        foldersFirst.state = folder.foldersFirst ? .on : .off
+        sortMenu.submenu?.addItem(foldersFirst)
+        menu.addItem(sortMenu)
 
-        let open = NSMenuItem(title: "Open in Finder", action: #selector(openInFinder(_:)), keyEquivalent: "")
-        open.target = self
-        menu.addItem(open)
+        let badge = NSMenuItem(title: "Show Badge for New Items", action: #selector(toggleBadge(_:)), keyEquivalent: "")
+        badge.target = self
+        badge.state = folder.showBadge ? .on : .off
+        menu.addItem(badge)
 
         menu.addItem(.separator())
+        let open = NSMenuItem(title: folder.kind == .smart ? "Open Search Location in Finder" : "Open in Finder", action: #selector(openInFinder(_:)), keyEquivalent: "")
+        open.target = self
+        menu.addItem(open)
         let edit = NSMenuItem(title: "Edit in Settings…", action: #selector(openSettings(_:)), keyEquivalent: "")
         edit.target = self
         menu.addItem(edit)
@@ -123,14 +279,58 @@ final class QuickFolderButtonView: NSView {
         _ = menu.popUp(positioning: nil, at: NSPoint(x: 0, y: bounds.height + 4), in: self)
     }
 
-    @objc
-    private func changeDisplay(_ sender: NSMenuItem) {
-        guard let raw = sender.representedObject as? String,
-              let display = QuickFolderDisplay(rawValue: raw),
-              let index = settings.quickFolders.firstIndex(where: { $0.id == folder.id }) else {
+    private func submenu(_ title: String, _ entries: [(String, String, Bool)], _ action: Selector) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        for entry in entries {
+            let child = NSMenuItem(title: entry.0, action: action, keyEquivalent: "")
+            child.target = self
+            child.representedObject = entry.1
+            child.state = entry.2 ? .on : .off
+            submenu.addItem(child)
+        }
+        item.submenu = submenu
+        return item
+    }
+
+    private func update(_ change: (inout QuickFolder) -> Void) {
+        guard let index = settings.quickFolders.firstIndex(where: { $0.id == folder.id }) else {
             return
         }
-        settings.quickFolders[index].display = display
+        var copy = settings.quickFolders[index]
+        change(&copy)
+        settings.quickFolders[index] = copy
+    }
+
+    @objc
+    private func changeDisplay(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let display = QuickFolderDisplay(rawValue: raw) else {
+            return
+        }
+        update { $0.display = display }
+    }
+
+    @objc
+    private func changeSort(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let order = QuickFolderSort(rawValue: raw) else {
+            return
+        }
+        update { $0.sortOrder = order }
+    }
+
+    @objc
+    private func toggleFoldersFirst(_ sender: Any?) {
+        update { $0.foldersFirst.toggle() }
+    }
+
+    @objc
+    private func toggleBadge(_ sender: Any?) {
+        update { folder in
+            folder.showBadge.toggle()
+            if folder.showBadge {
+                folder.lastOpened = Date()
+            }
+        }
     }
 
     @objc
@@ -147,6 +347,116 @@ final class QuickFolderButtonView: NSView {
     private func removeFolder(_ sender: Any?) {
         settings.quickFolders.removeAll { $0.id == folder.id }
     }
+
+    private func updateBackground() {
+        let fill: NSColor
+        if isDropTarget {
+            fill = NSColor.controlAccentColor.withAlphaComponent(0.35)
+        } else if isHovered {
+            fill = TaskbarTheme.subtleFill(0.1)
+        } else {
+            fill = .clear
+        }
+        layer?.backgroundColor = resolvedCGColor(fill)
+    }
+
+    // MARK: Drag and drop (plain folders)
+
+    private func droppedFileURLs(_ info: NSDraggingInfo) -> [URL] {
+        let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
+        return info.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: options) as? [URL] ?? []
+    }
+
+    private func dragOperation(for info: NSDraggingInfo) -> NSDragOperation {
+        let urls = droppedFileURLs(info)
+        guard !urls.isEmpty else {
+            return []
+        }
+        // Dropping the folder onto itself or a file already in it does nothing.
+        if urls.allSatisfy({ $0.deletingLastPathComponent().standardizedFileURL == folder.url.standardizedFileURL || $0.standardizedFileURL == folder.url.standardizedFileURL }) {
+            return []
+        }
+        if NSEvent.modifierFlags.contains(.option) || !urls.allSatisfy({ sameVolume($0, folder.url) }) {
+            return .copy
+        }
+        return .move
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        let operation = dragOperation(for: sender)
+        isDropTarget = operation != []
+        return operation
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        dragOperation(for: sender)
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        isDropTarget = false
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        isDropTarget = false
+        let operation = dragOperation(for: sender)
+        let urls = droppedFileURLs(sender)
+        guard operation != [], !urls.isEmpty else {
+            return false
+        }
+        let destinationFolder = folder.url
+        let copying = operation == .copy
+        DispatchQueue.global(qos: .userInitiated).async {
+            var failures: [String] = []
+            for source in urls {
+                let target = Self.uniqueDestination(for: source.lastPathComponent, in: destinationFolder)
+                do {
+                    if copying {
+                        try FileManager.default.copyItem(at: source, to: target)
+                    } else {
+                        try FileManager.default.moveItem(at: source, to: target)
+                    }
+                } catch {
+                    failures.append(source.lastPathComponent)
+                }
+            }
+            guard !failures.isEmpty else {
+                return
+            }
+            DispatchQueue.main.async {
+                let alert = NSAlert()
+                alert.messageText = copying ? "Some items could not be copied" : "Some items could not be moved"
+                alert.informativeText = failures.joined(separator: ", ")
+                alert.runModal()
+            }
+        }
+        return true
+    }
+
+    private func sameVolume(_ lhs: URL, _ rhs: URL) -> Bool {
+        let left = try? lhs.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier as? NSObject
+        let right = try? rhs.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier as? NSObject
+        guard let l = left, let r = right else {
+            return false
+        }
+        return l.isEqual(r)
+    }
+
+    /// "Report.pdf" -> "Report 2.pdf" if the name is taken, like Finder.
+    private static func uniqueDestination(for name: String, in folder: URL) -> URL {
+        var candidate = folder.appendingPathComponent(name)
+        guard FileManager.default.fileExists(atPath: candidate.path) else {
+            return candidate
+        }
+        let base = (name as NSString).deletingPathExtension
+        let ext = (name as NSString).pathExtension
+        var number = 2
+        repeat {
+            let numbered = ext.isEmpty ? "\(base) \(number)" : "\(base) \(number).\(ext)"
+            candidate = folder.appendingPathComponent(numbered)
+            number += 1
+        } while FileManager.default.fileExists(atPath: candidate.path)
+        return candidate
+    }
 }
 
 /// WinDock: menus that show a folder's contents, as a list (with submenus for subfolders,
@@ -154,30 +464,34 @@ final class QuickFolderButtonView: NSView {
 final class FolderContentsMenu: NSObject, NSMenuDelegate {
     static let shared = FolderContentsMenu()
 
+    struct Context {
+        let title: String
+        /// The folder (or a smart folder's search location), for "Open in Finder".
+        let folderURL: URL
+        let sortOrder: QuickFolderSort
+        let foldersFirst: Bool
+    }
+
     private static let maxListItems = 80
     private static let maxStackItems = 25
     private static let stackColumns = 5
     private static let stackCell = NSSize(width: 86, height: 84)
 
     private var submenuFolders: [ObjectIdentifier: URL] = [:]
+    private var currentSort: QuickFolderSort = .name
+    private var currentFoldersFirst = true
     private var stackURLs: [URL] = []
     private weak var activeStackMenu: NSMenu?
 
     // MARK: Folder contents
 
-    /// Visible items, sorted by name the way Finder sorts them.
-    static func contents(of url: URL) -> [URL] {
-        let keys: [URLResourceKey] = [.isDirectoryKey, .isPackageKey]
-        guard let urls = try? FileManager.default.contentsOfDirectory(
+    /// Visible items of a folder, unsorted.
+    static func listing(of url: URL) -> [URL] {
+        (try? FileManager.default.contentsOfDirectory(
             at: url,
-            includingPropertiesForKeys: keys,
+            includingPropertiesForKeys: QuickFolderSorter.resourceKeys,
             options: [.skipsHiddenFiles]
-        ) else {
-            return []
-        }
-        return urls.sorted {
-            $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
-        }
+        )) ?? []
     }
 
     /// A real folder (not an app or other package).
@@ -188,21 +502,22 @@ final class FolderContentsMenu: NSObject, NSMenuDelegate {
 
     // MARK: List
 
-    func showList(of url: URL, title: String, from view: NSView) {
+    func showList(_ items: [URL], context: Context, from view: NSView) {
         submenuFolders.removeAll()
-        let menu = NSMenu(title: title)
+        currentSort = context.sortOrder
+        currentFoldersFirst = context.foldersFirst
+        let menu = NSMenu(title: context.title)
         menu.autoenablesItems = false
-        menu.addItem(Self.header(title))
-        fill(menu, with: url)
+        menu.addItem(Self.header(context.title))
+        add(items, to: menu, folderURL: context.folderURL)
         menu.addItem(.separator())
-        menu.addItem(openInFinderItem(url))
+        menu.addItem(openInFinderItem(context.folderURL))
         _ = menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.bounds.height + 4), in: view)
     }
 
-    private func fill(_ menu: NSMenu, with url: URL) {
-        let items = Self.contents(of: url)
+    private func add(_ items: [URL], to menu: NSMenu, folderURL: URL) {
         if items.isEmpty {
-            let empty = NSMenuItem(title: "Empty folder", action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(title: "Empty", action: nil, keyEquivalent: "")
             empty.isEnabled = false
             menu.addItem(empty)
         }
@@ -225,7 +540,7 @@ final class FolderContentsMenu: NSObject, NSMenuDelegate {
         if items.count > Self.maxListItems {
             let more = NSMenuItem(title: "\(items.count - Self.maxListItems) more…", action: #selector(openItem(_:)), keyEquivalent: "")
             more.target = self
-            more.representedObject = url
+            more.representedObject = folderURL
             menu.addItem(more)
         }
     }
@@ -235,22 +550,22 @@ final class FolderContentsMenu: NSObject, NSMenuDelegate {
         guard menu.items.isEmpty, let url = submenuFolders[ObjectIdentifier(menu)] else {
             return
         }
-        fill(menu, with: url)
+        let items = QuickFolderSorter.sort(Self.listing(of: url), by: currentSort, foldersFirst: currentFoldersFirst)
+        add(items, to: menu, folderURL: url)
         menu.addItem(.separator())
         menu.addItem(openInFinderItem(url))
     }
 
     // MARK: Stack
 
-    func showStack(of url: URL, title: String, from view: NSView) {
-        let all = Self.contents(of: url)
+    func showStack(_ all: [URL], context: Context, from view: NSView) {
         let items = Array(all.prefix(Self.maxStackItems))
-        let menu = NSMenu(title: title)
+        let menu = NSMenu(title: context.title)
         menu.autoenablesItems = false
-        menu.addItem(Self.header(title))
+        menu.addItem(Self.header(context.title))
 
         if items.isEmpty {
-            let empty = NSMenuItem(title: "Empty folder", action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(title: "Empty", action: nil, keyEquivalent: "")
             empty.isEnabled = false
             menu.addItem(empty)
         } else {
@@ -294,13 +609,13 @@ final class FolderContentsMenu: NSObject, NSMenuDelegate {
             if all.count > items.count {
                 let more = NSMenuItem(title: "\(all.count - items.count) more in Finder…", action: #selector(openItem(_:)), keyEquivalent: "")
                 more.target = self
-                more.representedObject = url
+                more.representedObject = context.folderURL
                 menu.addItem(more)
             }
         }
 
         menu.addItem(.separator())
-        menu.addItem(openInFinderItem(url))
+        menu.addItem(openInFinderItem(context.folderURL))
         stackURLs = items
         activeStackMenu = menu
         _ = menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.bounds.height + 4), in: view)
