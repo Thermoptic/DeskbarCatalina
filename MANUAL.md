@@ -140,6 +140,18 @@ Drag buttons left or right to change their order. You can turn this off with **B
 - **Automatic**: windows are grouped only when the taskbar runs out of room.
 - **Always**: one button per app.
 
+### Button style
+
+**Settings → Appearance → Window buttons** sets how the buttons look:
+
+| Style | Look |
+|-------|------|
+| **Rounded** (default) | A tile with rounded corners and a thin outline |
+| **Rounded Flat** | The same rounded tile, filled with the shade only and no outline |
+| **Straight Flat** | Square corners and no outline. The shade fills the taskbar from top to bottom, as on Windows 10. |
+
+The colours come from the theme, so every style works with every theme.
+
 ### Titles and size
 
 **Appearance** has these settings for the buttons:
@@ -562,6 +574,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 | Setting | What it does |
 |---------|-------------|
 | **Theme** | One of the 8 themes |
+| **Window buttons** | Rounded, Rounded Flat or Straight Flat |
 | **DeskBar layout** | Full Width, Full Width Rounded, Centered Tasks or Compact |
 | **Taskbar height** | The height of the bar |
 | **Title font size** | The size of the window titles |
@@ -651,7 +664,7 @@ You can also use an exported file as a **backup**. Import it to undo experiments
 ## 17. Tips and recipes
 
 **Make it feel like Windows 10**
-- Layout **Full Width**, theme **Dark Glass**.
+- Layout **Full Width**, theme **Dark Glass**, window buttons **Straight Flat**.
 - **Dock mode: Hide Dock**.
 - Start button icon **Four squares**, opening the **Applications menu**.
 - Desktop button icon **Corner strip**, on click **Minimize all windows**.

@@ -53,8 +53,16 @@ final class TaskButtonView: NSView, NSDraggingSource {
     /// WinDock: button (and taskbar row) height: 32 pt, or icon + 8 pt for large icons
     /// (Medium 32 pt icon → 40 pt button, Large 40 pt icon → 48 pt button).
     static var buttonHeight: CGFloat {
+        fillsTaskbarHeight ? max(iconContentHeight, taskbarHeight) : iconContentHeight
+    }
+    /// Height the icon needs: 32 pt, or icon + 8 pt for large icons.
+    static var iconContentHeight: CGFloat {
         max(32, iconSize + 8)
     }
+    /// Kept in sync by TaskbarSettings: "Straight Flat" buttons run from the top of the
+    /// taskbar to the bottom.
+    static var fillsTaskbarHeight = false
+    static var taskbarHeight: CGFloat = 40
     private var rowHeightConstraint: NSLayoutConstraint?
 
     /// Pins the button to `buttonHeight`; the constraint follows later icon size changes.
@@ -819,6 +827,23 @@ final class TaskButtonView: NSView, NSDraggingSource {
             }
             .store(in: &cancellables)
 
+        // WinDock: button style and taskbar height (Straight Flat buttons fill the height).
+        Publishers.Merge(
+            settings.$taskButtonStyle.map { _ in () },
+            settings.$taskbarHeight.map { _ in () }
+        )
+            .dropFirst(2)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self = self else {
+                    return
+                }
+                self.rowHeightConstraint?.constant = Self.buttonHeight
+                self.invalidateIntrinsicContentSize()
+                self.updateBackgroundColor()
+            }
+            .store(in: &cancellables)
+
         settings.$titleFontSize
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
@@ -1502,7 +1527,8 @@ final class TaskButtonView: NSView, NSDraggingSource {
     private func updateBackgroundColor() {
         // WinDock: themes with their own button look (macOS Grey, Dark Glass, Brushed Metal,
         // Yellow Tab, Aero Glass). The title colour can depend on the active state too.
-        layer?.cornerRadius = TaskbarTheme.buttonCornerRadius(for: settings.themeStyle) ?? 6
+        let style = settings.taskButtonStyle
+        layer?.cornerRadius = style == .straightFlat ? 0 : (TaskbarTheme.buttonCornerRadius(for: settings.themeStyle) ?? 6)
         titleLabel.textColor = textColor()
         if let colors = TaskbarTheme.buttonColors(
             for: settings.themeStyle,
@@ -1513,7 +1539,8 @@ final class TaskButtonView: NSView, NSDraggingSource {
         ) {
             layer?.backgroundColor = colors.fill.cgColor
             layer?.borderColor = colors.border.cgColor
-            layer?.borderWidth = 1
+            // Rounded Flat and Straight Flat: just the shade, no outline.
+            layer?.borderWidth = style == .rounded ? 1 : 0
             return
         }
         layer?.borderWidth = 0

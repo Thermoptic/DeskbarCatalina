@@ -703,6 +703,21 @@ final class TaskbarContentView: NSView {
             }
             .store(in: &cancellables)
 
+        // WinDock: Straight Flat buttons fill the taskbar height, so the zones lose their
+        // top/bottom inset.
+        settings.$taskButtonStyle
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self = self else {
+                    return
+                }
+                self.zonesStackView.edgeInsets = self.zoneEdgeInsets(usesCompactOuterInsets: self.lastAppliedUsesCompactOuterInsets)
+                self.needsLayout = true
+                self.updateTaskbarLayout()
+            }
+            .store(in: &cancellables)
+
         settings.$titleFontSize
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in

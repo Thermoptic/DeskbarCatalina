@@ -156,6 +156,21 @@ enum SystemResourceWidgetLocation: String, CaseIterable {
     case menuBar
 }
 
+/// WinDock: how window buttons are drawn (Settings > Appearance > Window buttons).
+enum TaskButtonStyle: String, CaseIterable {
+    case rounded        // rounded tile with a thin outline (the original look)
+    case roundedFlat    // rounded tile, no outline
+    case straightFlat   // square tile, no outline, the full height of the taskbar
+
+    var title: String {
+        switch self {
+        case .rounded: return "Rounded"
+        case .roundedFlat: return "Rounded Flat"
+        case .straightFlat: return "Straight Flat"
+        }
+    }
+}
+
 /// WinDock: one-click sizes for Settings > Appearance. Each sets the taskbar height, icon,
 /// title and clock font sizes, the widest window button and the thumbnail size.
 enum TaskbarSizePreset: Int, CaseIterable {
@@ -239,10 +254,19 @@ class TaskbarSettings: ObservableObject {
     @Published var taskbarHeight: CGFloat {
         didSet {
             // WinDock: never lower than the window buttons (they grow with large icons).
-            if taskbarHeight < TaskButtonView.buttonHeight {
-                taskbarHeight = TaskButtonView.buttonHeight
+            if taskbarHeight < TaskButtonView.iconContentHeight {
+                taskbarHeight = TaskButtonView.iconContentHeight
             }
+            TaskButtonView.taskbarHeight = taskbarHeight
             defaults.set(taskbarHeight, forKey: "taskbarHeight")
+        }
+    }
+
+    /// WinDock: Rounded, Rounded Flat or Straight Flat window buttons.
+    @Published var taskButtonStyle: TaskButtonStyle {
+        didSet {
+            TaskButtonView.fillsTaskbarHeight = taskButtonStyle == .straightFlat
+            defaults.set(taskButtonStyle.rawValue, forKey: "windockTaskButtonStyle")
         }
     }
 
@@ -252,8 +276,8 @@ class TaskbarSettings: ObservableObject {
             defaults.set(taskIconSize, forKey: "windockTaskIconSize")
             TaskButtonView.iconSize = taskIconSize
             // A larger icon makes the buttons taller; grow the taskbar if it no longer fits.
-            if taskbarHeight < TaskButtonView.buttonHeight {
-                taskbarHeight = TaskButtonView.buttonHeight
+            if taskbarHeight < TaskButtonView.iconContentHeight {
+                taskbarHeight = TaskButtonView.iconContentHeight
             }
         }
     }
@@ -561,6 +585,10 @@ class TaskbarSettings: ObservableObject {
         let storedTaskIconSize = min(40, max(16, defaults.object(forKey: "windockTaskIconSize") as? CGFloat ?? Self.defaultTaskIconSize))
         taskIconSize = storedTaskIconSize
         TaskButtonView.iconSize = storedTaskIconSize
+        TaskButtonView.taskbarHeight = defaults.object(forKey: "taskbarHeight") as? CGFloat ?? Self.defaultTaskbarHeight
+        let storedTaskButtonStyle = TaskButtonStyle(rawValue: defaults.string(forKey: "windockTaskButtonStyle") ?? "") ?? .rounded
+        taskButtonStyle = storedTaskButtonStyle
+        TaskButtonView.fillsTaskbarHeight = storedTaskButtonStyle == .straightFlat
         maxTaskWidth = defaults.object(forKey: "maxTaskWidth") as? CGFloat ?? Self.defaultMaxTaskWidth
         showTitles = defaults.object(forKey: "showTitles") as? Bool ?? true
         if let rawValue = defaults.string(forKey: "groupingMode"),

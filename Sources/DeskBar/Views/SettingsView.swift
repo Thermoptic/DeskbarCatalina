@@ -32,6 +32,7 @@ final class SettingsView: NSView {
     private let taskbarHeightSlider = NSSlider(value: 40, minValue: 32, maxValue: 60, target: nil, action: nil)
     private let layoutModePopupButton = NSPopUpButton()
     private let themeStylePopupButton = NSPopUpButton()
+    private let taskButtonStylePopupButton = NSPopUpButton()
     // WinDock: Start button tab.
     private let showStartButtonCheckbox = NSButton(checkboxWithTitle: "Show Start button", target: nil, action: nil)
     private let startButtonIconPopupButton = NSPopUpButton()
@@ -180,6 +181,7 @@ final class SettingsView: NSView {
         dockModePopupButton.addItems(withTitles: ["Independent", "Auto-Hide Dock", "Hide Dock"])
         layoutModePopupButton.addItems(withTitles: ["Full Width", "Full Width Rounded", "Centered Tasks", "Compact"])
         themeStylePopupButton.addItems(withTitles: themeStyleOptions.map { $0.1 })
+        taskButtonStylePopupButton.addItems(withTitles: TaskButtonStyle.allCases.map { $0.title })
         startButtonIconPopupButton.addItems(withTitles: StartButtonIcon.allCases.map { StartButton.title(for: $0) })
         startButtonActionPopupButton.addItems(withTitles: StartButtonAction.allCases.map { StartButton.title(for: $0) })
         clockTimeFormatPopupButton.addItems(withTitles: ClockTimeFormat.allCases.map { (format) -> String in
@@ -209,6 +211,7 @@ final class SettingsView: NSView {
         appearanceTab.label = "Appearance"
         appearanceTab.view = makeFormView(rows: [
             makeLabeledControlRow(label: "Theme", control: themeStylePopupButton),
+            makeLabeledControlRow(label: "Window buttons", control: taskButtonStylePopupButton),
             makeLabeledControlRow(label: "DeskBar layout", control: layoutModePopupButton),
             makeLabeledControlRow(label: "Size", control: sizePresetControl),
             makeDescriptionLabel("Small (16 pt icons) gives the most screen space, for example on a MacBook. Medium (24 pt icons) is the standard size, Large uses 32 pt icons. A preset sets the sliders below; adjust them afterwards if you like (the preset then shows as unselected)."),
@@ -448,6 +451,8 @@ final class SettingsView: NSView {
         layoutModePopupButton.action = #selector(layoutModeChanged(_:))
         themeStylePopupButton.target = self
         themeStylePopupButton.action = #selector(themeStyleChanged(_:))
+        taskButtonStylePopupButton.target = self
+        taskButtonStylePopupButton.action = #selector(taskButtonStyleChanged(_:))
         showDesktopButtonCheckbox.target = self
         showDesktopButtonCheckbox.action = #selector(showDesktopButtonChanged(_:))
         desktopButtonIconPopupButton.target = self
@@ -764,6 +769,13 @@ final class SettingsView: NSView {
                     return
                 }
                 self.themeStylePopupButton.selectItem(at: index)
+            }
+            .store(in: &cancellables)
+
+        settings.$taskButtonStyle
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                self?.taskButtonStylePopupButton.selectItem(at: TaskButtonStyle.allCases.firstIndex(of: value) ?? 0)
             }
             .store(in: &cancellables)
 
@@ -1984,6 +1996,15 @@ final class SettingsView: NSView {
             return
         }
         settings.startButtonAction = actions[sender.indexOfSelectedItem]
+    }
+
+    @objc
+    private func taskButtonStyleChanged(_ sender: NSPopUpButton) {
+        let styles = TaskButtonStyle.allCases
+        guard styles.indices.contains(sender.indexOfSelectedItem) else {
+            return
+        }
+        settings.taskButtonStyle = styles[sender.indexOfSelectedItem]
     }
 
     @objc
