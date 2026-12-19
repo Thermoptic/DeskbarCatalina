@@ -145,6 +145,15 @@ final class LauncherZoneView: NSStackView {
             }
             .store(in: &cancellables)
 
+        settings.$quickFolders
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.scheduleRebuild()
+            }
+            .store(in: &cancellables)
+
         pinnedAppManager.$pinnedApps
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -205,7 +214,9 @@ final class LauncherZoneView: NSStackView {
             view.removeFromSuperview()
         }
 
-        let hasLauncherItems = !pinnedAppManager.pinnedApps.isEmpty || settings.showDownloadsStack
+        let hasLauncherItems = !pinnedAppManager.pinnedApps.isEmpty
+            || !settings.quickFolders.isEmpty
+            || settings.showDownloadsStack
         if settings.showStartButton {
             buttonsStackView.addArrangedSubview(AppsLauncherButtonView(settings: settings))
             if hasLauncherItems {
@@ -245,6 +256,11 @@ final class LauncherZoneView: NSStackView {
             }
 
             buttonsStackView.addArrangedSubview(buttonView)
+        }
+
+        // WinDock: Quick Folders, then the Downloads stack, after the pinned apps.
+        for folder in settings.quickFolders {
+            buttonsStackView.addArrangedSubview(QuickFolderButtonView(folder: folder, settings: settings))
         }
 
         if settings.showDownloadsStack {

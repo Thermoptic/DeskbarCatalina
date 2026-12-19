@@ -91,6 +91,12 @@ final class SettingsView: NSView {
     ]
 
     private let showDownloadsStackCheckbox = NSButton(checkboxWithTitle: "Show Downloads (recent downloads, after the pinned apps)", target: nil, action: nil)
+    // WinDock: Quick Folders (Settings > Launcher).
+    private let quickFoldersPopup = NSPopUpButton()
+    private let addQuickFolderButton = NSButton(title: "Add Quick Folder…", target: nil, action: nil)
+    private let editQuickFolderButton = NSButton(title: "Edit…", target: nil, action: nil)
+    private let removeQuickFolderButton = NSButton(title: "Remove", target: nil, action: nil)
+    private var activeQuickFolderEditor: QuickFolderEditor?
     private let systemTrayToggleAllButton = NSButton(title: "Turn All Off", target: nil, action: nil)
     private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (pinned apps and tray icons)", target: nil, action: nil)
     private let showOverFullscreenAppsCheckbox = NSButton(checkboxWithTitle: "Show over full-screen apps", target: nil, action: nil)
@@ -821,6 +827,14 @@ final class SettingsView: NSView {
             .store(in: &cancellables)
 
 
+        settings.$quickFolders
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.reloadQuickFoldersPopup()
+            }
+            .store(in: &cancellables)
+
         settings.$showZoneSeparators
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
@@ -1227,6 +1241,29 @@ final class SettingsView: NSView {
         showDownloadsStackCheckbox.action = #selector(showDownloadsStackChanged(_:))
         showDownloadsStackCheckbox.state = settings.showDownloadsStack ? .on : .off
         container.addSubview(showDownloadsStackCheckbox)
+
+        let quickFoldersLabel = NSTextField(labelWithString: "Quick Folders:")
+        quickFoldersPopup.translatesAutoresizingMaskIntoConstraints = false
+        quickFoldersPopup.widthAnchor.constraint(equalToConstant: 170).isActive = true
+        addQuickFolderButton.target = self
+        addQuickFolderButton.action = #selector(addQuickFolder(_:))
+        editQuickFolderButton.target = self
+        editQuickFolderButton.action = #selector(editQuickFolder(_:))
+        removeQuickFolderButton.target = self
+        removeQuickFolderButton.action = #selector(removeQuickFolder(_:))
+        let quickFoldersRow = NSStackView(views: [quickFoldersLabel, quickFoldersPopup, editQuickFolderButton, removeQuickFolderButton, addQuickFolderButton])
+        quickFoldersRow.orientation = .horizontal
+        quickFoldersRow.alignment = .centerY
+        quickFoldersRow.spacing = 8
+        quickFoldersRow.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(quickFoldersRow)
+        reloadQuickFoldersPopup()
+
+        let pinnedLabel = NSTextField(labelWithString: "Pinned apps (right-click an app in the taskbar and choose Pin to Launcher):")
+        pinnedLabel.textColor = .secondaryLabelColor
+        pinnedLabel.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(pinnedLabel)
+
         let buttonRow = NSStackView(views: [removePinnedAppButton])
         buttonRow.orientation = .horizontal
         buttonRow.alignment = .centerY
@@ -1243,9 +1280,13 @@ final class SettingsView: NSView {
             launcherScrollView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
             showDownloadsStackCheckbox.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
             showDownloadsStackCheckbox.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
-            launcherScrollView.topAnchor.constraint(equalTo: showDownloadsStackCheckbox.bottomAnchor, constant: 12),
+            quickFoldersRow.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
+            quickFoldersRow.topAnchor.constraint(equalTo: showDownloadsStackCheckbox.bottomAnchor, constant: 14),
+            pinnedLabel.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
+            pinnedLabel.topAnchor.constraint(equalTo: quickFoldersRow.bottomAnchor, constant: 18),
+            launcherScrollView.topAnchor.constraint(equalTo: pinnedLabel.bottomAnchor, constant: 8),
             launcherScrollView.bottomAnchor.constraint(equalTo: buttonRow.topAnchor, constant: -12),
-            launcherScrollView.heightAnchor.constraint(greaterThanOrEqualToConstant: 240),
+            launcherScrollView.heightAnchor.constraint(greaterThanOrEqualToConstant: 180),
 
             buttonRow.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
             buttonRow.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -20)
@@ -1257,6 +1298,79 @@ final class SettingsView: NSView {
     @objc
     private func showDownloadsStackChanged(_ sender: NSButton) {
         settings.showDownloadsStack = sender.state == .on
+    }
+
+    private func reloadQuickFoldersPopup() {
+        let selected = quickFoldersPopup.indexOfSelectedItem
+        quickFoldersPopup.removeAllItems()
+        if settings.quickFolders.isEmpty {
+            quickFoldersPopup.addItem(withTitle: "None")
+        } else {
+            for folder in settings.quickFolders {
+                quickFoldersPopup.addItem(withTitle: folder.name)
+                let icon = QuickFolderIcons.image(for: folder)
+                icon.size = NSSize(width: 16, height: 16)
+                quickFoldersPopup.lastItem?.image = icon
+            }
+            quickFoldersPopup.selectItem(at: min(max(0, selected), settings.quickFolders.count - 1))
+        }
+        let hasFolders = !settings.quickFolders.isEmpty
+        quickFoldersPopup.isEnabled = hasFolders
+        editQuickFolderButton.isEnabled = hasFolders
+        removeQuickFolderButton.isEnabled = hasFolders
+    }
+
+    private var selectedQuickFolderIndex: Int? {
+        let index = quickFoldersPopup.indexOfSelectedItem
+        return settings.quickFolders.indices.contains(index) ? index : nil
+    }
+
+    private func presentQuickFolderEditor(_ folder: QuickFolder?) {
+        guard let window = window else {
+            return
+        }
+        let editor = QuickFolderEditor(folder: folder)
+        activeQuickFolderEditor = editor
+        editor.begin(on: window) { [weak self] result in
+            guard let self = self else {
+                return
+            }
+            self.activeQuickFolderEditor = nil
+            guard let result = result else {
+                return
+            }
+            if let index = self.settings.quickFolders.firstIndex(where: { $0.id == result.id }) {
+                self.settings.quickFolders[index] = result
+            } else {
+                self.settings.quickFolders.append(result)
+            }
+            self.reloadQuickFoldersPopup()
+            if let index = self.settings.quickFolders.firstIndex(where: { $0.id == result.id }) {
+                self.quickFoldersPopup.selectItem(at: index)
+            }
+        }
+    }
+
+    @objc
+    private func addQuickFolder(_ sender: Any?) {
+        presentQuickFolderEditor(nil)
+    }
+
+    @objc
+    private func editQuickFolder(_ sender: Any?) {
+        guard let index = selectedQuickFolderIndex else {
+            return
+        }
+        presentQuickFolderEditor(settings.quickFolders[index])
+    }
+
+    @objc
+    private func removeQuickFolder(_ sender: Any?) {
+        guard let index = selectedQuickFolderIndex else {
+            return
+        }
+        settings.quickFolders.remove(at: index)
+        reloadQuickFoldersPopup()
     }
 
     private func makeBlacklistView() -> NSView {

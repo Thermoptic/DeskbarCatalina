@@ -232,6 +232,15 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(showTrayEject, forKey: "windockTrayEject") }
     }
 
+    /// WinDock: Quick Folders in the launcher (Settings > Launcher), stored as JSON.
+    @Published var quickFolders: [QuickFolder] {
+        didSet {
+            if let data = try? JSONEncoder().encode(quickFolders) {
+                defaults.set(data, forKey: "windockQuickFolders")
+            }
+        }
+    }
+
     /// WinDock: Downloads stack (recent downloads menu) after the pinned apps.
     @Published var showDownloadsStack: Bool {
         didSet { defaults.set(showDownloadsStack, forKey: "windockShowDownloadsStack") }
@@ -489,6 +498,12 @@ class TaskbarSettings: ObservableObject {
         dragReorder = defaults.object(forKey: "dragReorder") as? Bool ?? true
         showZoneSeparators = defaults.object(forKey: "windockShowZoneSeparators") as? Bool ?? false
         showDownloadsStack = defaults.object(forKey: "windockShowDownloadsStack") as? Bool ?? false
+        if let data = defaults.data(forKey: "windockQuickFolders"),
+           let stored = try? JSONDecoder().decode([QuickFolder].self, from: data) {
+            quickFolders = stored
+        } else {
+            quickFolders = []
+        }
         showTrayVolume = defaults.object(forKey: "windockTrayVolume") as? Bool ?? true
         showTrayNetwork = defaults.object(forKey: "windockTrayNetwork") as? Bool ?? true
         showTrayBluetooth = defaults.object(forKey: "windockTrayBluetooth") as? Bool ?? true

@@ -70,6 +70,18 @@ There are two ways to open it:
 - **As an icon in the taskbar.** Turn on **Settings → Launcher → Show Downloads**. A Downloads folder icon appears after your pinned apps, next to the Start button. Click it to open the stack.
 - **From a mouse shortcut.** In **Settings → Shortcuts**, set any click to **Show Downloads**, for example a middle click on the Start button, or a double-click on the empty taskbar area. The stack then opens where the pointer is, even if the Downloads icon is hidden.
 
+### Quick Folders
+Pin any folder to the launcher, like a Dock stack for your own folders. In **Settings → Launcher → Add Quick Folder…** choose:
+- **Name**
+- **Folder**
+- **Icon**: a coloured folder (blue, green, red, orange, yellow, purple, pink or graphite), the folder's own icon, or your own image.
+- **Show as**:
+  - **List**: a menu with the folder's contents. Subfolders open as submenus.
+  - **Stack**: a grid of large icons.
+  - **Folder**: opens the folder in Finder.
+
+The Quick Folder appears in the taskbar next to your pinned apps. Right-click it to switch between List, Stack and Folder, open it in Finder, or remove it.
+
 ### Themes and layouts
 DeskBar comes with **8 themes** and **4 layouts**. Choose them in **Settings → Appearance → Theme** and **DeskBar layout**, and combine them however you like. Every theme works with every layout.
 
