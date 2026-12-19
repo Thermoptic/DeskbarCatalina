@@ -57,7 +57,18 @@ Everything below is new compared with the original DeskBar.
 - **Icon size** setting for the window buttons, 16–32 pt.
 - **Maximized windows stop above the taskbar.** Double-click a title bar or press the green button, and the window fills the screen down to the taskbar, not behind it. This works wherever the Dock is.
 - **Pinned apps sit close together**, about as tightly as the system tray icons, with a separator on each side.
-- **Downloads** (Settings → Launcher → Show Downloads): a button after the pinned apps, like the Dock's Downloads stack. Click it for your 20 newest downloads; hold Option to show a file in Finder instead of opening it. The same menu can be put on any mouse shortcut with **Show Downloads**, for example a middle click on the Start button.
+
+### Downloads stack
+DeskBar has its own version of the Dock's **Downloads stack**: the pop-up list of your most recent downloads. It lists the 20 newest files with their icons, newest first. Click a file to open it, or hold **Option** to show it in Finder instead. **Open in Finder** opens the whole Downloads folder.
+
+<p align="center">
+  <img src="docs/images/downloads-stack.png" alt="The Downloads stack, opened from the taskbar">
+</p>
+
+There are two ways to open it:
+
+- **As an icon in the taskbar.** Turn on **Settings → Launcher → Show Downloads**. A Downloads folder icon appears after your pinned apps, next to the Start button. Click it to open the stack.
+- **From a mouse shortcut.** In **Settings → Shortcuts**, set any click to **Show Downloads**, for example a middle click on the Start button, or a double-click on the empty taskbar area. The stack then opens where the pointer is, even if the Downloads icon is hidden.
 
 ### Layouts and themes
 - **Compact** layout: a narrow bar centered on the bottom edge, like the Dock. Only the top corners are rounded, with a Dock-like radius, and the bar runs straight down to the screen edge.
