@@ -310,9 +310,9 @@ final class TaskbarPanel: NSPanel {
 
     private func updateVisualStyle(for frame: NSRect) {
         let usesGlassChrome = settings.layoutMode.usesGlassChrome
-        // WinDock: "Compact" sits on the bottom edge like the Dock: only the two top
-        // corners are rounded, with a Dock-like radius. Full Width Glass keeps its pill shape.
-        let isCompact = settings.layoutMode == .compactGlass
+        // WinDock: "Compact" and "Full Width Rounded" sit on the bottom edge like the Dock:
+        // only the two top corners are rounded, with a Dock-like radius.
+        let isCompact = settings.layoutMode == .compactGlass || settings.layoutMode == .fullWidthGlass
         let cornerRadius: CGFloat
         if isCompact {
             cornerRadius = Self.compactCornerRadius

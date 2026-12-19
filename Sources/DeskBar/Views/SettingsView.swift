@@ -159,7 +159,7 @@ final class SettingsView: NSView {
         ])
 
         dockModePopupButton.addItems(withTitles: ["Independent", "Auto-Hide Dock", "Hide Dock"])
-        layoutModePopupButton.addItems(withTitles: ["Full Width", "Full Width Glass", "Centered Tasks", "Compact"])
+        layoutModePopupButton.addItems(withTitles: ["Full Width", "Full Width Rounded", "Centered Tasks", "Compact"])
         themeStylePopupButton.addItems(withTitles: themeStyleOptions.map { $0.1 })
         startButtonIconPopupButton.addItems(withTitles: StartButtonIcon.allCases.map { StartButton.title(for: $0) })
         startButtonActionPopupButton.addItems(withTitles: StartButtonAction.allCases.map { StartButton.title(for: $0) })
