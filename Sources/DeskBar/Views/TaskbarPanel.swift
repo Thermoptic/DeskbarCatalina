@@ -8,6 +8,22 @@ final class TaskbarPanel: NSPanel {
     private static let compactMinimumWidth: CGFloat = 420
     private static let compactFallbackWidth: CGFloat = 860
     private static let glassHorizontalMargin: CGFloat = 12
+    /// Corner radius of the "Compact" bar, close to the Catalina Dock's.
+    private static let compactCornerRadius: CGFloat = 9
+
+    /// Rectangle with only the top two corners rounded (y up), for the Compact shadow.
+    private static func topRoundedPath(in rect: NSRect, radius: CGFloat) -> CGPath {
+        let r = min(radius, rect.height / 2, rect.width / 2)
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
+        path.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.maxY), tangent2End: CGPoint(x: rect.maxX - r, y: rect.maxY), radius: r)
+        path.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
+        path.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.maxY), tangent2End: CGPoint(x: rect.minX, y: rect.maxY - r), radius: r)
+        path.closeSubpath()
+        return path
+    }
 
     let displayID: CGDirectDisplayID
 
@@ -294,7 +310,18 @@ final class TaskbarPanel: NSPanel {
 
     private func updateVisualStyle(for frame: NSRect) {
         let usesGlassChrome = settings.layoutMode.usesGlassChrome
-        let cornerRadius = usesGlassChrome ? min(frame.height / 2, 18) : 0
+        // WinDock: "Compact" sits on the bottom edge like the Dock: only the two top
+        // corners are rounded, with a Dock-like radius. Full Width Glass keeps its pill shape.
+        let isCompact = settings.layoutMode == .compactGlass
+        let cornerRadius: CGFloat
+        if isCompact {
+            cornerRadius = Self.compactCornerRadius
+        } else {
+            cornerRadius = usesGlassChrome ? min(frame.height / 2, 18) : 0
+        }
+        let roundedCorners: CACornerMask = isCompact
+            ? [.layerMinXMaxYCorner, .layerMaxXMaxYCorner]
+            : [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner]
 
         chromeShadowView.layer?.cornerRadius = cornerRadius
         chromeShadowView.layer?.masksToBounds = false
@@ -302,10 +329,23 @@ final class TaskbarPanel: NSPanel {
         chromeShadowView.layer?.shadowOpacity = usesGlassChrome ? 0.28 : 0
         chromeShadowView.layer?.shadowRadius = usesGlassChrome ? 14 : 0
         chromeShadowView.layer?.shadowOffset = NSSize(width: 0, height: 2)
-        chromeShadowView.layer?.shadowPath = usesGlassChrome
-            ? CGPath(roundedRect: chromeShadowView.bounds, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
-            : nil
+        if !usesGlassChrome {
+            chromeShadowView.layer?.shadowPath = nil
+        } else if isCompact {
+            chromeShadowView.layer?.shadowPath = Self.topRoundedPath(in: chromeShadowView.bounds, radius: cornerRadius)
+        } else {
+            chromeShadowView.layer?.shadowPath = CGPath(roundedRect: chromeShadowView.bounds, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
+        }
+        if isCompact {
+            // Softer shadow: the bar rests on the screen edge instead of floating.
+            chromeShadowView.layer?.shadowOpacity = 0.18
+            chromeShadowView.layer?.shadowRadius = 8
+            chromeShadowView.layer?.shadowOffset = NSSize(width: 0, height: 0)
+        }
 
+        chromeShadowView.layer?.maskedCorners = roundedCorners
+        visualEffectView.layer?.maskedCorners = roundedCorners
+        innerRimView.layer?.maskedCorners = roundedCorners
         visualEffectView.layer?.cornerRadius = cornerRadius
         visualEffectView.layer?.cornerCurve = .continuous
         visualEffectView.layer?.masksToBounds = usesGlassChrome
@@ -358,7 +398,7 @@ final class TaskbarPanel: NSPanel {
 }
 
 private extension DeskBarLayoutMode {
-    /// WinDock: only Compact Glass shrinks the bar. "Centered Tasks" (.compact) is a
+    /// WinDock: only Compact (.compactGlass) shrinks the bar. "Centered Tasks" (.compact) is a
     /// full-width bar whose task buttons are centered; TaskbarContentView does the centering.
     var usesCompactWidth: Bool {
         self == .compactGlass

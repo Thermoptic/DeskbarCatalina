@@ -1779,7 +1779,7 @@ final class TaskbarContentView: NSView {
         )
         // WinDock: Full Width / Full Width Glass keep the task buttons left-aligned (Windows 10).
         // "Centered Tasks" centers them on the screen (the edge spacers do the centering, see
-        // updateCenteredTasksOffset). Compact Glass keeps the original DeskBar behaviour.
+        // updateCenteredTasksOffset). Compact keeps the original DeskBar behaviour.
         let usesTaskZoneEdgeSpacers: Bool
         switch settings.layoutMode {
         case .compact:

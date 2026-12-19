@@ -51,6 +51,7 @@ Everything below is new compared with the original DeskBar.
 - **Icon size** setting for the window buttons, 16–32 pt.
 
 ### Layouts and themes
+- **Compact** layout: a narrow bar centered on the bottom edge, like the Dock. Only the top corners are rounded, with a Dock-like radius.
 - **Centered Tasks** layout. The bar spans the full width, the Start button stays on the left, and the tray, clock and desktop button stay on the right. Only the window buttons are centered on the screen, like Windows 11.
 - **Three themes:**
   - **Light glass**: light, translucent and Dock-like.
@@ -196,7 +197,7 @@ Open them from the gear icon in the menu bar.
 | Tab | Options |
 |-----|---------|
 | General | Start at login, Dock mode |
-| Appearance | Theme, layout (Full Width, Full Width Glass, Centered Tasks, Compact Glass), taskbar height, title font size, icon size, max button width, show titles, separator lines, thumbnail size |
+| Appearance | Theme, layout (Full Width, Full Width Glass, Centered Tasks, Compact), taskbar height, title font size, icon size, max button width, show titles, separator lines, thumbnail size |
 | Behavior | Hover delay, window grouping, drag reorder, click active window (Minimize / Hide), attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
 | Widgets | Start button, Clock, Desktop button, System tray (Volume, Network, Bluetooth, Battery, Keyboard language, Eject), System resources |
 | Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click) and the Start button |
