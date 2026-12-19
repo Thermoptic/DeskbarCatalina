@@ -2,8 +2,8 @@ import AppKit
 import Combine
 
 final class SystemResourceWidgetView: NSView {
-    private static let separatorWidth: CGFloat = 1
-    private static let separatorHeight: CGFloat = 24
+    // WinDock: same separator as the rest of the taskbar (slot width includes padding).
+    private static let separatorWidth: CGFloat = TaskbarSeparatorView.slotWidth
     private static let memoryWidth: CGFloat = 170
     private static let metricWidth: CGFloat = 125
     private static let networkWidth: CGFloat = 130
@@ -16,7 +16,7 @@ final class SystemResourceWidgetView: NSView {
     private let monitor: SystemResourceMonitor
     private let displayID: CGDirectDisplayID
     private let stackView = NSStackView()
-    private let separatorView = NSView()
+    private let separatorView = TaskbarSeparatorView()
     private let memoryControl = SystemResourceMetricControl(metric: .memory)
     private let cpuControl = SystemResourceMetricControl(metric: .cpu)
     private let gpuControl = SystemResourceMetricControl(metric: .gpu)
@@ -80,17 +80,13 @@ final class SystemResourceWidgetView: NSView {
         stackView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stackView)
 
-        separatorView.wantsLayer = true
-        separatorView.layer?.backgroundColor = NSColor.separatorColor.withAlphaComponent(0.55).cgColor
-        separatorView.translatesAutoresizingMaskIntoConstraints = false
+        separatorView.isLineVisible = settings.showZoneSeparators
         stackView.addArrangedSubview(separatorView)
         stackView.addArrangedSubview(memoryControl)
         stackView.addArrangedSubview(cpuControl)
         stackView.addArrangedSubview(gpuControl)
         stackView.addArrangedSubview(networkControl)
         NSLayoutConstraint.activate([
-            separatorView.widthAnchor.constraint(equalToConstant: Self.separatorWidth),
-            separatorView.heightAnchor.constraint(equalToConstant: Self.separatorHeight),
             memoryControl.widthAnchor.constraint(equalToConstant: Self.memoryWidth),
             cpuControl.widthAnchor.constraint(equalToConstant: Self.metricWidth),
             gpuControl.widthAnchor.constraint(equalToConstant: Self.metricWidth),
