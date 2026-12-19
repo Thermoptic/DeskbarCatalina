@@ -50,6 +50,21 @@ final class TaskButtonView: NSView, NSDraggingSource {
     static var iconOnlyTaskWidth: CGFloat {
         max(40, iconSize + 16)
     }
+    /// WinDock: button (and taskbar row) height: 32 pt, or icon + 8 pt for large icons
+    /// (Medium 32 pt icon → 40 pt button, Large 40 pt icon → 48 pt button).
+    static var buttonHeight: CGFloat {
+        max(32, iconSize + 8)
+    }
+    private var rowHeightConstraint: NSLayoutConstraint?
+
+    /// Pins the button to `buttonHeight`; the constraint follows later icon size changes.
+    func activateRowHeight() {
+        rowHeightConstraint?.isActive = false
+        let constraint = heightAnchor.constraint(equalToConstant: Self.buttonHeight)
+        constraint.isActive = true
+        rowHeightConstraint = constraint
+    }
+
     /// Extra button width a larger icon needs compared with the original 24 pt icon.
     static var extraIconWidth: CGFloat {
         iconSize - 24
@@ -468,7 +483,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     override var intrinsicContentSize: NSSize {
-        return NSSize(width: effectiveTaskWidth, height: 32)
+        return NSSize(width: effectiveTaskWidth, height: Self.buttonHeight)
     }
 
     func setWidthMode(usesAdaptiveWidth: Bool, widthCap: CGFloat?) {
@@ -822,6 +837,8 @@ final class TaskButtonView: NSView, NSDraggingSource {
                 let constraints = self.iconSizeConstraints()
                 constraints.width.constant = value
                 constraints.height.constant = value
+                self.rowHeightConstraint?.constant = Self.buttonHeight
+                self.invalidateIntrinsicContentSize()
                 self.updateWidthConstraint()
             }
             .store(in: &cancellables)

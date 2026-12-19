@@ -145,7 +145,7 @@ Drag buttons left or right to change their order. You can turn this off with **B
 **Appearance** has these settings for the buttons:
 
 - **Show titles**: turn it off for icon-only buttons.
-- **Icon size**: 16–32 pt.
+- **Icon size**: 16–40 pt.
 - **Title font size**.
 - **Max task width**: the widest a button can get.
 
@@ -457,6 +457,20 @@ Choose these in **Settings → Appearance**. Any theme works with any layout.
 | **Centered Tasks** | Edge to edge. Only the window buttons are centered, like Windows 11. |
 | **Compact** | A narrow bar, just as wide as its content, centered like the Dock |
 
+### Size presets: Small, Medium and Large
+
+**Settings → Appearance → Size** resizes everything in one click:
+
+| Preset | Icons | Taskbar height | Title and clock text | Widest button | Best for |
+|--------|-------|----------------|----------------------|---------------|----------|
+| **Small** | 16 pt | 32 pt | 11 pt | 170 pt | Small screens, such as a 13" MacBook. It gives the most room for windows. |
+| **Medium** | 32 pt | 46 pt | 13 pt | 220 pt | Ordinary desktop screens |
+| **Large** | 40 pt | 56 pt | 15 pt | 280 pt | Large screens, TVs, or when you sit far away |
+
+A preset sets the sliders under it, and the hover thumbnails follow too. You can fine-tune the sliders afterwards. The preset then shows as unselected, because your sizes no longer match any of them.
+
+Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button, and a 40 pt icon a 48 pt button. The taskbar never gets lower than its buttons.
+
 ### Size and details
 
 - **Taskbar height**, **Title font size**, **Icon size**, **Max task width** and **Thumbnail size** are sliders. **Reset Sliders to Defaults** puts them back.
@@ -551,7 +565,8 @@ Choose these in **Settings → Appearance**. Any theme works with any layout.
 | **DeskBar layout** | Full Width, Full Width Rounded, Centered Tasks or Compact |
 | **Taskbar height** | The height of the bar |
 | **Title font size** | The size of the window titles |
-| **Icon size** | 16–32 pt |
+| **Size** | Small, Medium or Large: sets all the sizes below at once |
+| **Icon size** | 16–40 pt |
 | **Max task width** | The widest a window button can get |
 | **Show titles** | Off gives icon-only buttons |
 | **Show separator lines** | The thin divider lines |
@@ -646,9 +661,11 @@ You can also use an exported file as a **backup**. Import it to undo experiments
 - **Show titles** off, for icon-only buttons.
 
 **A Dock replacement for a Mac used as a TV**
-- Layout **Compact**, and **Dock mode: Hide Dock**.
+- Layout **Compact**, **Size: Large**, and **Dock mode: Hide Dock**.
 - Pin only the browser and your streaming apps.
-- Set **Taskbar height** a little larger so the bar is easy to see from the sofa.
+
+**The most room on a small MacBook screen**
+- **Size: Small**, layout **Full Width**, and **Dock mode: Hide Dock**.
 
 **A tidy Downloads folder**
 - Add **Downloads** as a Quick Folder with **Show as: Stack**, **Sort by: Date Added** and the **badge** on.

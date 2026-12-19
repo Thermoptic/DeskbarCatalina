@@ -62,7 +62,7 @@ final class SettingsView: NSView {
         (.bondiCrystal, "Bondi Crystal")
     ]
     private let titleFontSizeSlider = NSSlider(value: 12, minValue: 8, maxValue: 18, target: nil, action: nil)
-    private let taskIconSizeSlider = NSSlider(value: 24, minValue: 16, maxValue: 32, target: nil, action: nil)
+    private let taskIconSizeSlider = NSSlider(value: 24, minValue: 16, maxValue: 40, target: nil, action: nil)
     private let maxTaskWidthSlider = NSSlider(value: 200, minValue: 100, maxValue: 400, target: nil, action: nil)
     private let showTitlesCheckbox = NSButton(checkboxWithTitle: "Show titles", target: nil, action: nil)
     private let thumbnailSizeSlider = NSSlider(value: 200, minValue: 100, maxValue: 400, target: nil, action: nil)
@@ -73,6 +73,13 @@ final class SettingsView: NSView {
     private let showAllHiddenTrayAppsButton = NSButton(title: "Show All Hidden Apps", target: nil, action: nil)
     private let groupingModePopupButton = NSPopUpButton()
     private let dragReorderCheckbox = NSButton(checkboxWithTitle: "Drag reorder", target: nil, action: nil)
+    /// WinDock: Small / Medium / Large size presets (Appearance).
+    private let sizePresetControl = NSSegmentedControl(
+        labels: TaskbarSizePreset.allCases.map { $0.title },
+        trackingMode: .selectOne,
+        target: nil,
+        action: nil
+    )
     /// WinDock: shortcut for Settings > Shortcuts > Window button > Left click.
     private let activeClickModeControl = NSSegmentedControl(
         labels: ["Minimize", "Hide (instant)"],
@@ -203,6 +210,8 @@ final class SettingsView: NSView {
         appearanceTab.view = makeFormView(rows: [
             makeLabeledControlRow(label: "Theme", control: themeStylePopupButton),
             makeLabeledControlRow(label: "DeskBar layout", control: layoutModePopupButton),
+            makeLabeledControlRow(label: "Size", control: sizePresetControl),
+            makeDescriptionLabel("Small (16 pt icons) gives the most screen space, for example on a MacBook. Medium uses 32 pt icons, Large 40 pt. A preset sets the sliders below; adjust them afterwards if you like (the preset then shows as unselected)."),
             makeLabeledControlRow(label: "Taskbar height", control: taskbarHeightSlider),
             makeLabeledControlRow(label: "Title font size", control: titleFontSizeSlider),
             makeLabeledControlRow(label: "Icon size", control: taskIconSizeSlider),
@@ -468,7 +477,9 @@ final class SettingsView: NSView {
 
         taskIconSizeSlider.target = self
         taskIconSizeSlider.action = #selector(taskIconSizeChanged(_:))
-        taskIconSizeSlider.numberOfTickMarks = 5
+        taskIconSizeSlider.numberOfTickMarks = 7
+        sizePresetControl.target = self
+        sizePresetControl.action = #selector(sizePresetChanged(_:))
         taskIconSizeSlider.allowsTickMarkValuesOnly = true
         titleFontSizeSlider.target = self
         titleFontSizeSlider.action = #selector(titleFontSizeChanged(_:))
@@ -615,6 +626,20 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.taskbarHeightSlider.doubleValue = Double(value)
+            }
+            .store(in: &cancellables)
+
+        // WinDock: highlight the size preset that matches the current sliders.
+        Publishers.MergeMany([
+            settings.$taskbarHeight.map { _ in () }.eraseToAnyPublisher(),
+            settings.$taskIconSize.map { _ in () }.eraseToAnyPublisher(),
+            settings.$titleFontSize.map { _ in () }.eraseToAnyPublisher(),
+            settings.$clockFontSize.map { _ in () }.eraseToAnyPublisher(),
+            settings.$maxTaskWidth.map { _ in () }.eraseToAnyPublisher()
+        ])
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateSizePresetControl()
             }
             .store(in: &cancellables)
 
@@ -2043,6 +2068,28 @@ final class SettingsView: NSView {
     @objc
     private func dragReorderChanged(_ sender: NSButton) {
         settings.dragReorder = sender.state == .on
+    }
+
+    @objc
+    private func sizePresetChanged(_ sender: NSSegmentedControl) {
+        guard let preset = TaskbarSizePreset(rawValue: sender.selectedSegment) else {
+            return
+        }
+        settings.applySizePreset(preset)
+    }
+
+    private func updateSizePresetControl() {
+        // The publishers fire before the new value is stored; read it on the next pass.
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else {
+                return
+            }
+            if let preset = self.settings.currentSizePreset {
+                self.sizePresetControl.selectedSegment = preset.rawValue
+            } else {
+                self.sizePresetControl.selectedSegment = -1
+            }
+        }
     }
 
     @objc

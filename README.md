@@ -60,7 +60,8 @@ Everything below is new compared with the original DeskBar.
 - **Minimized windows keep their button** in the taskbar, dimmed, instead of moving to the tray.
 - **Minimize or hide.** In Behavior, *Click active window* has two buttons: **Minimize** and **Hide (instant)**. Hide works like Cmd-H: there is no animation, the button stays in the taskbar, and a click brings the app back. The choice is linked to the left click in the Shortcuts tab.
 - **Icon-only buttons** when "Show titles" is off.
-- **Icon size** setting for the window buttons, 16–32 pt.
+- **Size presets: Small, Medium and Large** in Appearance. Small (16 pt icons, a 32 pt bar) gives the most screen space on a small MacBook screen. Medium uses 32 pt icons, Large 40 pt. Each preset sets the height, icons, title and clock text, button width and thumbnails together.
+- **Icon size** setting for the window buttons, 16–40 pt. The buttons grow with large icons.
 - **Maximized windows stop above the taskbar.** Double-click a title bar or press the green button, and the window fills the screen down to the taskbar, not behind it. This works wherever the Dock is.
 - **Pinned apps sit close together**, about as tightly as the system tray icons, with a separator on each side.
 
@@ -308,7 +309,7 @@ Open them from the DeskBar hexagon in the menu bar. Every setting is explained i
 | Tab | Options |
 |-----|---------|
 | General | Start at login, Dock mode, Export / Import Settings |
-| Appearance | Theme, layout (Full Width, Full Width Rounded, Centered Tasks, Compact), taskbar height, title font size, icon size, max button width, show titles, separator lines, thumbnail size |
+| Appearance | Theme, layout (Full Width, Full Width Rounded, Centered Tasks, Compact), size preset (Small / Medium / Large), taskbar height, title font size, icon size, max button width, show titles, separator lines, thumbnail size |
 | Behavior | Hover delay, window grouping, drag reorder, click active window (Minimize / Hide), attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
 | Widgets | Start button, Clock, Desktop button, System tray (Volume, Network, Bluetooth, Battery, Keyboard language, Eject), System resources |
 | Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click) and the Start button |

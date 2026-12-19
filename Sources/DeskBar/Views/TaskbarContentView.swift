@@ -37,7 +37,7 @@ final class TaskbarContentView: NSView {
     private let rightTaskZoneSeparatorView = TaskZoneSeparatorView()
     private let clusterLeadingSpacerView = TaskZoneFlexibleSpacerView()
     private let clusterTrailingSpacerView = TaskZoneFlexibleSpacerView()
-    private let minimumZoneContentHeight: CGFloat = 32
+    private var minimumZoneContentHeight: CGFloat { TaskButtonView.buttonHeight }
     private let taskZoneItemSpacing: CGFloat = 8
     private let taskZoneGroupSpacing: CGFloat = 12
     private let compactTaskZoneSpacerWidth: CGFloat = 8
@@ -1027,7 +1027,7 @@ final class TaskbarContentView: NSView {
                 thumbnailService.captureThumbnail(windowID: cgWindowID, completion: completion)
             }
         }
-        buttonView.heightAnchor.constraint(equalToConstant: 32).isActive = true
+        buttonView.activateRowHeight()
         taskItemViews[itemID] = buttonView
         return buttonView
     }
@@ -3190,7 +3190,7 @@ private final class TaskZoneGroupContainerView: NSView {
             stackView.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
 
-        headerView.heightAnchor.constraint(equalToConstant: 32).isActive = true
+        headerView.heightAnchor.constraint(equalToConstant: TaskButtonView.buttonHeight).isActive = true
         update(
             group: group,
             frontmostPID: frontmostPID,
@@ -3289,7 +3289,7 @@ private final class TaskZoneGroupContainerView: NSView {
                     ) { [windowActivationHandler] windowInfo in
                         windowActivationHandler(windowInfo)
                     }
-                    newButtonView.heightAnchor.constraint(equalToConstant: 32).isActive = true
+                    newButtonView.activateRowHeight()
                     childViews[windowID] = newButtonView
                     buttonView = newButtonView
                 }

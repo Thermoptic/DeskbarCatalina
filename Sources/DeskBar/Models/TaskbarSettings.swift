@@ -156,6 +156,70 @@ enum SystemResourceWidgetLocation: String, CaseIterable {
     case menuBar
 }
 
+/// WinDock: one-click sizes for Settings > Appearance. Each sets the taskbar height, icon,
+/// title and clock font sizes, the widest window button and the thumbnail size.
+enum TaskbarSizePreset: Int, CaseIterable {
+    case small
+    case medium
+    case large
+
+    var title: String {
+        switch self {
+        case .small: return "Small"
+        case .medium: return "Medium"
+        case .large: return "Large"
+        }
+    }
+
+    var taskbarHeight: CGFloat {
+        switch self {
+        case .small: return 32
+        case .medium: return 46
+        case .large: return 56
+        }
+    }
+
+    var iconSize: CGFloat {
+        switch self {
+        case .small: return 16
+        case .medium: return 32
+        case .large: return 40
+        }
+    }
+
+    var titleFontSize: CGFloat {
+        switch self {
+        case .small: return 11
+        case .medium: return 13
+        case .large: return 15
+        }
+    }
+
+    var clockFontSize: CGFloat {
+        switch self {
+        case .small: return 11
+        case .medium: return 13
+        case .large: return 15
+        }
+    }
+
+    var maxTaskWidth: CGFloat {
+        switch self {
+        case .small: return 170
+        case .medium: return 220
+        case .large: return 280
+        }
+    }
+
+    var thumbnailSize: CGFloat {
+        switch self {
+        case .small: return 170
+        case .medium: return 220
+        case .large: return 280
+        }
+    }
+}
+
 enum AppsLauncherShortcut: String, CaseIterable {
     case commandTap
     case controlOptionReturn
@@ -173,14 +237,24 @@ class TaskbarSettings: ObservableObject {
     private let defaults: UserDefaults
 
     @Published var taskbarHeight: CGFloat {
-        didSet { defaults.set(taskbarHeight, forKey: "taskbarHeight") }
+        didSet {
+            // WinDock: never lower than the window buttons (they grow with large icons).
+            if taskbarHeight < TaskButtonView.buttonHeight {
+                taskbarHeight = TaskButtonView.buttonHeight
+            }
+            defaults.set(taskbarHeight, forKey: "taskbarHeight")
+        }
     }
 
-    /// WinDock: size of the app icon on window buttons (16-32 pt).
+    /// WinDock: size of the app icon on window buttons (16-40 pt).
     @Published var taskIconSize: CGFloat {
         didSet {
             defaults.set(taskIconSize, forKey: "windockTaskIconSize")
             TaskButtonView.iconSize = taskIconSize
+            // A larger icon makes the buttons taller; grow the taskbar if it no longer fits.
+            if taskbarHeight < TaskButtonView.buttonHeight {
+                taskbarHeight = TaskButtonView.buttonHeight
+            }
         }
     }
 
@@ -484,7 +558,7 @@ class TaskbarSettings: ObservableObject {
         self.defaults = defaults
         taskbarHeight = defaults.object(forKey: "taskbarHeight") as? CGFloat ?? Self.defaultTaskbarHeight
         titleFontSize = defaults.object(forKey: "titleFontSize") as? CGFloat ?? Self.defaultTitleFontSize
-        let storedTaskIconSize = min(32, max(16, defaults.object(forKey: "windockTaskIconSize") as? CGFloat ?? Self.defaultTaskIconSize))
+        let storedTaskIconSize = min(40, max(16, defaults.object(forKey: "windockTaskIconSize") as? CGFloat ?? Self.defaultTaskIconSize))
         taskIconSize = storedTaskIconSize
         TaskButtonView.iconSize = storedTaskIconSize
         maxTaskWidth = defaults.object(forKey: "maxTaskWidth") as? CGFloat ?? Self.defaultMaxTaskWidth
@@ -608,6 +682,27 @@ class TaskbarSettings: ObservableObject {
 
     var showsSystemResourceWidgetInMenuBar: Bool {
         showSystemResourceWidget && systemResourceWidgetLocation == .menuBar && hasEnabledSystemResourceMetric
+    }
+
+    /// WinDock: applies Small / Medium / Large (Settings > Appearance > Size).
+    func applySizePreset(_ preset: TaskbarSizePreset) {
+        taskIconSize = preset.iconSize
+        taskbarHeight = preset.taskbarHeight
+        titleFontSize = preset.titleFontSize
+        clockFontSize = preset.clockFontSize
+        maxTaskWidth = preset.maxTaskWidth
+        thumbnailSize = preset.thumbnailSize
+    }
+
+    /// The preset that matches the current sizes, or nil when they have been adjusted by hand.
+    var currentSizePreset: TaskbarSizePreset? {
+        TaskbarSizePreset.allCases.first { preset in
+            taskIconSize == preset.iconSize
+                && taskbarHeight == preset.taskbarHeight
+                && titleFontSize == preset.titleFontSize
+                && clockFontSize == preset.clockFontSize
+                && maxTaskWidth == preset.maxTaskWidth
+        }
     }
 
     func resetAppearanceSlidersToDefaults() {

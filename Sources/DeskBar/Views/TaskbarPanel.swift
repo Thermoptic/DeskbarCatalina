@@ -3,7 +3,7 @@ import Combine
 
 final class TaskbarPanel: NSPanel {
     private static let bannerHeight: CGFloat = 32
-    private static let minimumContentHeight: CGFloat = 32
+    private static var minimumContentHeight: CGFloat { TaskButtonView.buttonHeight }
     private static let compactHorizontalMargin: CGFloat = 12
     private static let compactMinimumWidth: CGFloat = 420
     private static let compactFallbackWidth: CGFloat = 860
