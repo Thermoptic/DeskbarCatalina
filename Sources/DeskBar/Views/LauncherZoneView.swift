@@ -73,7 +73,9 @@ final class LauncherZoneView: NSStackView {
         buttonsStackView.orientation = .horizontal
         buttonsStackView.alignment = .centerY
         buttonsStackView.distribution = .fill
-        buttonsStackView.spacing = 8
+        // WinDock: no gap between buttons; pinned-app buttons are narrow so the icons sit
+        // about as close together as the system tray icons. Separator slots carry padding.
+        buttonsStackView.spacing = 0
         buttonsStackView.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
 
         addArrangedSubview(buttonsStackView)
@@ -87,6 +89,9 @@ final class LauncherZoneView: NSStackView {
             .receive(on: RunLoop.main)
             .sink { [weak self] isVisible in
                 self?.dividerView.alphaValue = isVisible ? 1 : 0
+                self?.buttonsStackView.arrangedSubviews
+                    .compactMap { $0 as? TaskbarSeparatorView }
+                    .forEach { $0.isLineVisible = isVisible }
             }
             .store(in: &cancellables)
     }
@@ -193,6 +198,10 @@ final class LauncherZoneView: NSStackView {
 
         if settings.showStartButton {
             buttonsStackView.addArrangedSubview(AppsLauncherButtonView(settings: settings))
+            if !pinnedAppManager.pinnedApps.isEmpty {
+                // WinDock: separator between the Start button and the pinned apps.
+                buttonsStackView.addArrangedSubview(makeSeparator())
+            }
         }
 
         let runningApplicationsByBundleIdentifier: [String: NSRunningApplication] =
@@ -228,6 +237,11 @@ final class LauncherZoneView: NSStackView {
             buttonsStackView.addArrangedSubview(buttonView)
         }
 
+        if !pinnedAppManager.pinnedApps.isEmpty {
+            // WinDock: separator between the pinned apps and the window buttons.
+            buttonsStackView.addArrangedSubview(makeSeparator())
+        }
+
         // WinDock: with the Start button hidden and nothing pinned, the zone must collapse
         // completely. A visible divider next to an empty button stack made the real width
         // (stack spacing + divider) differ from preferredContentWidth(), and the taskbar's
@@ -255,6 +269,13 @@ final class LauncherZoneView: NSStackView {
         }
 
         return windowManager.windows(on: screen)
+    }
+
+    /// Separator slot: always takes its width; the line follows "Show separator lines".
+    private func makeSeparator() -> TaskbarSeparatorView {
+        let separator = TaskbarSeparatorView()
+        separator.isLineVisible = settings.showZoneSeparators
+        return separator
     }
 
     private static func preferredWidth(forArrangedSubviewsIn stackView: NSStackView, spacing: CGFloat) -> CGFloat {
@@ -514,13 +535,13 @@ private final class LauncherZoneButtonView: NSView, NSDraggingSource {
         self.dropIndicatorTrailingConstraint = dropIndicatorTrailingConstraint
 
         NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 36),
+            widthAnchor.constraint(equalToConstant: 32),
             heightAnchor.constraint(equalToConstant: 32),
 
             iconView.centerXAnchor.constraint(equalTo: centerXAnchor),
             iconView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            iconView.widthAnchor.constraint(equalToConstant: 28),
-            iconView.heightAnchor.constraint(equalToConstant: 28),
+            iconView.widthAnchor.constraint(equalToConstant: 26),
+            iconView.heightAnchor.constraint(equalToConstant: 26),
 
             dropIndicatorView.topAnchor.constraint(equalTo: topAnchor, constant: 2),
             dropIndicatorView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),

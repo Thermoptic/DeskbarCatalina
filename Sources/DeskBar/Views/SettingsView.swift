@@ -86,7 +86,7 @@ final class SettingsView: NSView {
     ]
 
     private let systemTrayToggleAllButton = NSButton(title: "Turn All Off", target: nil, action: nil)
-    private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (around the tray icons)", target: nil, action: nil)
+    private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (pinned apps and tray icons)", target: nil, action: nil)
     private let showOverFullscreenAppsCheckbox = NSButton(checkboxWithTitle: "Show over full-screen apps", target: nil, action: nil)
     private let showOnAllMonitorsCheckbox = NSButton(checkboxWithTitle: "Show on all monitors", target: nil, action: nil)
     private let flashAttentionIndicatorsCheckbox = NSButton(checkboxWithTitle: "Flash apps that want attention", target: nil, action: nil)
