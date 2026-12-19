@@ -70,6 +70,10 @@ final class TaskbarPanel: NSPanel {
     /// material ignores the layer corner radius (and, on 10.15, the mask image), so
     /// without this the glass stayed square behind the rounded outline.
     private let glassClipView = NSView()
+    /// WinDock: draws the outer hairline above the glass. The glass view itself carries no
+    /// layer styling (corner radius, border, clipping): on 10.15 that stops its mask image
+    /// from shaping the window-server blur, which then stays square.
+    private let outlineView = ChromePassthroughView()
     private let themeBackgroundView = TaskbarThemeBackgroundView(frame: .zero)
     /// Inner light rim, 1 px inside the outer outline (Dock style).
     private let innerRimView = NSView(frame: .zero)
@@ -129,7 +133,6 @@ final class TaskbarPanel: NSPanel {
         visualEffectView.blendingMode = .behindWindow
         visualEffectView.state = .active
         visualEffectView.autoresizingMask = []
-        visualEffectView.wantsLayer = true
         themeBackgroundView.frame = visualEffectView.bounds
         themeBackgroundView.autoresizingMask = [.width, .height]
         visualEffectView.addSubview(themeBackgroundView)
@@ -142,6 +145,10 @@ final class TaskbarPanel: NSPanel {
         glassClipView.autoresizingMask = []
         glassClipView.layer?.backgroundColor = NSColor.clear.cgColor
         glassClipView.addSubview(visualEffectView)
+        outlineView.wantsLayer = true
+        outlineView.layer?.backgroundColor = NSColor.clear.cgColor
+        outlineView.autoresizingMask = [.width, .height]
+        glassClipView.addSubview(outlineView)
         chromeShadowView.addSubview(glassClipView)
         rootView.addSubview(chromeShadowView)
         rootView.chromeView = chromeShadowView
@@ -186,15 +193,20 @@ final class TaskbarPanel: NSPanel {
         visualEffectView.material = TaskbarTheme.backgroundMaterial(for: style)
         visualEffectView.appearance = TaskbarTheme.appearance(for: style)
         themeBackgroundView.apply(TaskbarTheme.backgroundGradient(for: style))
-        applyOutline(cornerRadius: visualEffectView.layer?.cornerRadius ?? 0)
+        applyOutline(cornerRadius: outlineView.layer?.cornerRadius ?? 0)
     }
 
     /// Dark outer hairline plus light inner rim, like the Catalina Dock.
     private func applyOutline(cornerRadius: CGFloat) {
         let style = settings.themeStyle
         let width = TaskbarTheme.outlineWidth
-        visualEffectView.layer?.borderWidth = width
-        visualEffectView.layer?.borderColor = visualEffectView.resolvedCGColor(TaskbarTheme.outlineColor(for: style))
+        if !Self.framesApproximatelyEqual(outlineView.frame, glassClipView.bounds) {
+            outlineView.frame = glassClipView.bounds
+        }
+        outlineView.layer?.cornerRadius = cornerRadius
+        outlineView.layer?.cornerCurve = .continuous
+        outlineView.layer?.borderWidth = width
+        outlineView.layer?.borderColor = visualEffectView.resolvedCGColor(TaskbarTheme.outlineColor(for: style))
 
         let rimFrame = visualEffectView.bounds.insetBy(dx: width, dy: width)
         if !Self.framesApproximatelyEqual(innerRimView.frame, rimFrame) {
@@ -391,7 +403,7 @@ final class TaskbarPanel: NSPanel {
         }
 
         chromeShadowView.layer?.maskedCorners = roundedCorners
-        visualEffectView.layer?.maskedCorners = roundedCorners
+        outlineView.layer?.maskedCorners = roundedCorners
         // Clip everything (material, theme gradient, content) to the rounded shape.
         if usesGlassChrome {
             let maskLayer = CAShapeLayer()
@@ -414,9 +426,6 @@ final class TaskbarPanel: NSPanel {
             visualEffectView.maskImage = nil
         }
         innerRimView.layer?.maskedCorners = roundedCorners
-        visualEffectView.layer?.cornerRadius = cornerRadius
-        visualEffectView.layer?.cornerCurve = .continuous
-        visualEffectView.layer?.masksToBounds = usesGlassChrome
         // WinDock: outline per theme. In full-width mode only the top edge is on screen.
         applyOutline(cornerRadius: cornerRadius)
     }
@@ -537,5 +546,12 @@ private final class TaskbarPanelRootView: NSView {
     func setPreferredCarrierSize(_ size: NSSize) {
         preferredCarrierSize = size
         invalidateIntrinsicContentSize()
+    }
+}
+
+/// WinDock: decorative overlay (the bar's outline) that never takes mouse events.
+final class ChromePassthroughView: NSView {
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
     }
 }
