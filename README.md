@@ -64,13 +64,15 @@ Everything below is new compared with the original DeskBar.
 - **Full Width Rounded** layout: the same shape across the whole width, with a small margin on each side.
 - In the rounded layouts the bar draws its own translucent background, clipped to the shape, so the corners are really round. On Catalina the system blur is always square.
 - **Centered Tasks** layout. The bar spans the full width, the Start button stays on the left, and the tray, clock and desktop button stay on the right. Only the window buttons are centered on the screen, like Windows 11.
-- **Six themes:**
+- **Eight themes:**
   - **Light Glass**: light, translucent and Dock-like.
   - **macOS Grey**: a title-bar-style grey gradient with light buttons.
   - **Dark Glass**: always dark, also in macOS Light mode, inspired by the Windows 10/11 dark taskbar. Smoky glass, near-white text, light tray icons, and a soft light pill behind the active window.
   - **Brushed Metal**: brushed aluminium in the style of Mac OS X Tiger, with an Aqua-blue active window.
   - **Yellow Tab**: light grey square tabs in the style of BeOS and Haiku. The active window is the yellow tab.
   - **Aero Glass**: blue-tinted glass with a glossy top half in the style of Windows 7, with white text and glass tiles.
+  - **Bondi Blue**: the first iMac G3. Translucent teal plastic with fine vertical ribs, milky white pinstriped pill buttons, and a glossy candy-gel active window.
+  - **Bondi Crystal**: the same iMac plastic without colour, frosted, light and clear, with a clear gel active window.
 - **Dock-style outline**, with a dark outer hairline and a light inner rim.
 - **Even outer margins.** There are optional separator lines around the pinned apps, around the system tray and in front of System resources. They are short (icon height) and light, with space around them. **Show separator lines** in Appearance turns them on or off, and doing so doesn't move anything. There is no line next to the Start button.
 

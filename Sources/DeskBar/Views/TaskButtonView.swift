@@ -1491,7 +1491,8 @@ final class TaskButtonView: NSView, NSDraggingSource {
             for: settings.themeStyle,
             isActive: isActive,
             isHovered: isHovered,
-            needsAttention: runtimeState.needsAttention
+            needsAttention: runtimeState.needsAttention,
+            height: bounds.height > 0 ? bounds.height : 32
         ) {
             layer?.backgroundColor = colors.fill.cgColor
             layer?.borderColor = colors.border.cgColor

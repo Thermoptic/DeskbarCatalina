@@ -34,6 +34,11 @@ enum TaskbarThemeStyle: String, CaseIterable {
     case yellowTab
     /// Windows 7: blue-tinted glass with a glossy top half.
     case aeroGlass
+    /// iMac G3 (1998): translucent teal plastic with ribs, white pinstripe pills, a candy-gel
+    /// active window.
+    case bondiBlue
+    /// The same iMac plastic without colour: frosted, light and clear.
+    case bondiCrystal
 }
 
 /// WinDock: icon shown on the Start button (leftmost taskbar button).

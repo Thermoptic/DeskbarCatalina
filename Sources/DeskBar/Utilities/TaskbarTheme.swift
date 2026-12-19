@@ -14,8 +14,10 @@ enum TaskbarTheme {
             return .windowBackground  // opaque; the gradient view paints on top
         case .darkGlass:
             return .hudWindow         // original DeskBar
-        case .brushedMetal, .yellowTab:
+        case .brushedMetal, .yellowTab, .bondiBlue:
             return .windowBackground  // opaque; the gradient view paints on top
+        case .bondiCrystal:
+            return .sidebar           // light frosted glass under a milky tint
         case .aeroGlass:
             return .hudWindow         // dark blur; the gradient adds the blue tint and gloss
         }
@@ -32,7 +34,7 @@ enum TaskbarTheme {
             // Always dark, also when macOS runs in Light mode: white text and light icons
             // (template images and labelColor follow this appearance).
             return NSAppearance(named: .darkAqua)
-        case .brushedMetal, .yellowTab:
+        case .brushedMetal, .yellowTab, .bondiBlue, .bondiCrystal:
             return NSAppearance(named: .aqua)
         }
     }
@@ -51,6 +53,10 @@ enum TaskbarTheme {
             return (NSColor(calibratedWhite: 0.85, alpha: 1), NSColor(calibratedWhite: 0.70, alpha: 1))
         case .yellowTab:
             return (NSColor(calibratedWhite: 0.925, alpha: 1), NSColor(calibratedWhite: 0.825, alpha: 1))
+        case .bondiBlue:
+            return (Bondi.light, Bondi.dark)
+        case .bondiCrystal:
+            return (NSColor(white: 1, alpha: 0.62), NSColor(calibratedRed: 0.90, green: 0.93, blue: 0.95, alpha: 0.50))
         case .aeroGlass:
             // Glossy top, deep blue-teal bottom over the dark blur.
             return (NSColor(calibratedRed: 0.62, green: 0.78, blue: 0.92, alpha: 0.34),
@@ -72,8 +78,10 @@ enum TaskbarTheme {
         case .darkGlass:
             return (NSColor(calibratedRed: 0.15, green: 0.15, blue: 0.16, alpha: 0.90),
                     NSColor(calibratedRed: 0.10, green: 0.10, blue: 0.11, alpha: 0.92))
-        case .macOSGray, .brushedMetal, .yellowTab:
+        case .macOSGray, .brushedMetal, .yellowTab, .bondiBlue:
             return backgroundGradient(for: style)
+        case .bondiCrystal:
+            return (NSColor(white: 1, alpha: 0.86), NSColor(calibratedRed: 0.91, green: 0.94, blue: 0.96, alpha: 0.80))
         case .aeroGlass:
             return (NSColor(calibratedRed: 0.42, green: 0.60, blue: 0.76, alpha: 0.82),
                     NSColor(calibratedRed: 0.06, green: 0.15, blue: 0.24, alpha: 0.88))
@@ -103,6 +111,10 @@ enum TaskbarTheme {
             return NSColor(calibratedWhite: 0.60, alpha: 1)
         case .aeroGlass:
             return NSColor(calibratedRed: 0.02, green: 0.06, blue: 0.10, alpha: 0.75)
+        case .bondiBlue:
+            return NSColor(calibratedRed: 0.0, green: 0.33, blue: 0.41, alpha: 1)
+        case .bondiCrystal:
+            return NSColor(calibratedRed: 0.45, green: 0.52, blue: 0.58, alpha: 0.55)
         }
     }
 
@@ -124,6 +136,10 @@ enum TaskbarTheme {
             return NSColor(white: 1, alpha: 0.75)
         case .aeroGlass:
             return NSColor(white: 1, alpha: 0.45)   // bright glass edge
+        case .bondiBlue:
+            return NSColor(white: 1, alpha: 0.55)
+        case .bondiCrystal:
+            return NSColor(white: 1, alpha: 0.95)
         }
     }
 
@@ -179,11 +195,29 @@ enum TaskbarTheme {
         for style: TaskbarThemeStyle,
         isActive: Bool,
         isHovered: Bool,
-        needsAttention: Bool
+        needsAttention: Bool,
+        height: CGFloat = 32
     ) -> (fill: NSColor, border: NSColor)? {
         switch style {
         case .lightGlass:
             return nil
+        case .bondiBlue, .bondiCrystal:
+            let blue = style == .bondiBlue
+            if isActive {
+                // Candy gel: bright top, saturated middle, light bottom.
+                let stops = blue
+                    ? [NSColor(white: 1, alpha: 0.92), Bondi.light, Bondi.base, Bondi.light]
+                    : [NSColor(white: 1, alpha: 1), NSColor(calibratedRed: 0.91, green: 0.94, blue: 0.96, alpha: 1),
+                       NSColor(calibratedRed: 0.78, green: 0.83, blue: 0.88, alpha: 1), NSColor(calibratedRed: 0.95, green: 0.97, blue: 0.98, alpha: 1)]
+                let border = blue ? Bondi.dark : NSColor(calibratedRed: 0.50, green: 0.57, blue: 0.64, alpha: 1)
+                return (gelPattern(stops, height: height), border)
+            }
+            if needsAttention {
+                return (NSColor(calibratedRed: 1.0, green: 0.86, blue: 0.62, alpha: 1), NSColor(white: 0, alpha: 0.30))
+            }
+            // Milky white pill with fine horizontal pinstripes.
+            let stripe = isHovered ? NSColor(white: 0.975, alpha: 1) : NSColor(calibratedRed: 0.91, green: 0.93, blue: 0.95, alpha: 1)
+            return (pinstripePattern(NSColor(white: 1, alpha: 1), stripe, vertical: false), NSColor(white: 0, alpha: 0.24))
         case .macOSGray:
             return grayButtonColors(isActive: isActive, isHovered: isHovered, needsAttention: needsAttention)
         case .darkGlass:
@@ -238,6 +272,13 @@ enum TaskbarTheme {
             return NSColor(calibratedWhite: isDimmed ? 0.40 : 0.13, alpha: 1)
         case .yellowTab:
             return NSColor(calibratedWhite: isDimmed ? 0.42 : 0.12, alpha: 1)
+        case .bondiBlue:
+            if isActive && !isDimmed {
+                return .white
+            }
+            return NSColor(calibratedRed: 0.11, green: 0.15, blue: 0.20, alpha: isDimmed ? 0.55 : 1)
+        case .bondiCrystal:
+            return NSColor(calibratedRed: 0.11, green: 0.15, blue: 0.20, alpha: isDimmed ? 0.55 : 1)
         }
     }
 
@@ -250,9 +291,54 @@ enum TaskbarTheme {
             return 0
         case .aeroGlass:
             return 4
+        case .bondiBlue, .bondiCrystal:
+            return 12   // pill
         case .lightGlass, .macOSGray, .darkGlass:
             return nil
         }
+    }
+
+    /// Vertical ribs drawn over the taskbar fill (iMac G3 plastic); nil = none.
+    static func ribs(for style: TaskbarThemeStyle) -> NSColor? {
+        switch style {
+        case .bondiBlue:
+            return pinstripePattern(NSColor(white: 1, alpha: 0.22), NSColor.clear, vertical: true)
+        case .bondiCrystal:
+            return pinstripePattern(NSColor(calibratedRed: 0.55, green: 0.62, blue: 0.68, alpha: 0.10), NSColor.clear, vertical: true)
+        default:
+            return nil
+        }
+    }
+
+    /// Bondi Blue palette.
+    enum Bondi {
+        static let light = NSColor(calibratedRed: 0.50, green: 0.83, blue: 0.89, alpha: 1)   // #7FD3E3
+        static let base = NSColor(calibratedRed: 0.0, green: 0.584, blue: 0.714, alpha: 1)   // #0095B6
+        static let dark = NSColor(calibratedRed: 0.0, green: 0.416, blue: 0.51, alpha: 1)    // #006A82
+    }
+
+    /// 1 px line + 3 px gap (vertical ribs) or 1 px / 1 px (horizontal pinstripes),
+    /// as a pattern colour that layers tile.
+    static func pinstripePattern(_ line: NSColor, _ gap: NSColor, vertical: Bool) -> NSColor {
+        let size = vertical ? NSSize(width: 4, height: 1) : NSSize(width: 1, height: 2)
+        let image = NSImage(size: size, flipped: false) { rect in
+            gap.setFill()
+            rect.fill()
+            line.setFill()
+            NSRect(x: 0, y: 0, width: vertical ? 1 : rect.width, height: vertical ? rect.height : 1).fill()
+            return true
+        }
+        return NSColor(patternImage: image)
+    }
+
+    /// Top-to-bottom gradient as a pattern colour exactly `height` tall (tiles sideways).
+    static func gelPattern(_ stops: [NSColor], height: CGFloat) -> NSColor {
+        let h = max(1, height.rounded())
+        let image = NSImage(size: NSSize(width: 1, height: h), flipped: true) { rect in
+            NSGradient(colors: stops)?.draw(in: rect, angle: 90)
+            return true
+        }
+        return NSColor(patternImage: image)
     }
 
     /// Hover / track fills that read on both light and dark glass
@@ -265,6 +351,7 @@ enum TaskbarTheme {
 /// Paints the title-bar gradient behind the taskbar content in the macOS grey theme.
 final class TaskbarThemeBackgroundView: NSView {
     private let gradientLayer = CAGradientLayer()
+    private let ribsLayer = CALayer()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -273,6 +360,9 @@ final class TaskbarThemeBackgroundView: NSView {
         // Layer y grows upwards on macOS: start at the top edge, end at the bottom.
         gradientLayer.startPoint = CGPoint(x: 0.5, y: 1)
         gradientLayer.endPoint = CGPoint(x: 0.5, y: 0)
+        ribsLayer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
+        ribsLayer.frame = gradientLayer.bounds
+        gradientLayer.addSublayer(ribsLayer)
         isHidden = true
     }
 
@@ -281,13 +371,20 @@ final class TaskbarThemeBackgroundView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func apply(_ gradient: (top: NSColor, bottom: NSColor)?) {
+    func apply(_ gradient: (top: NSColor, bottom: NSColor)?, ribs: NSColor? = nil) {
         guard let gradient = gradient else {
             isHidden = true
             return
         }
         gradientLayer.colors = [gradient.top.cgColor, gradient.bottom.cgColor]
+        ribsLayer.frame = gradientLayer.bounds
+        ribsLayer.backgroundColor = ribs?.cgColor
         isHidden = false
+    }
+
+    override func layout() {
+        super.layout()
+        ribsLayer.frame = gradientLayer.bounds
     }
 
     // Purely decorative: never intercept clicks meant for the taskbar.

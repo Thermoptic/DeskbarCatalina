@@ -205,11 +205,11 @@ final class TaskbarPanel: NSPanel {
         if settings.layoutMode.usesGlassChrome {
             let isDark = glassClipView.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             visualEffectView.isHidden = true
-            themeBackgroundView.apply(TaskbarTheme.roundedFill(for: style, isDark: isDark))
+            themeBackgroundView.apply(TaskbarTheme.roundedFill(for: style, isDark: isDark), ribs: TaskbarTheme.ribs(for: style))
         } else {
             visualEffectView.isHidden = false
             visualEffectView.material = TaskbarTheme.backgroundMaterial(for: style)
-            themeBackgroundView.apply(TaskbarTheme.backgroundGradient(for: style))
+            themeBackgroundView.apply(TaskbarTheme.backgroundGradient(for: style), ribs: TaskbarTheme.ribs(for: style))
         }
     }
 
