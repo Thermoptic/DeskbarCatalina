@@ -49,7 +49,6 @@ Everything below is new compared with the original DeskBar.
 - **Minimize or hide.** In Behavior, *Click active window* has two buttons: **Minimize** and **Hide (instant)**. Hide works like Cmd-H: there is no animation, the button stays in the taskbar, and a click brings the app back. The choice is linked to the left click in the Shortcuts tab.
 - **Icon-only buttons** when "Show titles" is off.
 - **Icon size** setting for the window buttons, 16–32 pt.
-
 - **Downloads** (Settings → Launcher → Show Downloads): a button after the pinned apps, like the Dock's Downloads stack. Click it for your 20 newest downloads; hold Option to show a file in Finder instead of opening it.
 
 ### Layouts and themes
