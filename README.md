@@ -66,7 +66,7 @@ Everything below is new compared with the original DeskBar.
 - **Centered Tasks** layout. The bar spans the full width, the Start button stays on the left, and the tray, clock and desktop button stay on the right. Only the window buttons are centered on the screen, like Windows 11.
 - **Three themes:**
   - **Light Glass**: light, translucent and Dock-like.
-  - **macOS grey**: a title-bar-style grey gradient with light buttons.
+  - **macOS Grey**: a title-bar-style grey gradient with light buttons.
   - **Dark Glass**: always dark, also in macOS Light mode, inspired by the Windows 10/11 dark taskbar. Smoky glass, near-white text, light tray icons, and a soft light pill behind the active window.
 - **Dock-style outline**, with a dark outer hairline and a light inner rim.
 - **Even outer margins.** There are optional separator lines around the pinned apps, around the system tray and in front of System resources. They are short (icon height) and light, with space around them. **Show separator lines** in Appearance turns them on or off, and doing so doesn't move anything. There is no line next to the Start button.

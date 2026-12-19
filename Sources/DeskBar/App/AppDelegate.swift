@@ -183,13 +183,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// The DeskBar hexagon mark as an 18 pt template image (adapts to light/dark menu bar).
+    private static func menuBarLogo() -> NSImage {
+        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { rect in
+            let center = NSPoint(x: rect.midX, y: rect.midY)
+            let radius: CGFloat = 7.4
+            let points = [-90.0, -30.0, 30.0, 90.0, 150.0, 210.0].map { degrees -> NSPoint in
+                let angle = CGFloat(degrees) * .pi / 180
+                return NSPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
+            }
+            let path = NSBezierPath()
+            path.move(to: points[0])
+            for point in points.dropFirst() {
+                path.line(to: point)
+            }
+            path.close()
+            // centre line (top to bottom vertex) and half bar to the right edge
+            path.move(to: points[0])
+            path.line(to: points[3])
+            path.move(to: center)
+            path.line(to: NSPoint(x: points[1].x, y: center.y))
+            path.lineWidth = 1.7
+            path.lineJoinStyle = .miter
+            NSColor.black.setStroke()
+            path.stroke()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = "DeskBar"
+        return image
+    }
+
     private func configureStatusItem() {
         let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
         if let button = statusItem.button {
-            let image = SymbolImage.named("gear", accessibilityDescription: "Settings")
-            image?.isTemplate = true
-            button.image = image
+            // WinDock: the app's own hexagon mark instead of a gear.
+            button.image = Self.menuBarLogo()
+            button.toolTip = "DeskBar"
         }
 
         let menu = NSMenu()

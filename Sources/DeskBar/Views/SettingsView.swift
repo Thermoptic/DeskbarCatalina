@@ -53,7 +53,7 @@ final class SettingsView: NSView {
     /// WinDock: popup order of the themes.
     private let themeStyleOptions: [(TaskbarThemeStyle, String)] = [
         (.lightGlass, "Light Glass"),
-        (.macOSGray, "macOS grey (title bar)"),
+        (.macOSGray, "macOS Grey"),
         (.darkGlass, "Dark Glass")
     ]
     private let titleFontSizeSlider = NSSlider(value: 12, minValue: 8, maxValue: 18, target: nil, action: nil)
