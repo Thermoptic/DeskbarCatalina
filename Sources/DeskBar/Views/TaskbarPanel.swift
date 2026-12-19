@@ -66,6 +66,10 @@ final class TaskbarPanel: NSPanel {
     private let rootView: TaskbarPanelRootView
     private let chromeShadowView: NSView
     private let visualEffectView: NSVisualEffectView
+    /// WinDock: clips the glass to the rounded shape with a shape-layer mask. The blurred
+    /// material ignores the layer corner radius (and, on 10.15, the mask image), so
+    /// without this the glass stayed square behind the rounded outline.
+    private let glassClipView = NSView()
     private let themeBackgroundView = TaskbarThemeBackgroundView(frame: .zero)
     /// Inner light rim, 1 px inside the outer outline (Dock style).
     private let innerRimView = NSView(frame: .zero)
@@ -134,7 +138,11 @@ final class TaskbarPanel: NSPanel {
         innerRimView.frame = visualEffectView.bounds.insetBy(dx: TaskbarTheme.outlineWidth, dy: TaskbarTheme.outlineWidth)
         innerRimView.autoresizingMask = [.width, .height]
         visualEffectView.addSubview(innerRimView)
-        chromeShadowView.addSubview(visualEffectView)
+        glassClipView.wantsLayer = true
+        glassClipView.autoresizingMask = []
+        glassClipView.layer?.backgroundColor = NSColor.clear.cgColor
+        glassClipView.addSubview(visualEffectView)
+        chromeShadowView.addSubview(glassClipView)
         rootView.addSubview(chromeShadowView)
         rootView.chromeView = chromeShadowView
         contentView = rootView
@@ -273,7 +281,12 @@ final class TaskbarPanel: NSPanel {
             chromeShadowView.frame = chromeFrame
         }
 
-        let effectFrame = chromeShadowView.bounds
+        let clipFrame = chromeShadowView.bounds
+        if !Self.framesApproximatelyEqual(glassClipView.frame, clipFrame) {
+            glassClipView.frame = clipFrame
+        }
+
+        let effectFrame = glassClipView.bounds
         if !Self.framesApproximatelyEqual(visualEffectView.frame, effectFrame) {
             visualEffectView.frame = effectFrame
         }
@@ -379,8 +392,20 @@ final class TaskbarPanel: NSPanel {
 
         chromeShadowView.layer?.maskedCorners = roundedCorners
         visualEffectView.layer?.maskedCorners = roundedCorners
-        // The blurred material itself ignores the layer's corner radius, so it would stay
-        // square behind the rounded outline. A mask image rounds the material too.
+        // Clip everything (material, theme gradient, content) to the rounded shape.
+        if usesGlassChrome {
+            let maskLayer = CAShapeLayer()
+            maskLayer.frame = glassClipView.bounds
+            maskLayer.path = isCompact
+                ? Self.topRoundedPath(in: glassClipView.bounds, radius: cornerRadius)
+                : CGPath(roundedRect: glassClipView.bounds, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
+            glassClipView.layer?.mask = maskLayer
+        } else {
+            glassClipView.layer?.mask = nil
+        }
+
+        // The blurred material itself ignores the layer's corner radius; a mask image
+        // rounds it as well where AppKit supports that.
         if usesGlassChrome {
             visualEffectView.maskImage = isCompact
                 ? Self.topRoundedMaskImage(radius: cornerRadius)
