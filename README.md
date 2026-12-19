@@ -6,6 +6,12 @@
 
 A Windows-style taskbar for macOS **10.15 Catalina**, with one button per window, a Start button, a system tray (volume, network, Bluetooth and more), a clock and a desktop button.
 
+<p align="center">
+  <b><a href="MANUAL.md">📖 Read the full user manual</a></b> &nbsp;·&nbsp;
+  <a href="#download">⬇ Download</a> &nbsp;·&nbsp;
+  <a href="#whats-new">What's new</a>
+</p>
+
 This edition is made for people who run Catalina on Macs that Apple no longer supports, using [Catalina Patcher](http://dosdude1.com/catalina/) (dosdude1). It works just as well on Macs that run Catalina officially. The original [DeskBar](https://github.com/rajeshgoli/deskbar) by rajeshgoli needs macOS 14 Sonoma or newer. This edition is a port of it that builds and runs on Catalina, plus a number of new features.
 
 <p align="center">
@@ -28,7 +34,7 @@ If macOS still refuses to open it, run this once in Terminal:
 xattr -dr com.apple.quarantine /Applications/DeskBar.app
 ```
 
-Older builds are in the [releases](releases) folder. See [What's new](#whats-new) for the changes in each version. You can also build it yourself, see [Install](#install-build-from-source).
+The **[user manual](MANUAL.md)** explains every feature and setting. Older builds are in the [releases](releases) folder. See [What's new](#whats-new) for the changes in each version. You can also build it yourself, see [Install](#install-build-from-source).
 
 ## Requirements
 
@@ -139,7 +145,7 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 
 | Icon | What it does | Default |
 |------|-------------|---------|
-| **Volume** | The speaker shows the level or mute. Click for a volume slider, Mute and the output device list. Scroll over the icon to change the volume. | on |
+| **Volume** | The speaker shows the level or mute. Click for a volume slider, Mute and the output device list. Scroll over the icon to change the volume, middle-click to mute, ⌥-click for just the outputs. | on |
 | **Network** | Wi-Fi signal bars or Ethernet, dimmed when offline. Click for the network name, Wi-Fi on/off and Network Preferences. | on |
 | **Bluetooth** | Dimmed when off. Click to turn it on or off, and click a paired device to connect or disconnect it. | on |
 | **Battery** | Level and charging state. Only shown on Macs with a battery. | on |
@@ -154,7 +160,7 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 - **Clock.**
   - 24-hour (default) or 12-hour.
   - Your choice of font and size, with an optional date in several formats.
-  - Click it to open Calendar.
+  - Click it to open Calendar, hover for the full date and week number, ⌥-click to copy today's date.
 - **Desktop button** at the far right, like on Windows.
   - Icon: monitor, stacked windows, a thin strip, or the Apple logo.
   - Action: minimize all windows, hide all apps, hide other apps, Show Desktop, or Mission Control.
@@ -185,6 +191,23 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 - The small app icon (16/32 px, Finder list view) is stored in a format Catalina draws correctly.
 
 ## What's new
+
+### v0.4.0
+- **Four new themes:** Brushed Metal (Mac OS X Tiger), Yellow Tab (BeOS), Aero Glass (Windows 7), and two iMac G3 themes, Bondi Blue and Bondi Crystal. There are now 8 themes in all.
+- **Dark Glass reworked** to look like the Windows 10/11 dark taskbar, with light text and icons.
+- **Quick Folders:** pin any folder to the launcher as a list, a stack or a Finder shortcut, with coloured or custom icons.
+  - Drag a folder onto the launcher to add it.
+  - Drop files on a Quick Folder to move or copy them in.
+  - Sort order per folder.
+  - An optional badge for new items.
+  - **Smart Folders**, which are live Spotlight searches.
+  - Middle-click a Quick Folder to open it in Finder.
+- **Export / Import Settings** in General, to move your whole setup to another Mac or keep a backup.
+- **Clock:** hover for the full date and week number; ⌥-click copies today's date.
+- **Volume icon:** middle-click mutes; ⌥-click shows only the outputs; scrolling on a trackpad or Magic Mouse is smooth instead of jumping.
+- **New shortcut actions:** System Preferences and Terminal.
+- The menu bar icon is the DeskBar hexagon instead of a gear.
+- A complete **[user manual](MANUAL.md)**.
 
 ### v0.3.0
 - **Compact** (formerly Compact Glass) and **Full Width Rounded** (formerly Full Width Glass) now rest on the bottom edge. Only their top corners are rounded, with a Dock-like radius, and the corners are really round, including with Light Glass.
@@ -238,7 +261,7 @@ There is a step-by-step guide in Swedish, including troubleshooting, in [CATALIN
 
 1. **Accessibility permission.** An amber banner appears. Click it, then add DeskBar under System Preferences → Security & Privacy → Privacy → Accessibility.
 2. **Screen Recording permission** (optional, for hover thumbnails). Add DeskBar under System Preferences → Security & Privacy → Privacy → Screen Recording.
-3. **The gear icon** in the menu bar opens Settings, or quits DeskBar.
+3. **The DeskBar hexagon** in the menu bar opens Settings, or quits DeskBar.
 
 If you need to start over with the permissions:
 
@@ -270,7 +293,6 @@ These are the default actions. Most mouse actions can be changed in **Settings �
 | **Double-click** the empty taskbar area | Hides all other apps |
 | **Right-click** the empty taskbar area | DeskBar menu |
 | **Click** a system tray icon | Opens its menu (volume slider, Wi-Fi, Bluetooth devices, keyboard language, eject) |
-| **Scroll** over the volume icon | Changes the volume |
 | **Click** the clock | Opens Calendar |
 | **Click** the desktop button | Minimizes all windows. Click again to restore them. |
 | **Click** a pinned (launcher) icon | Activates the app, or launches it if it isn't running |
@@ -281,16 +303,16 @@ These are the default actions. Most mouse actions can be changed in **Settings �
 
 ## Settings
 
-Open them from the gear icon in the menu bar.
+Open them from the DeskBar hexagon in the menu bar. Every setting is explained in the [manual](MANUAL.md#15-settings-tab-by-tab).
 
 | Tab | Options |
 |-----|---------|
-| General | Start at login, Dock mode |
+| General | Start at login, Dock mode, Export / Import Settings |
 | Appearance | Theme, layout (Full Width, Full Width Rounded, Centered Tasks, Compact), taskbar height, title font size, icon size, max button width, show titles, separator lines, thumbnail size |
 | Behavior | Hover delay, window grouping, drag reorder, click active window (Minimize / Hide), attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
 | Widgets | Start button, Clock, Desktop button, System tray (Volume, Network, Bluetooth, Battery, Keyboard language, Eject), System resources |
 | Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click) and the Start button |
-| Launcher | Pinned apps (right-click an app and choose **Pin to Launcher**), Show Downloads |
+| Launcher | Pinned apps (right-click an app and choose **Pin to Launcher**), Show Downloads, Quick Folders |
 | Tray | Hide individual apps from the tray |
 | Blacklist | Apps that never appear in the taskbar |
 

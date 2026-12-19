@@ -1,0 +1,714 @@
+# DeskBar - Catalina Edition: User Manual
+
+This manual covers everything in DeskBar - Catalina Edition **v0.4.0**, from the first launch to every setting.
+
+[← Back to the README](README.md)
+
+---
+
+## Contents
+
+1. [What DeskBar is](#1-what-deskbar-is)
+2. [Installing and the first launch](#2-installing-and-the-first-launch)
+3. [A tour of the taskbar](#3-a-tour-of-the-taskbar)
+4. [Window buttons](#4-window-buttons)
+5. [The Start button](#5-the-start-button)
+6. [The launcher: pinned apps, Downloads and Quick Folders](#6-the-launcher-pinned-apps-downloads-and-quick-folders)
+7. [Quick Folders in depth](#7-quick-folders-in-depth)
+8. [The system tray](#8-the-system-tray)
+9. [The clock](#9-the-clock)
+10. [The desktop button](#10-the-desktop-button)
+11. [The app tray and the System resources widget](#11-the-app-tray-and-the-system-resources-widget)
+12. [Themes and layouts](#12-themes-and-layouts)
+13. [Mouse shortcuts](#13-mouse-shortcuts)
+14. [Keyboard shortcuts](#14-keyboard-shortcuts)
+15. [Settings, tab by tab](#15-settings-tab-by-tab)
+16. [Moving your setup to another Mac](#16-moving-your-setup-to-another-mac)
+17. [Tips and recipes](#17-tips-and-recipes)
+18. [Troubleshooting](#18-troubleshooting)
+19. [Quick reference](#19-quick-reference)
+
+---
+
+## 1. What DeskBar is
+
+DeskBar is a Windows-style taskbar for macOS 10.15 Catalina. It sits along the bottom of the screen and shows:
+
+- **one button per open window**, rather than one icon per app as the Dock does;
+- a **Start button**;
+- your **pinned apps**, **Quick Folders** and the **Downloads stack**;
+- a **system tray** with volume, network, Bluetooth and more;
+- a **clock** and a **desktop button**.
+
+You can keep using the Dock alongside it. You can also tell DeskBar to auto-hide or hide the Dock (see [General](#general)).
+
+The Catalina Edition is a port of [DeskBar](https://github.com/rajeshgoli/deskbar) by Rajesh Goli. The original needs macOS 14; this edition runs on Catalina, including Macs patched with Catalina Patcher.
+
+---
+
+## 2. Installing and the first launch
+
+### Installing
+
+1. Download the latest zip from the [README](README.md#download) and unzip it.
+2. Move **DeskBar.app** to your **Applications** folder.
+3. **The first time, right-click DeskBar.app and choose Open**, then click **Open** in the dialog. A normal double-click is blocked the first time because the app is signed with a local certificate, not by Apple.
+
+If macOS still refuses to open it, run this once in Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/DeskBar.app
+```
+
+### Permissions
+
+DeskBar needs one permission and can use one more:
+
+| Permission | Needed for | Where |
+|------------|-----------|-------|
+| **Accessibility** (required) | Seeing, raising, minimizing and closing windows | System Preferences → Security & Privacy → Privacy → Accessibility |
+| **Screen Recording** (optional) | Live thumbnails when you hover a window button | System Preferences → Security & Privacy → Privacy → Screen Recording |
+
+The first time it runs, DeskBar shows an amber banner in the taskbar. Click it to open the right page in System Preferences, then tick **DeskBar**. If DeskBar does not react right away, quit it and start it again.
+
+### Starting it automatically
+
+Turn on **Settings → General → Start at login**.
+
+### Opening Settings
+
+Click the **DeskBar hexagon** in the menu bar and choose **Settings…**. The same menu has **Quit DeskBar**. You can also right-click the empty taskbar area, or set a mouse shortcut to **Open DeskBar Settings**.
+
+---
+
+## 3. A tour of the taskbar
+
+This is the default **Full Width** layout, from left to right:
+
+```
+[Start] | [pinned apps] [Quick Folders] [Downloads] | [window buttons …]      [app tray] | [system tray] [clock] [desktop]
+```
+
+| Part | What it is |
+|------|-----------|
+| **Start button** | Opens the Applications menu by default. It can open other things instead (see [The Start button](#5-the-start-button)). |
+| **Launcher** | Pinned apps, Quick Folders and the Downloads stack. |
+| **Window buttons** | One button for each open window. |
+| **App tray** | Small icons for running apps that have no open windows. |
+| **System tray** | Volume, network, Bluetooth, battery, keyboard language and eject. |
+| **Clock** | The time, and optionally the date. |
+| **Desktop button** | A thin button at the far right that minimizes or hides everything. |
+
+The thin vertical lines are **separator lines**. You can turn them off in **Settings → Appearance → Show separator lines**, and nothing moves when you do.
+
+---
+
+## 4. Window buttons
+
+Every open window gets its own button, with the app icon and the window title.
+
+### Clicking
+
+- **Click** a button to bring that window to the front.
+- **Click the active window's button** to minimize it. Click it again to bring it back, just as on Windows. If you choose **Hide (instant)** in **Settings → Behavior → Click active window**, the click hides the app like Cmd-H instead, with no animation.
+- **Middle-click** closes the window.
+- **Right-click** opens the window menu, which has:
+  - the app's windows;
+  - **Show All Windows**, **Hide** and **Quit**;
+  - **Pin to Launcher**;
+  - **Blacklist**, which stops the app from ever appearing in the taskbar.
+
+You can change all of these in [Mouse shortcuts](#13-mouse-shortcuts).
+
+### Minimized windows
+
+A minimized window keeps its button, which is dimmed. Click it to restore the window.
+
+### Thumbnails
+
+Hover over a button to see a live thumbnail of the window. This needs the Screen Recording permission. You set the size in **Appearance → Thumbnail size** and the delay before it appears in **Behavior → Hover delay**.
+
+### Reordering
+
+Drag buttons left or right to change their order. You can turn this off with **Behavior → Drag reorder**.
+
+### Grouping
+
+**Behavior → Window grouping** decides whether windows from the same app share one button:
+
+- **Never**: every window gets its own button.
+- **Automatic**: windows are grouped only when the taskbar runs out of room.
+- **Always**: one button per app.
+
+### Titles and size
+
+**Appearance** has these settings for the buttons:
+
+- **Show titles**: turn it off for icon-only buttons.
+- **Icon size**: 16–32 pt.
+- **Title font size**.
+- **Max task width**: the widest a button can get.
+
+### Attention and progress
+
+Turn these on in **Behavior**:
+
+- **Flash apps that want attention**: a button flashes when its app wants attention, for example when a download finishes.
+- **Show app progress indicators**: shows the progress some apps report.
+
+### Maximized windows
+
+When you maximize a window, by double-clicking its title bar or Option-clicking the green button, it fills the screen **down to the top of the taskbar**, not behind it. This works wherever your Dock is.
+
+---
+
+## 5. The Start button
+
+The Start button sits at the far left.
+
+### What it opens
+
+Choose this in **Settings → Widgets → Start button → Opens**:
+
+- **Applications menu**: a menu of your apps, the default.
+- **Launchpad**.
+- **Applications folder**, in Finder.
+- **Spotlight search**.
+- **Mission Control**.
+- **Show desktop**.
+- **Home folder**.
+- **System Preferences**.
+
+**Control-click** the Start button for a quick menu where you can change this without opening Settings.
+
+### Its icon
+
+Choose this in **Settings → Widgets → Start button → Icon**:
+
+- **Launchpad icon**
+- **Four squares**
+- **Dot grid**
+- **Apple logo**, the default
+- **Custom image…**, where you pick any picture
+
+### Other clicks
+
+By default, a **middle-click** opens **Mission Control** and a **right-click** opens **Launchpad**. You can change both in **Settings → Shortcuts → Start button**.
+
+To hide the Start button, untick **Show Start button**.
+
+---
+
+## 6. The launcher: pinned apps, Downloads and Quick Folders
+
+The launcher is the group of icons right after the Start button.
+
+### Pinned apps
+
+- **To pin an app:** right-click its window button or tray icon and choose **Pin to Launcher**.
+- **To unpin, reorder or add apps:** use the table in **Settings → Launcher**.
+- **Click** a pinned app to bring it to the front, or to start it if it isn't running.
+
+### The Downloads stack
+
+This is DeskBar's version of the Dock's Downloads stack. It lists your **20 newest downloads**, newest first:
+
+- **Click** a file to open it.
+- Hold **Option** and click to show the file in Finder instead.
+- **Open in Finder** opens the whole Downloads folder.
+
+There are two ways to get it:
+
+- **As an icon:** turn on **Settings → Launcher → Show Downloads**. An icon appears after your pinned apps and Quick Folders.
+- **From a mouse shortcut:** set any click in **Settings → Shortcuts** to **Show Downloads**. The stack then opens where the pointer is, even if the icon is hidden.
+
+### Quick Folders
+
+Quick Folders are folders pinned to the launcher. The quickest way to add one is to **drag a folder from Finder onto the launcher**. The whole next chapter covers them.
+
+---
+
+## 7. Quick Folders in depth
+
+A Quick Folder works like a Dock stack for any folder you choose.
+
+### Adding a Quick Folder
+
+You can add one in two ways:
+
+- **Drag and drop:** drag a folder from Finder onto an empty part of the launcher, or onto a pinned app. The launcher lights up while you drag. When you drop the folder, it becomes a blue Quick Folder that opens as a list. A folder that is already there is not added twice.
+- **From Settings:** go to **Settings → Launcher → Quick Folders → Add Quick Folder…** and fill in the window described next.
+
+To change a Quick Folder later, choose it in the Quick Folders pop-up menu and click **Edit…**, or right-click its icon and choose **Edit in Settings…**. **Remove** deletes it from the launcher. The folder on disk is not touched.
+
+### The Quick Folder window
+
+| Setting | What it does |
+|---------|-------------|
+| **Type** | **Folder** shows the contents of a real folder. **Smart Folder** shows Spotlight search results (see [Smart Folders](#smart-folders)). |
+| **Name** | The name shown in its menu and tooltip. It defaults to the folder's name. |
+| **Folder / Search in** | The folder to show. For a smart folder, this is where it searches. Click **Choose…**. |
+| **Find, Changed, Name contains** | The search rules. These appear only for smart folders. |
+| **Icon** | **Folder's own icon**, a coloured folder (blue, green, red, orange, yellow, purple, pink or graphite), or **Custom image…**. A preview is shown next to the menu. |
+| **Show as** | **List**: a menu, where subfolders open as submenus. **Stack**: a grid of large icons. **Folder**: opens the folder in Finder. |
+| **Sort by** | **Name**, **Date Modified**, **Date Added**, **Date Created** or **Kind**. With **Folders first** ticked, folders are listed before files. |
+| **Show a badge with the number of new items** | Off by default. See [The new-items badge](#the-new-items-badge). |
+
+### Opening a Quick Folder
+
+- **Click** it to open it the way you chose in **Show as**.
+- **Middle-click** it to open the folder in Finder, whatever **Show as** says. For a smart folder, this opens its search location.
+- **Right-click** it for a menu with:
+  - **Show as** and **Sort by**, with **Folders First**;
+  - **Show Badge for New Items**;
+  - **Open in Finder**;
+  - **Edit in Settings…**;
+  - **Remove from Launcher**.
+
+In **List** view, click a file to open it. In **Stack** view, the first 25 items in your sort order are shown; click one to open it.
+
+### Drag and drop into a Quick Folder
+
+Drop files **on a Quick Folder icon** to put them in that folder:
+
+- On the **same disk**, the files are **moved**.
+- On **another disk**, the files are **copied**.
+- Hold **Option** while you drop to always **copy**.
+- If a file with that name already exists, the new one gets a number, for example "Report 2.pdf".
+- The icon lights up while you drag over it.
+
+You can't drop files on a smart folder, because a smart folder is a search, not a real folder.
+
+### The new-items badge
+
+When **Show a badge with the number of new items** is ticked, a small red number on the icon shows how many items have arrived since you last opened the folder.
+
+- It updates as soon as files arrive.
+- It resets when you click the folder.
+- You can turn it on or off from the right-click menu too.
+
+The badge is useful for a Downloads, Screenshots or Inbox folder.
+
+### Smart Folders
+
+A smart folder is a **live Spotlight search** that updates by itself. Set **Type** to **Smart Folder**, then choose:
+
+| Rule | Choices |
+|------|---------|
+| **Search in** | Any folder. It defaults to your home folder. |
+| **Find** | Any file, Documents, PDF files, Images, Movies, Music, Archives (zip, dmg…), Applications |
+| **Changed** | Today, The last 7 days, The last 30 days, The last year, Any time |
+| **Name contains** | Optional text, for example `invoice` |
+
+Smart folders get a magnifying glass on their icon. They show up to 200 results, sorted the way you chose.
+
+**Examples**
+
+| Smart folder | Settings |
+|--------------|----------|
+| Recent documents | Find: Documents, Changed: The last 7 days, Search in: Home |
+| This week's screenshots | Find: Images, Changed: The last 7 days, Name contains: `Screen Shot` |
+| All invoices | Find: PDF files, Changed: Any time, Name contains: `invoice` |
+| New downloads | Find: Any file, Changed: Today, Search in: Downloads |
+
+Smart folders rely on Spotlight. If a folder is excluded from Spotlight in **System Preferences → Spotlight → Privacy**, its files won't show up.
+
+---
+
+## 8. The system tray
+
+The system tray sits left of the clock. You turn each icon on or off in **Settings → Widgets → System tray**. **Turn All Off** and **Turn All On** switch them all at once.
+
+### Volume
+
+The speaker icon shows the current level, or a crossed-out speaker when the sound is muted.
+
+| Action | What happens |
+|--------|-------------|
+| **Click** | A volume slider, **Mute**, and the list of output devices |
+| **Scroll** | Volume up or down. A mouse wheel moves one step per notch. On a trackpad or Magic Mouse, you need a short swipe for each step. |
+| **Middle-click** | Mute on or off |
+| **⌥-click** | Only the output list: speakers, headphones, AirPlay… |
+
+AirPlay speakers appear in the list only after macOS has used them once, through the AirPlay menu in macOS's own menu bar.
+
+### Network
+
+The network icon shows Wi-Fi signal bars or Ethernet, and it is dimmed when you are offline. Click it to see the network name, turn Wi-Fi on or off, or open Network Preferences.
+
+### Bluetooth
+
+The Bluetooth icon is dimmed when Bluetooth is off. Click it to turn Bluetooth on or off, or click a paired device to connect or disconnect it.
+
+### Battery
+
+The battery icon shows the level and whether the Mac is charging. It only appears on Macs with a battery.
+
+### Keyboard language
+
+The keyboard icon shows the current input source as text, such as SV or EN. Click it to switch to another one. It is off by default.
+
+### Eject
+
+The eject icon appears only while a USB drive, external disk or disk image is mounted. Click it to eject the disk; if more than one is mounted, you choose which.
+
+---
+
+## 9. The clock
+
+The clock sits at the right end of the taskbar.
+
+| Action | What happens |
+|--------|-------------|
+| **Hover** | The full date, for example *Saturday, 19 December 2026*, and the **week number** (ISO 8601) |
+| **Click** | Opens Calendar |
+| **⌥-click** | Copies today's date as `2026-12-19` to the clipboard. The clock blinks briefly to confirm. |
+
+### Clock settings
+
+These are in **Settings → Widgets → Clock**:
+
+- **Time format**: 24-hour, the default, or 12-hour.
+- **Font**: System, System with monospaced digits, Helvetica Neue, Avenir Next, Futura, Menlo, Georgia or Courier.
+- **Font size**.
+- **Show date under the time**.
+- **Date format**:
+  - `2026-12-18`
+  - `18/12/2026`
+  - `12/18/2026`
+  - short month name
+  - short weekday
+  - long weekday
+- **Show clock**: untick it to hide the clock.
+
+---
+
+## 10. The desktop button
+
+The desktop button is a thin button at the far right, like the one on Windows.
+
+**On click** decides what it does:
+
+- **Minimize all windows**
+- **Hide all apps**
+- **Hide other apps**: everything except the frontmost app
+- **Show desktop**: the macOS gesture, where windows slide aside
+- **Mission Control**
+
+**Minimize** and **hide** work as toggles, so a second click brings everything back.
+
+**Icon** sets how it looks: **Desktop** (a small monitor), **Windows going down**, **Corner strip** (a thin strip, as on Windows 10) or **Apple logo**.
+
+Right-click the button for a quick menu where you can change what it does. Untick **Show desktop button** to hide it.
+
+---
+
+## 11. The app tray and the System resources widget
+
+### App tray
+
+The app tray shows small icons for running apps that have **no open windows**, such as menu-bar helpers or an app whose last window you closed.
+
+- **Click** an icon to bring the app to the front, or to reopen a window if it has none.
+- **Right-click** an icon for **Hide**, **Quit**, **Pin to Launcher** and **Hide Tray Icon**.
+
+To hide particular apps from the tray, go to **Settings → Tray**, tick **Hide selected tray app icons**, and choose the apps. **Show All Hidden Apps** brings them all back.
+
+### System resources
+
+Turn on **Settings → Widgets → Show system resource widget** to add small bars for:
+
+- **Memory pressure**
+- **CPU usage**
+- **GPU usage**
+- **Network speed and Ethernet health**
+
+Tick the ones you want. **Location** places the widget in the **DeskBar taskbar** or in the **Menu Bar**. **Show on** chooses the screen.
+
+### Activity mode
+
+With **Behavior → Activity mode** turned on, **holding Control** shows each window's CPU and memory use on its button.
+
+---
+
+## 12. Themes and layouts
+
+Choose these in **Settings → Appearance**. Any theme works with any layout.
+
+### Themes
+
+| Theme | Inspired by | Look |
+|-------|-------------|------|
+| **Light Glass** | The Catalina Dock | Light, translucent and Dock-like. It follows Light/Dark mode. |
+| **macOS Grey** (default) | Catalina title bars | A grey title-bar gradient with light toolbar-style buttons |
+| **Dark Glass** | The Windows 10/11 dark taskbar | Always dark: smoky glass, light text and icons, and a soft pill behind the active window |
+| **Brushed Metal** | Mac OS X Tiger | Brushed aluminium with an Aqua-blue active window |
+| **Yellow Tab** | BeOS / Haiku | Light grey square tabs, with a yellow tab for the active window |
+| **Aero Glass** | Windows 7 | Blue-tinted glass with a glossy top half and white text |
+| **Bondi Blue** | iMac G3 (1998) | Translucent teal plastic with fine ribs and candy-gel buttons |
+| **Bondi Crystal** | iMac G3 without colour | Frosted, clear ribbed plastic with an ice-gel active window |
+
+### Layouts
+
+| Layout | What it does |
+|--------|-------------|
+| **Full Width** | Edge to edge, with buttons from the left, like Windows 10 |
+| **Full Width Rounded** | Almost full width with rounded top corners, like the Dock |
+| **Centered Tasks** | Edge to edge. Only the window buttons are centered, like Windows 11. |
+| **Compact** | A narrow bar, just as wide as its content, centered like the Dock |
+
+### Size and details
+
+- **Taskbar height**, **Title font size**, **Icon size**, **Max task width** and **Thumbnail size** are sliders. **Reset Sliders to Defaults** puts them back.
+- **Show separator lines** turns the thin lines around the pinned apps and the tray on or off.
+
+---
+
+## 13. Mouse shortcuts
+
+**Settings → Shortcuts** lets you choose what each mouse button does in three places:
+
+| Place | Clicks you can set |
+|-------|-------------------|
+| **Window buttons** | Left, middle, right |
+| **Empty taskbar area** | Left, middle, right, double-click |
+| **Start button** | Left, middle, right |
+
+### Actions for window buttons only
+
+- Activate / minimize window
+- Activate / hide window (instant)
+- Maximize / restore
+- Close window
+- Minimize window
+- Hide app
+- Quit app
+- New window (Cmd-N)
+- Show all windows of the app (App Exposé)
+- Window menu
+
+### Actions for all three places
+
+- Start button action
+- Applications menu
+- Launchpad
+- Spotlight search
+- Show Downloads
+- Mission Control
+- Minimize all windows
+- Hide all apps
+- Hide other apps
+- Show desktop
+- **Lock screen**
+- **System Preferences**
+- **Terminal**
+- Open DeskBar Settings
+- Nothing, or Default, which is DeskBar's built-in behaviour
+
+### The defaults
+
+| Where | Click | Action |
+|-------|-------|--------|
+| Window button | Left | Activate / minimize |
+| Window button | Middle | Close window |
+| Window button | Right | Window menu |
+| Empty area | Middle | Hide all apps |
+| Empty area | Double-click | Hide other apps |
+| Empty area | Right | DeskBar menu |
+| Start button | Middle | Mission Control |
+| Start button | Right | Launchpad |
+
+**Behavior → Click active window** (Minimize or Hide) changes the left click on window buttons.
+
+---
+
+## 14. Keyboard shortcuts
+
+| Keys | What happens |
+|------|-------------|
+| **Option-Tab** | The window switcher. Keep holding Option and press Tab to move on, and add Shift to go back. Turn it on in **Behavior → Enable Alt-Tab / Option-Tab window switcher**. |
+| **Apps launcher shortcut** | Opens Launchpad. Choose Control-Option-Return, Option-Space, Control-Option-Space or Tap Command in **Behavior**. |
+| **Control** (held) | Activity mode: CPU and memory per window, if turned on |
+| **Option** + click | On the clock it copies the date. On the volume icon it shows the outputs. In the Downloads stack it shows the file in Finder. On a Quick Folder drop it always copies. |
+
+---
+
+## 15. Settings, tab by tab
+
+### General
+
+| Setting | What it does |
+|---------|-------------|
+| **Start at login** | Starts DeskBar when you log in |
+| **Dock mode** | **Independent** leaves the Dock alone. **Auto-Hide Dock** makes the Dock hide until you point at it. **Hide Dock** keeps it out of the way. |
+| **Export Settings… / Import Settings…** | Moves your whole setup to a file and back (see [Moving your setup](#16-moving-your-setup-to-another-mac)) |
+
+### Appearance
+
+| Setting | What it does |
+|---------|-------------|
+| **Theme** | One of the 8 themes |
+| **DeskBar layout** | Full Width, Full Width Rounded, Centered Tasks or Compact |
+| **Taskbar height** | The height of the bar |
+| **Title font size** | The size of the window titles |
+| **Icon size** | 16–32 pt |
+| **Max task width** | The widest a window button can get |
+| **Show titles** | Off gives icon-only buttons |
+| **Show separator lines** | The thin divider lines |
+| **Thumbnail size** | The size of the hover thumbnails |
+
+### Behavior
+
+| Setting | What it does |
+|---------|-------------|
+| **Hover delay** | How long you hover before a thumbnail appears |
+| **Window grouping** | Never, Automatic or Always |
+| **Drag reorder** | Lets you drag window buttons into a new order |
+| **Click active window** | **Minimize** or **Hide (instant)** |
+| **Flash apps that want attention** | A button flashes when its app needs you |
+| **Show app progress indicators** | Shows the progress some apps report |
+| **Activity mode** | Hold Control for CPU and memory per window |
+| **Show over full-screen apps** | Keeps the taskbar visible over full-screen apps |
+| **Show on all monitors** | Shows a taskbar on every screen |
+| **Enable Alt-Tab / Option-Tab window switcher** | The keyboard window switcher |
+| **Enable Apps launcher shortcut** | A key combination that opens Launchpad |
+
+### Widgets
+
+Each widget has its own box:
+
+- **Start button**: show, icon and what it opens
+- **Clock**: show, time format, font, size, date and date format
+- **Desktop button**: show, icon and on click
+- **System tray**: Volume, Network, Bluetooth, Battery, Keyboard language and Eject, plus **Turn All Off**
+- **System resources**: show, metrics, location and screen
+
+### Shortcuts
+
+Left, middle and right click (plus double-click on the empty area) for window buttons, the empty taskbar area and the Start button. See [Mouse shortcuts](#13-mouse-shortcuts).
+
+### Launcher
+
+| Setting | What it does |
+|---------|-------------|
+| **Show Downloads** | The Downloads stack icon |
+| **Quick Folders** | Choose a folder, then **Edit…**, **Remove** or **Add Quick Folder…** |
+| **Pinned apps** | Add with **Add...**, remove, and drag to reorder |
+
+### Tray
+
+**Hide selected tray app icons** and the list of apps to hide. **Show All Hidden Apps** brings them back.
+
+### Blacklist
+
+Apps on this list never appear in the taskbar.
+
+---
+
+## 16. Moving your setup to another Mac
+
+1. On the first Mac, open **Settings → General → Export Settings…**. A file such as `DeskBar Settings 2026-12-19.deskbarsettings` is saved to your desktop.
+2. Copy the file to the other Mac, for example with a USB stick, AirDrop or e-mail.
+3. On the other Mac, open **Settings → General → Import Settings…**, choose the file and click **Import and Restart**.
+
+**What moves:**
+
+- theme and layout
+- all sizes
+- shortcuts
+- pinned apps
+- Quick Folders
+- tray and widget settings
+- clock settings
+- blacklist and hidden tray apps
+
+**What stays on each Mac:**
+
+- **Start at login**, which must be turned on on each Mac
+- which screen a widget is pinned to
+
+Custom images and Quick Folder locations are saved as paths. If they are somewhere else on the new Mac, edit them in Settings.
+
+You can also use an exported file as a **backup**. Import it to undo experiments with the settings.
+
+---
+
+## 17. Tips and recipes
+
+**Make it feel like Windows 10**
+- Layout **Full Width**, theme **Dark Glass**.
+- **Dock mode: Hide Dock**.
+- Start button icon **Four squares**, opening the **Applications menu**.
+- Desktop button icon **Corner strip**, on click **Minimize all windows**.
+
+**Make it feel like Windows 11**
+- Layout **Centered Tasks**, theme **Light Glass** or **Dark Glass**.
+- **Show titles** off, for icon-only buttons.
+
+**A Dock replacement for a Mac used as a TV**
+- Layout **Compact**, and **Dock mode: Hide Dock**.
+- Pin only the browser and your streaming apps.
+- Set **Taskbar height** a little larger so the bar is easy to see from the sofa.
+
+**A tidy Downloads folder**
+- Add **Downloads** as a Quick Folder with **Show as: Stack**, **Sort by: Date Added** and the **badge** on.
+- The badge shows new files, and you can drop files on it to move them back.
+
+**Quick lock**
+- In **Shortcuts**, set **Empty area → Double-click** to **Lock screen**.
+
+**One click to the Terminal**
+- In **Shortcuts**, set **Start button → Middle** to **Terminal**.
+
+**Check the week number**
+- Hover over the clock.
+
+---
+
+## 18. Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| **No window buttons appear** | Give DeskBar the Accessibility permission. If it's already ticked, untick it and tick it again, then restart DeskBar. |
+| **No thumbnails** | Give DeskBar the Screen Recording permission, then restart DeskBar. |
+| **"DeskBar can't be opened"** | Right-click the app and choose **Open**, or run the `xattr` command from [Installing](#installing). |
+| **Permissions are asked for after every rebuild** | Run `bash scripts/setup-signing.sh` once (see the README's [Code signing](README.md#code-signing)). |
+| **Building fails with `errSecInternalComponent`** | The keychain is locked. Run `security unlock-keychain ~/Library/Keychains/login.keychain-db` and build again. |
+| **`Could not resolve host: github.com`** | The Mac is offline or has a DNS problem. Check the network and try again. |
+| **A smart folder is empty** | Check that Spotlight indexes the folder and that the rules aren't too strict. Try **Changed: Any time**. |
+| **An AirPlay speaker isn't in the output list** | Choose it once from macOS's own AirPlay menu. After that it is listed. |
+| **The taskbar covers part of a window** | Maximize the window again. Maximized windows stop above the taskbar. |
+| **Everything looks wrong after experimenting** | Import a saved settings file, or start over with the commands below. |
+
+To reset the permissions:
+
+```bash
+tccutil reset Accessibility com.deskbar.app
+tccutil reset ScreenCapture com.deskbar.app
+```
+
+To reset all settings to the first-launch defaults (quit DeskBar first):
+
+```bash
+defaults delete com.deskbar.app
+```
+
+---
+
+## 19. Quick reference
+
+| Where | Click | Middle-click | Right-click | ⌥-click | Other |
+|-------|-------|--------------|-------------|---------|-------|
+| **Window button** | Activate / minimize | Close | Window menu | — | Hover for a thumbnail, drag to reorder |
+| **Start button** | Applications menu | Mission Control | Launchpad | — | Control-click for the quick menu |
+| **Pinned app** | Activate / launch | — | App menu | — | — |
+| **Quick Folder** | Open (list, stack or folder) | Open in Finder | Folder menu | Always copy, when dropping | Drop files to move them in |
+| **Downloads** | The stack | — | — | Show in Finder, in the stack | — |
+| **Volume** | Slider and outputs | Mute | Same as click | Outputs only | Scroll to change the volume |
+| **Other tray icons** | Their menu | — | Same as click | — | — |
+| **Clock** | Calendar | — | — | Copy the date | Hover for the date and week |
+| **Desktop button** | Minimize / hide all | — | Quick menu | — | — |
+| **Empty area** | — | Hide all apps | DeskBar menu | — | Double-click hides other apps |
+| **Launcher (empty part)** | — | — | — | — | Drop a folder to add a Quick Folder |
+
+[← Back to the README](README.md)
