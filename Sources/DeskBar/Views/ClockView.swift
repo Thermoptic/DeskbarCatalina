@@ -30,7 +30,7 @@ final class ClockView: NSView {
         translatesAutoresizingMaskIntoConstraints = false
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
-        toolTip = "Open Calendar"
+        updateToolTip()
 
         for label in [timeLabel, dateLabel] {
             label.alignment = .center
@@ -167,7 +167,37 @@ final class ClockView: NSView {
         self.timer = timer
     }
 
+    private var toolTipDay: String?
+
+    /// Hover text: full date and ISO week number, plus what the clicks do. Rebuilt when the
+    /// day changes.
+    private func updateToolTip() {
+        let now = Date()
+        let dayKey = Self.isoDayFormatter.string(from: now)
+        guard dayKey != toolTipDay else {
+            return
+        }
+        toolTipDay = dayKey
+        let fullDate = DateFormatter()
+        fullDate.locale = Locale.current
+        fullDate.dateStyle = .full
+        fullDate.timeStyle = .none
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.locale = Locale.current
+        let week = calendar.component(.weekOfYear, from: now)
+        toolTip = "\(fullDate.string(from: now))\nWeek \(week)\n\nClick: open Calendar · ⌥-click: copy date (\(dayKey))"
+    }
+
+    private static let isoDayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
     private func updateText() {
+        updateToolTip()
         let now = Date()
         let time = timeFormatter.string(from: now)
         if timeLabel.stringValue != time {
@@ -189,12 +219,32 @@ final class ClockView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        if event.modifierFlags.contains(.option) {
+            copyDate()
+            return
+        }
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") else {
             return
         }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         NSWorkspace.shared.openApplication(at: url, configuration: configuration)
+    }
+
+    /// ⌥-click: today's date (yyyy-MM-dd) to the clipboard, with a short blink as feedback.
+    private func copyDate() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(Self.isoDayFormatter.string(from: Date()), forType: .string)
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.12
+            self.animator().alphaValue = 0.3
+        }, completionHandler: {
+            NSAnimationContext.runAnimationGroup({ context in
+                context.duration = 0.25
+                self.animator().alphaValue = 1
+            }, completionHandler: nil)
+        })
     }
 
     // MARK: Formats and fonts (also used by Settings for its menu titles)

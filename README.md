@@ -71,7 +71,7 @@ There are two ways to open it:
 - **From a mouse shortcut.** In **Settings → Shortcuts**, set any click to **Show Downloads**, for example a middle click on the Start button, or a double-click on the empty taskbar area. The stack then opens where the pointer is, even if the Downloads icon is hidden.
 
 ### Quick Folders
-Pin any folder to the launcher, like a Dock stack for your own folders. In **Settings → Launcher → Add Quick Folder…** choose:
+Pin any folder to the launcher, like a Dock stack for your own folders. The quickest way is to **drag a folder from Finder onto the launcher**. For more choices, use **Settings → Launcher → Add Quick Folder…**:
 
 | Setting | Options |
 |---------|---------|
@@ -260,6 +260,13 @@ These are the default actions. Most mouse actions can be changed in **Settings �
 | **Middle-click** the Start button | Mission Control |
 | **Right-click** the Start button | Launchpad. Control-click instead opens a quick menu to change what the Start button opens. |
 | **Middle-click** the empty taskbar area | Hides all apps |
+| **Hover over** the clock | Full date and week number |
+| **⌥-click** the clock | Copies today's date (2026-12-19) |
+| **Scroll** on the volume icon | Volume up/down |
+| **Middle-click** the volume icon | Mute on/off |
+| **⌥-click** the volume icon | Choose output: speakers, headphones, AirPlay… |
+| **Drag a folder** onto the launcher | Adds it as a Quick Folder |
+| **Middle-click** a Quick Folder | Opens it in Finder |
 | **Double-click** the empty taskbar area | Hides all other apps |
 | **Right-click** the empty taskbar area | DeskBar menu |
 | **Click** a system tray icon | Opens its menu (volume slider, Wi-Fi, Bluetooth devices, keyboard language, eject) |

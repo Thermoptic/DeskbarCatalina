@@ -39,6 +39,9 @@ final class LauncherZoneView: NSStackView {
 
         configureButtonsStackView()
         configureDividerView()
+        // WinDock: drop a folder from Finder on the launcher to add it as a Quick Folder.
+        // (Drops on a Quick Folder icon itself go to that folder instead.)
+        registerForDraggedTypes([.fileURL])
         bindDividerVisibility()
         bindState()
         rebuildButtons()
@@ -52,6 +55,60 @@ final class LauncherZoneView: NSStackView {
     func refresh() {
         iconCache.removeAll()
         rebuildButtons()
+    }
+
+    // MARK: Folder drop → Quick Folder
+
+    private func droppedFolders(_ sender: NSDraggingInfo) -> [URL] {
+        let urls = sender.draggingPasteboard.readObjects(
+            forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]
+        ) as? [URL] ?? []
+        let existing = Set(settings.quickFolders.map { $0.path })
+        return urls.filter { FolderContentsMenu.isFolder($0) && !existing.contains($0.path) }
+    }
+
+    private func setDropHighlight(_ on: Bool) {
+        wantsLayer = true
+        layer?.cornerRadius = 6
+        layer?.backgroundColor = on ? NSColor.controlAccentColor.withAlphaComponent(0.25).cgColor : nil
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        guard !droppedFolders(sender).isEmpty else {
+            return []
+        }
+        setDropHighlight(true)
+        return .link
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        droppedFolders(sender).isEmpty ? [] : .link
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        setDropHighlight(false)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        setDropHighlight(false)
+        let folders = droppedFolders(sender)
+        guard !folders.isEmpty else {
+            return false
+        }
+        var updated = settings.quickFolders
+        for url in folders {
+            updated.append(QuickFolder(
+                id: UUID().uuidString,
+                name: FileManager.default.displayName(atPath: url.path),
+                path: url.path,
+                iconStyle: "blue",
+                customIconPath: nil,
+                display: .list
+            ))
+        }
+        settings.quickFolders = updated
+        return true
     }
 
     func preferredContentWidth() -> CGFloat {

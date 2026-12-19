@@ -96,6 +96,10 @@ final class SystemTrayView: NSStackView {
                 SystemAudio.setMuted(false)
             }
         }
+        volumeItem.alternateMenuProvider = { [weak self] in self?.makeOutputMenu() }
+        volumeItem.middleClickHandler = {
+            SystemAudio.setMuted(!SystemAudio.isMuted())
+        }
         volumeItem.afterAction = { [weak self] in self?.refreshVolume() }
 
         networkItem.menuProvider = { [weak self] in self?.makeNetworkMenu() }
@@ -209,11 +213,13 @@ final class SystemTrayView: NSStackView {
         let volume = SystemAudio.volume()
         let muted = SystemAudio.isMuted()
         volumeItem.image = SystemTrayIcons.speaker(level: muted ? nil : volume)
+        let status: String
         if let volume = volume {
-            volumeItem.toolTip = muted ? "Sound: muted" : "Sound: \(Int((volume * 100).rounded())) %"
+            status = muted ? "Sound: muted" : "Sound: \(Int((volume * 100).rounded())) %"
         } else {
-            volumeItem.toolTip = "Sound"
+            status = "Sound"
         }
+        volumeItem.toolTip = status + "\nScroll: volume · Middle-click: mute · ⌥-click: output"
         if let slider = volumeSlider, let volume = volume {
             slider.doubleValue = Double(volume)
         }
@@ -318,6 +324,30 @@ final class SystemTrayView: NSStackView {
             }
         }
 
+        menu.addItem(.separator())
+        menu.addItem(actionItem("Sound Preferences…", #selector(openSoundPreferences(_:))))
+        return menu
+    }
+
+    /// ⌥-click on the volume icon: just the output devices (speakers, headphones, AirPlay…).
+    private func makeOutputMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        menu.addItem(Self.header("Output"))
+        let currentDevice = SystemAudio.defaultOutputDevice()
+        let devices = SystemAudio.outputDevices()
+        if devices.isEmpty {
+            let none = NSMenuItem(title: "No output devices", action: nil, keyEquivalent: "")
+            none.isEnabled = false
+            menu.addItem(none)
+        }
+        for device in devices {
+            let item = NSMenuItem(title: device.name, action: #selector(chooseOutputDevice(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = Int(device.id)
+            item.state = device.id == currentDevice ? .on : .off
+            menu.addItem(item)
+        }
         menu.addItem(.separator())
         menu.addItem(actionItem("Sound Preferences…", #selector(openSoundPreferences(_:))))
         return menu
@@ -528,6 +558,10 @@ final class SystemTrayItemView: NSView {
     let itemWidth: CGFloat
     var menuProvider: (() -> NSMenu?)?
     var scrollHandler: ((CGFloat) -> Void)?
+    /// Shown instead of `menuProvider`'s menu when the item is Option-clicked.
+    var alternateMenuProvider: (() -> NSMenu?)?
+    /// Runs on a middle click (volume: mute on/off).
+    var middleClickHandler: (() -> Void)?
     var afterAction: (() -> Void)?
 
     var image: NSImage? {
@@ -629,11 +663,24 @@ final class SystemTrayItemView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        if event.modifierFlags.contains(.option), let alternate = alternateMenuProvider?() {
+            show(alternate)
+            return
+        }
         showMenu()
     }
 
     override func rightMouseDown(with event: NSEvent) {
         showMenu()
+    }
+
+    override func otherMouseDown(with event: NSEvent) {
+        guard event.buttonNumber == 2, let middleClickHandler = middleClickHandler else {
+            super.otherMouseDown(with: event)
+            return
+        }
+        middleClickHandler()
+        afterAction?()
     }
 
     /// Trackpad / Magic Mouse scrolling sends many small deltas; collect them so one
@@ -683,6 +730,10 @@ final class SystemTrayItemView: NSView {
         guard let menu = menuProvider?() else {
             return
         }
+        show(menu)
+    }
+
+    private func show(_ menu: NSMenu) {
         isHovered = false
         _ = menu.popUp(positioning: nil, at: NSPoint(x: 0, y: bounds.height + 4), in: self)
         afterAction?()
