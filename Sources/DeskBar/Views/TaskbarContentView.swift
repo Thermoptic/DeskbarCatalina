@@ -3355,12 +3355,12 @@ private struct TaskZoneWidthMeasurement {
     }
 }
 
+/// Sits between the window groups for the left half, the middle and the right half of the
+/// screen. WinDock: invisible (no line between open windows), it only keeps the gap.
 private final class TaskZoneSeparatorView: NSView {
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         translatesAutoresizingMaskIntoConstraints = false
-        wantsLayer = true
-        layer?.backgroundColor = NSColor.separatorColor.withAlphaComponent(0.6).cgColor
 
         NSLayoutConstraint.activate([
             widthAnchor.constraint(equalToConstant: 1),
