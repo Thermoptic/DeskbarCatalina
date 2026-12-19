@@ -70,20 +70,39 @@ There are two ways to open it:
 - **As an icon in the taskbar.** Turn on **Settings → Launcher → Show Downloads**. A Downloads folder icon appears after your pinned apps, next to the Start button. Click it to open the stack.
 - **From a mouse shortcut.** In **Settings → Shortcuts**, set any click to **Show Downloads**, for example a middle click on the Start button, or a double-click on the empty taskbar area. The stack then opens where the pointer is, even if the Downloads icon is hidden.
 
-### Layouts and themes
-- **Compact** layout: a narrow bar centered on the bottom edge, like the Dock. Only the top corners are rounded, with a Dock-like radius, and the bar runs straight down to the screen edge.
-- **Full Width Rounded** layout: the same shape across the whole width, with a small margin on each side.
-- In the rounded layouts the bar draws its own translucent background, clipped to the shape, so the corners are really round. On Catalina the system blur is always square.
-- **Centered Tasks** layout. The bar spans the full width, the Start button stays on the left, and the tray, clock and desktop button stay on the right. Only the window buttons are centered on the screen, like Windows 11.
-- **Eight themes:**
-  - **Light Glass**: light, translucent and Dock-like.
-  - **macOS Grey**: a title-bar-style grey gradient with light buttons.
-  - **Dark Glass**: always dark, also in macOS Light mode, inspired by the Windows 10/11 dark taskbar. Smoky glass, near-white text, light tray icons, and a soft light pill behind the active window.
-  - **Brushed Metal**: brushed aluminium in the style of Mac OS X Tiger, with an Aqua-blue active window.
-  - **Yellow Tab**: light grey square tabs in the style of BeOS and Haiku. The active window is the yellow tab.
-  - **Aero Glass**: blue-tinted glass with a glossy top half in the style of Windows 7, with white text and glass tiles.
-  - **Bondi Blue**: the first iMac G3. Translucent teal plastic with fine vertical ribs, milky white pinstriped pill buttons, and a glossy candy-gel active window.
-  - **Bondi Crystal**: the same iMac plastic without colour, frosted, light and clear, with a clear gel active window.
+### Themes and layouts
+DeskBar comes with **8 themes** and **4 layouts**. Choose them in **Settings → Appearance → Theme** and **DeskBar layout**, and combine them however you like. Every theme works with every layout.
+
+<p align="center">
+  <img src="docs/images/taskbar-dark-glass.png" alt="Dark Glass theme with the Full Width Rounded layout">
+</p>
+<p align="center"><sub>Dark Glass with Full Width Rounded</sub></p>
+
+**Themes**
+
+| Theme | Inspired by | Look |
+|-------|-------------|------|
+| **Light Glass** | The Catalina Dock | Light, translucent and Dock-like. Follows Light/Dark mode. |
+| **macOS Grey** | Catalina title bars | Grey title-bar gradient with light toolbar-style buttons. |
+| **Dark Glass** | Windows 10/11 dark taskbar | Always dark: smoky glass, near-white text, light icons, a soft light pill behind the active window. |
+| **Brushed Metal** | Mac OS X Tiger | Brushed aluminium with an Aqua-blue active window. |
+| **Yellow Tab** | BeOS / Haiku | Light grey square tabs, with the yellow tab for the active window. |
+| **Aero Glass** | Windows 7 | Blue-tinted glass with a glossy top half, white text and glass tiles. |
+| **Bondi Blue** | iMac G3 (1998) | Translucent teal plastic with fine ribs, milky white pinstriped pills, and a candy-gel active window. |
+| **Bondi Crystal** | iMac G3, without colour | The same ribbed plastic, frosted and clear, with an ice-gel active window. |
+
+**Layouts**
+
+| Layout | What it does |
+|--------|--------------|
+| **Full Width** | Edge to edge across the bottom of the screen. Window buttons start from the left, like Windows 10. |
+| **Full Width Rounded** | Almost the full width, with a small margin on each side. The top corners are rounded like the Dock's, and the bar runs straight down to the screen edge. |
+| **Centered Tasks** | Edge to edge, with the Start button on the left and the tray, clock and desktop button on the right. Only the window buttons are centered on the screen, like Windows 11. |
+| **Compact** | A narrow bar centered on the bottom edge, just as wide as its content, like the Dock. Rounded top corners. |
+
+In the rounded layouts the bar draws its own translucent background, clipped to the shape, so the corners are really round. On Catalina the system blur is always square.
+
+**Details**
 - **Dock-style outline**, with a dark outer hairline and a light inner rim.
 - **Even outer margins.** There are optional separator lines around the pinned apps, around the system tray and in front of System resources. They are short (icon height) and light, with space around them. **Show separator lines** in Appearance turns them on or off, and doing so doesn't move anything. There is no line next to the Start button.
 
