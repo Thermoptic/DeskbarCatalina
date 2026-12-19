@@ -193,7 +193,7 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 ## What's new
 
 ### v0.4.0
-- **Four new themes:** Brushed Metal (Mac OS X Tiger), Yellow Tab (BeOS), Aero Glass (Windows 7), and two iMac G3 themes, Bondi Blue and Bondi Crystal. There are now 8 themes in all.
+- **Five new themes:** Brushed Metal (Mac OS X Tiger), Yellow Tab (BeOS), Aero Glass (Windows 7), and two iMac G3 themes, Bondi Blue and Bondi Crystal. There are now 8 themes in all.
 - **Dark Glass reworked** to look like the Windows 10/11 dark taskbar, with light text and icons.
 - **Quick Folders:** pin any folder to the launcher as a list, a stack or a Finder shortcut, with coloured or custom icons.
   - Drag a folder onto the launcher to add it.
