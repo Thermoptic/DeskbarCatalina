@@ -54,7 +54,7 @@ final class SettingsView: NSView {
     private let themeStyleOptions: [(TaskbarThemeStyle, String)] = [
         (.lightGlass, "Light Glass"),
         (.macOSGray, "macOS grey (title bar)"),
-        (.darkGlass, "Dark glass")
+        (.darkGlass, "Dark Glass")
     ]
     private let titleFontSizeSlider = NSSlider(value: 12, minValue: 8, maxValue: 18, target: nil, action: nil)
     private let taskIconSizeSlider = NSSlider(value: 24, minValue: 16, maxValue: 32, target: nil, action: nil)

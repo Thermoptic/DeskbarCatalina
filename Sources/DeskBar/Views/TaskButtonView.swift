@@ -800,6 +800,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.updateBackgroundColor()
+                self?.updateAppearance()
             }
             .store(in: &cancellables)
 
@@ -1433,6 +1434,14 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private func textColor() -> NSColor {
+        if settings.themeStyle == .darkGlass {
+            switch windowState {
+            case .minimized, .hidden:
+                return TaskbarTheme.darkTitleColor(isDimmed: true)
+            case .active, .normal:
+                return TaskbarTheme.darkTitleColor(isDimmed: false)
+            }
+        }
         switch windowState {
         case .minimized, .hidden:
             return .secondaryLabelColor
@@ -1477,6 +1486,17 @@ final class TaskButtonView: NSView, NSDraggingSource {
         // WinDock: the macOS grey theme draws buttons like light title-bar toolbar buttons.
         if settings.themeStyle == .macOSGray {
             let colors = TaskbarTheme.grayButtonColors(
+                isActive: isActive,
+                isHovered: isHovered,
+                needsAttention: runtimeState.needsAttention
+            )
+            layer?.backgroundColor = colors.fill.cgColor
+            layer?.borderColor = colors.border.cgColor
+            layer?.borderWidth = 1
+            return
+        }
+        if settings.themeStyle == .darkGlass {
+            let colors = TaskbarTheme.darkButtonColors(
                 isActive: isActive,
                 isHovered: isHovered,
                 needsAttention: runtimeState.needsAttention
