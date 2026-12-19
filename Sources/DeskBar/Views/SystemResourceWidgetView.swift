@@ -169,6 +169,13 @@ final class SystemResourceWidgetView: NSView {
             }
             .store(in: &cancellables)
 
+        settings.$showZoneSeparators
+            .receive(on: RunLoop.main)
+            .sink { [weak self] isVisible in
+                self?.separatorView.isLineVisible = isVisible
+            }
+            .store(in: &cancellables)
+
         settings.$showSystemResourceWidget
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
