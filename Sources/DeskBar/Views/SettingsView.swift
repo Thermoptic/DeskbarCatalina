@@ -52,7 +52,7 @@ final class SettingsView: NSView {
     private let clockDateFormatPopupButton = NSPopUpButton()
     /// WinDock: popup order of the themes.
     private let themeStyleOptions: [(TaskbarThemeStyle, String)] = [
-        (.lightGlass, "Light glass (Dock)"),
+        (.lightGlass, "Light Glass"),
         (.macOSGray, "macOS grey (title bar)"),
         (.darkGlass, "Dark glass")
     ]

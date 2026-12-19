@@ -54,7 +54,7 @@ Everything below is new compared with the original DeskBar.
 - **Compact** layout: a narrow bar centered on the bottom edge, like the Dock. Only the top corners are rounded, with a Dock-like radius. **Full Width Rounded** has the same shape across the whole width.
 - **Centered Tasks** layout. The bar spans the full width, the Start button stays on the left, and the tray, clock and desktop button stay on the right. Only the window buttons are centered on the screen, like Windows 11.
 - **Three themes:**
-  - **Light glass**: light, translucent and Dock-like.
+  - **Light Glass**: light, translucent and Dock-like.
   - **macOS grey**: a title-bar-style grey gradient with light buttons.
   - **Dark glass**: the original look.
 - **Dock-style outline**, with a dark outer hairline and a light inner rim.

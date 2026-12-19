@@ -11,6 +11,40 @@ final class TaskbarPanel: NSPanel {
     /// Corner radius of the "Compact" bar, close to the Catalina Dock's.
     private static let compactCornerRadius: CGFloat = 9
 
+    /// Stretchable mask for NSVisualEffectView with rounded top corners and square bottom.
+    private static func topRoundedMaskImage(radius: CGFloat) -> NSImage {
+        let edge = radius * 2 + 1
+        let image = NSImage(size: NSSize(width: edge, height: edge), flipped: false) { rect in
+            NSColor.black.setFill()
+            let path = NSBezierPath()
+            path.move(to: NSPoint(x: rect.minX, y: rect.minY))
+            path.line(to: NSPoint(x: rect.maxX, y: rect.minY))
+            path.line(to: NSPoint(x: rect.maxX, y: rect.maxY - radius))
+            path.appendArc(withCenter: NSPoint(x: rect.maxX - radius, y: rect.maxY - radius), radius: radius, startAngle: 0, endAngle: 90)
+            path.line(to: NSPoint(x: rect.minX + radius, y: rect.maxY))
+            path.appendArc(withCenter: NSPoint(x: rect.minX + radius, y: rect.maxY - radius), radius: radius, startAngle: 90, endAngle: 180)
+            path.close()
+            path.fill()
+            return true
+        }
+        image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: 0, right: radius)
+        image.resizingMode = .stretch
+        return image
+    }
+
+    /// Stretchable mask for NSVisualEffectView with all four corners rounded.
+    private static func roundedMaskImage(radius: CGFloat) -> NSImage {
+        let edge = radius * 2 + 1
+        let image = NSImage(size: NSSize(width: edge, height: edge), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            return true
+        }
+        image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
+        image.resizingMode = .stretch
+        return image
+    }
+
     /// Rectangle with only the top two corners rounded (y up), for the Compact shadow.
     private static func topRoundedPath(in rect: NSRect, radius: CGFloat) -> CGPath {
         let r = min(radius, rect.height / 2, rect.width / 2)
@@ -345,6 +379,15 @@ final class TaskbarPanel: NSPanel {
 
         chromeShadowView.layer?.maskedCorners = roundedCorners
         visualEffectView.layer?.maskedCorners = roundedCorners
+        // The blurred material itself ignores the layer's corner radius, so it would stay
+        // square behind the rounded outline. A mask image rounds the material too.
+        if usesGlassChrome {
+            visualEffectView.maskImage = isCompact
+                ? Self.topRoundedMaskImage(radius: cornerRadius)
+                : Self.roundedMaskImage(radius: cornerRadius)
+        } else {
+            visualEffectView.maskImage = nil
+        }
         innerRimView.layer?.maskedCorners = roundedCorners
         visualEffectView.layer?.cornerRadius = cornerRadius
         visualEffectView.layer?.cornerCurve = .continuous
