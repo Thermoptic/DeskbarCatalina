@@ -6,7 +6,6 @@ import AppKit
 /// open the Downloads folder in Finder.
 final class DownloadsStackButtonView: NSView {
     static let buttonWidth: CGFloat = 32
-    private static let maximumItems = 20
 
     private let iconView = NSImageView()
     private var trackingAreaRef: NSTrackingArea?
@@ -14,10 +13,6 @@ final class DownloadsStackButtonView: NSView {
         didSet {
             updateBackground()
         }
-    }
-
-    private static var downloadsURL: URL? {
-        FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
     }
 
     override init(frame frameRect: NSRect) {
@@ -29,7 +24,7 @@ final class DownloadsStackButtonView: NSView {
 
         iconView.translatesAutoresizingMaskIntoConstraints = false
         iconView.imageScaling = .scaleProportionallyUpOrDown
-        if let url = Self.downloadsURL {
+        if let url = DownloadsMenu.downloadsURL {
             iconView.image = NSWorkspace.shared.icon(forFile: url.path)
         }
         addSubview(iconView)
@@ -90,7 +85,37 @@ final class DownloadsStackButtonView: NSView {
 
     private func showMenu() {
         isHovered = false
-        _ = makeMenu().popUp(positioning: nil, at: NSPoint(x: 0, y: bounds.height + 4), in: self)
+        DownloadsMenu.shared.show(from: self, atX: 0)
+    }
+
+    private func updateBackground() {
+        layer?.backgroundColor = resolvedCGColor(isHovered ? TaskbarTheme.subtleFill(0.1) : NSColor.clear)
+    }
+}
+
+/// WinDock: the Downloads menu, shared by the Downloads button and the "Show Downloads"
+/// mouse shortcut (Settings > Shortcuts).
+final class DownloadsMenu: NSObject {
+    static let shared = DownloadsMenu()
+    private static let maximumItems = 20
+
+    static var downloadsURL: URL? {
+        FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+    }
+
+    /// Pops the menu up just above `view`, at `x` (view coordinates).
+    func show(from view: NSView, atX x: CGFloat) {
+        _ = makeMenu().popUp(positioning: nil, at: NSPoint(x: x, y: view.bounds.height + 4), in: view)
+    }
+
+    /// Pops the menu up above `view`, at the mouse pointer's horizontal position.
+    func showAtMouse(from view: NSView) {
+        var x: CGFloat = 0
+        if let window = view.window {
+            let windowPoint = window.convertPoint(fromScreen: NSEvent.mouseLocation)
+            x = view.convert(windowPoint, from: nil).x
+        }
+        show(from: view, atX: x)
     }
 
     private func makeMenu() -> NSMenu {
@@ -182,9 +207,5 @@ final class DownloadsStackButtonView: NSView {
             return
         }
         NSWorkspace.shared.open(url)
-    }
-
-    private func updateBackground() {
-        layer?.backgroundColor = resolvedCGColor(isHovered ? TaskbarTheme.subtleFill(0.1) : NSColor.clear)
     }
 }

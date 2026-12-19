@@ -89,6 +89,7 @@ enum TaskbarClickAction: String, CaseIterable {
     // Window button only
     case activateOrMinimize
     case activateOrHide       // like activateOrMinimize, but hides the app instantly (Cmd-H)
+    case showDownloads        // Downloads menu (recent downloads)
     case maximizeOrRestore
     case closeWindow
     case minimizeWindow

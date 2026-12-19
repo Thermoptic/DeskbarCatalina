@@ -20,7 +20,7 @@ enum TaskbarClickActions {
     ]
 
     static let globalActions: [TaskbarClickAction] = [
-        .startButtonAction, .applicationsMenu, .launchpad, .spotlight, .missionControl,
+        .startButtonAction, .applicationsMenu, .launchpad, .spotlight, .showDownloads, .missionControl,
         .minimizeAllWindows, .hideAllApps, .hideOtherApps, .showDesktop,
         .lockScreen, .openSettings
     ]
@@ -91,6 +91,7 @@ enum TaskbarClickActions {
         case .applicationsMenu: return "Applications menu"
         case .launchpad: return "Launchpad"
         case .spotlight: return "Spotlight search"
+        case .showDownloads: return "Show Downloads"
         case .missionControl: return "Mission Control"
         case .minimizeAllWindows: return "Minimize all windows"
         case .hideAllApps: return "Hide all apps"
@@ -115,6 +116,8 @@ enum TaskbarClickActions {
             StartButton.perform(.launchpad, from: view)
         case .spotlight:
             StartButton.perform(.spotlight, from: view)
+        case .showDownloads:
+            DownloadsMenu.shared.showAtMouse(from: view)
         case .missionControl:
             DesktopActions.shared.perform(.missionControl)
         case .minimizeAllWindows:
