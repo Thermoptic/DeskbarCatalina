@@ -242,6 +242,17 @@ final class QuickFolderButtonView: NSView {
         markOpened()
     }
 
+    /// Middle click: open the folder (or a smart folder's search location) in Finder.
+    override func otherMouseDown(with event: NSEvent) {
+        guard event.buttonNumber == 2 else {
+            super.otherMouseDown(with: event)
+            return
+        }
+        isHovered = false
+        NSWorkspace.shared.open(folder.url)
+        markOpened()
+    }
+
     override func rightMouseDown(with event: NSEvent) {
         isHovered = false
         let menu = NSMenu()

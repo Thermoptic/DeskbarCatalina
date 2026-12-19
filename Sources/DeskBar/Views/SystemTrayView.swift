@@ -523,7 +523,7 @@ final class SystemTrayView: NSStackView {
 // MARK: - Item view
 
 /// One icon (or short text) in the system tray, with hover highlight. A click shows the
-/// item's menu above it; the scroll wheel goes to `scrollHandler` (volume).
+/// item's menu above it; the scroll wheel goes to `scrollHandler` (volume, one step per call).
 final class SystemTrayItemView: NSView {
     let itemWidth: CGFloat
     var menuProvider: (() -> NSMenu?)?
@@ -636,16 +636,46 @@ final class SystemTrayItemView: NSView {
         showMenu()
     }
 
+    /// Trackpad / Magic Mouse scrolling sends many small deltas; collect them so one
+    /// volume step needs a deliberate swipe instead of jumping to 0 or 100 %.
+    private var scrollAccumulator: CGFloat = 0
+
     override func scrollWheel(with event: NSEvent) {
         guard let scrollHandler = scrollHandler else {
             super.scrollWheel(with: event)
             return
         }
-        let delta = event.scrollingDeltaY
+        // Ignore the inertia that keeps coming after the fingers leave the trackpad.
+        if !event.momentumPhase.isEmpty {
+            return
+        }
+        var delta = event.scrollingDeltaY
+        if event.isDirectionInvertedFromDevice {
+            delta = -delta
+        }
+        if event.hasPreciseScrollingDeltas {
+            if event.phase.contains(.began) {
+                scrollAccumulator = 0
+            }
+            scrollAccumulator += delta
+            let threshold: CGFloat = 12
+            var stepped = false
+            while abs(scrollAccumulator) >= threshold {
+                let direction: CGFloat = scrollAccumulator > 0 ? 1 : -1
+                scrollHandler(direction)
+                scrollAccumulator -= direction * threshold
+                stepped = true
+            }
+            if stepped {
+                afterAction?()
+            }
+            return
+        }
+        // Ordinary mouse wheel: one notch = one step.
         guard abs(delta) > 0.1 else {
             return
         }
-        scrollHandler(event.isDirectionInvertedFromDevice ? -delta : delta)
+        scrollHandler(delta)
         afterAction?()
     }
 

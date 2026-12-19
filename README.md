@@ -92,7 +92,7 @@ Pin any folder to the launcher, like a Dock stack for your own folders. In **Set
 
 For example, *Find: Documents, Changed: The last 7 days, Search in: Home* gives you a **Recent Documents** folder.
 
-Right-click a Quick Folder in the taskbar to change **Show as**, **Sort by** and the badge, to open it in Finder, to edit it in Settings, or to remove it.
+**Middle-click** a Quick Folder to open it directly in Finder. Right-click it to change **Show as**, **Sort by** and the badge, to open it in Finder, to edit it in Settings, or to remove it.
 
 ### Themes and layouts
 DeskBar comes with **8 themes** and **4 layouts**. Choose them in **Settings → Appearance → Theme** and **DeskBar layout**, and combine them however you like. Every theme works with every layout.
@@ -286,6 +286,9 @@ Open them from the gear icon in the menu bar.
 | Launcher | Pinned apps (right-click an app and choose **Pin to Launcher**), Show Downloads |
 | Tray | Hide individual apps from the tray |
 | Blacklist | Apps that never appear in the taskbar |
+
+### Moving your setup to another Mac
+**Settings → General → Export Settings…** saves everything to one `.deskbarsettings` file: theme, layout, shortcuts, pinned apps, Quick Folders, tray and widget options. On the other Mac, choose **Import Settings…** and pick the file. DeskBar restarts with your setup. Start at login and screen-specific widget positions are left as they are on each Mac.
 
 ## Code signing
 

@@ -194,7 +194,8 @@ final class SettingsView: NSView {
         generalTab.label = "General"
         generalTab.view = makeFormView(rows: [
             makeCheckboxRow(startAtLoginCheckbox),
-            makeLabeledControlRow(label: "Dock mode", control: dockModePopupButton)
+            makeLabeledControlRow(label: "Dock mode", control: dockModePopupButton),
+            makeSettingsTransferRow()
         ])
 
         let appearanceTab = NSTabViewItem(identifier: "appearance")
@@ -1218,6 +1219,32 @@ final class SettingsView: NSView {
         row.spacing = 12
         textLabel.widthAnchor.constraint(equalToConstant: labelWidth).isActive = true
         return row
+    }
+
+    /// WinDock: Export…/Import… buttons for moving the whole setup to another Mac.
+    private func makeSettingsTransferRow() -> NSView {
+        let exportButton = NSButton(title: "Export Settings…", target: self, action: #selector(exportSettings(_:)))
+        let importButton = NSButton(title: "Import Settings…", target: self, action: #selector(importSettings(_:)))
+        exportButton.toolTip = "Save all DeskBar settings, pinned apps and Quick Folders to a file"
+        importButton.toolTip = "Load settings from a file exported on this or another Mac"
+        let label = NSTextField(labelWithString: "Settings file")
+        label.alignment = .right
+        label.widthAnchor.constraint(equalToConstant: 160).isActive = true
+        let row = NSStackView(views: [label, exportButton, importButton])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 12
+        return row
+    }
+
+    @objc
+    private func exportSettings(_ sender: Any?) {
+        SettingsTransfer.export(from: window)
+    }
+
+    @objc
+    private func importSettings(_ sender: Any?) {
+        SettingsTransfer.importSettings(from: window)
     }
 
     private func makeButtonRow(_ button: NSButton) -> NSView {
