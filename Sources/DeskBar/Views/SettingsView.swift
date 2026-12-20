@@ -30,6 +30,7 @@ final class SettingsView: NSView {
     private let nowPlayingPanel = NowPlayingSettingsPanel()
 
     private let menuBarModePopupButton = NSPopUpButton()
+    private let desktopIconsButton = NSButton(title: "Hide desktop icons", target: nil, action: nil)
     private let startAtLoginCheckbox = NSButton(checkboxWithTitle: "Start at login", target: nil, action: nil)
     private let dockModePopupButton = NSPopUpButton()
 
@@ -225,6 +226,10 @@ final class SettingsView: NSView {
                 makeLabeledControlRow(label: "Dock mode", control: dockModePopupButton),
                 makeLabeledControlRow(label: "Menu bar mode", control: menuBarModePopupButton),
                 makeDescriptionLabel("Auto-Hide Menu Bar: the bar at the top of the screen slides away and comes back when you move the mouse to the top edge. DeskBar puts the setting back as it was when it quits. The first time, macOS asks if DeskBar may control System Events and System Preferences: click OK. On Catalina, System Preferences opens for a moment.")
+            ]),
+            makeGroup("Desktop icons", rows: [
+                makeLabeledControlRow(label: "Desktop icons", control: desktopIconsButton),
+                makeDescriptionLabel("Hides or shows all icons on the macOS desktop (the files stay in the Desktop folder). The button always shows what the next click does. You can also toggle this with a mouse shortcut: in Shortcuts, choose Hide / show desktop icons for a click, for example Start button → Middle click. Finder restarts for a moment each time.")
             ]),
             makeGroup("Backup and moving to another Mac", rows: [
                 makeSettingsTransferRow(),
@@ -516,6 +521,17 @@ final class SettingsView: NSView {
         showAllHiddenTrayAppsButton.target = self
         showAllHiddenTrayAppsButton.action = #selector(showAllHiddenTrayApps(_:))
         menuBarModePopupButton.addItems(withTitles: ["Independent", "Auto-Hide Menu Bar"])
+        desktopIconsButton.target = self
+        desktopIconsButton.action = #selector(desktopIconsClicked(_:))
+        desktopIconsButton.bezelStyle = .rounded
+        refreshDesktopIconsButton()
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.refreshDesktopIconsButton()
+        }
         menuBarModePopupButton.target = self
         menuBarModePopupButton.action = #selector(menuBarModeChanged(_:))
         startAtLoginCheckbox.target = self
@@ -1919,6 +1935,21 @@ final class SettingsView: NSView {
     @objc
     private func startAtLoginChanged(_ sender: NSButton) {
         settings.startAtLogin = sender.state == .on
+    }
+
+    private func refreshDesktopIconsButton() {
+        desktopIconsButton.title = DesktopIcons.iconsAreShown ? "Hide desktop icons" : "Show desktop icons"
+    }
+
+    @objc
+    private func desktopIconsClicked(_ sender: NSButton) {
+        DesktopIcons.toggle()
+        sender.isEnabled = false
+        // Finder needs a moment to restart; then read the real state again.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            self?.desktopIconsButton.isEnabled = true
+            self?.refreshDesktopIconsButton()
+        }
     }
 
     @objc

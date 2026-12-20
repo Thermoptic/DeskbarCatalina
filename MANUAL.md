@@ -705,6 +705,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 | **Start at login** | Starts DeskBar when you log in |
 | **Dock mode** | **Independent** leaves the Dock alone. **Auto-Hide Dock** makes the Dock hide until you point at it. **Hide Dock** keeps it out of the way. |
 | **Menu bar mode** | **Independent** leaves the menu bar alone. **Auto-Hide Menu Bar** makes the macOS menu bar at the top of the screen slide away, and come back when you move the mouse to the top edge. It is the same as the macOS setting of that name. The first time, macOS asks whether DeskBar may control *System Events* (and, on Catalina, *System Preferences*): click **OK**. On Catalina DeskBar briefly opens System Preferences and clicks the box for you, because that is the only way macOS applies the change right away; this works in English and Swedish. DeskBar puts the setting back as it was when it quits. |
+| **Desktop icons** | A button that hides or shows all icons on the macOS desktop. It always shows what the next click does (**Hide desktop icons** or **Show desktop icons**). The files stay in the Desktop folder. Finder restarts for a moment each time. The same toggle is available as a mouse shortcut: see **Hide / show desktop icons** under Shortcuts. |
 | **Export Settings… / Import Settings…** | Moves your whole setup to a file and back (see [Moving your setup](#16-moving-your-setup-to-another-mac)) |
 
 ### Appearance
