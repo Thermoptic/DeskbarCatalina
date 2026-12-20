@@ -59,7 +59,6 @@ final class SettingsView: NSView {
     // WinDock: Desktop button section.
     private let showDesktopButtonCheckbox = NSButton(checkboxWithTitle: "Show desktop button (right of the clock)", target: nil, action: nil)
     private let desktopButtonIconPopupButton = NSPopUpButton()
-    private let desktopButtonActionPopupButton = NSPopUpButton()
     // WinDock: Clock tab.
     private let showClockCheckbox = NSButton(checkboxWithTitle: "Show clock", target: nil, action: nil)
     private let clockTimeFormatPopupButton = NSPopUpButton()
@@ -207,7 +206,6 @@ final class SettingsView: NSView {
         })
         clockFontPopupButton.addItems(withTitles: ClockFont.allCases.map { ClockView.title(for: $0) })
         desktopButtonIconPopupButton.addItems(withTitles: DesktopButtonIcon.allCases.map { DesktopButtonView.title(for: $0) })
-        desktopButtonActionPopupButton.addItems(withTitles: DesktopButtonAction.allCases.map { DesktopButtonView.title(for: $0) })
         clockDateFormatPopupButton.addItems(withTitles: ClockDateFormat.allCases.map { ClockView.example(for: $0) })
         appsLauncherShortcutPopupButton.addItems(withTitles: ["Control-Option-Return", "Option-Space", "Control-Option-Space", "Tap Command"])
         systemResourceWidgetLocationPopupButton.addItems(withTitles: ["DeskBar Taskbar", "Menu Bar"])
@@ -337,8 +335,7 @@ final class SettingsView: NSView {
             makeGroup("Desktop button", rows: [
                 makeCheckboxRow(showDesktopButtonCheckbox),
                 makeLabeledControlRow(label: "Icon", control: desktopButtonIconPopupButton),
-                makeLabeledControlRow(label: "On click", control: desktopButtonActionPopupButton),
-                makeDescriptionLabel("Minimize and hide work as a toggle: click again to bring the windows back. Right-click the button to change what it does.")
+                makeDescriptionLabel("To change what the button does on a left, middle or right click, open the Shortcuts tab (Desktop button). By default a click minimizes all windows; click again to bring them back.")
             ]),
             makeGroup("System tray", rows: makeSystemTrayRows()),
             makeSectionedGroup("Screen capture", sections: [
@@ -561,8 +558,6 @@ final class SettingsView: NSView {
         showDesktopButtonCheckbox.action = #selector(showDesktopButtonChanged(_:))
         desktopButtonIconPopupButton.target = self
         desktopButtonIconPopupButton.action = #selector(desktopButtonIconChanged(_:))
-        desktopButtonActionPopupButton.target = self
-        desktopButtonActionPopupButton.action = #selector(desktopButtonActionChanged(_:))
         showClockCheckbox.target = self
         showClockCheckbox.action = #selector(showClockChanged(_:))
         clockTimeFormatPopupButton.target = self
@@ -774,7 +769,6 @@ final class SettingsView: NSView {
             .sink { [weak self] value in
                 self?.showDesktopButtonCheckbox.state = value ? .on : .off
                 self?.desktopButtonIconPopupButton.isEnabled = value
-                self?.desktopButtonActionPopupButton.isEnabled = value
             }
             .store(in: &cancellables)
 
@@ -783,15 +777,6 @@ final class SettingsView: NSView {
             .sink { [weak self] value in
                 if let index = DesktopButtonIcon.allCases.firstIndex(of: value) {
                     self?.desktopButtonIconPopupButton.selectItem(at: index)
-                }
-            }
-            .store(in: &cancellables)
-
-        settings.$desktopButtonAction
-            .receive(on: RunLoop.main)
-            .sink { [weak self] value in
-                if let index = DesktopButtonAction.allCases.firstIndex(of: value) {
-                    self?.desktopButtonActionPopupButton.selectItem(at: index)
                 }
             }
             .store(in: &cancellables)
@@ -2061,15 +2046,6 @@ final class SettingsView: NSView {
             return
         }
         settings.desktopButtonIcon = icons[sender.indexOfSelectedItem]
-    }
-
-    @objc
-    private func desktopButtonActionChanged(_ sender: NSPopUpButton) {
-        let actions = DesktopButtonAction.allCases
-        guard actions.indices.contains(sender.indexOfSelectedItem) else {
-            return
-        }
-        settings.desktopButtonAction = actions[sender.indexOfSelectedItem]
     }
 
     @objc

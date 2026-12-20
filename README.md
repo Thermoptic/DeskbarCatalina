@@ -195,7 +195,7 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
   - **the Start button**.
 
 ### Settings
-- The Start button, Clock, Desktop button and System tray are in the **Widgets** tab, each in its own box. The Shortcuts tab is grouped the same way.
+- The Start button, Clock, Desktop button and System tray are in the **Widgets** tab, each in its own box. The Shortcuts tab is grouped the same way, and the desktop button's left, middle and right clicks are set there.
 - **First-launch defaults:**
   - the macOS grey theme;
   - the Apple-logo Start button, which opens the Applications menu;

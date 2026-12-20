@@ -58,7 +58,8 @@ enum DesktopButtonIcon: String, CaseIterable {
     case appleLogo
 }
 
-/// WinDock: what the desktop button does.
+/// WinDock: what the desktop button did before it got its own Shortcuts section. Kept to
+/// migrate the old setting and as the action type of `DesktopActions`.
 enum DesktopButtonAction: String, CaseIterable {
     case minimizeAll    // click again restores them
     case hideAllApps    // click again shows them
@@ -84,6 +85,7 @@ enum ClickTarget: String, CaseIterable {
     case windowButton
     case emptyArea
     case startButton
+    case desktopButton
 }
 
 enum ClickButton: String, CaseIterable {
@@ -573,7 +575,8 @@ class TaskbarSettings: ObservableObject {
         ClickTarget.emptyArea.rawValue + "." + ClickButton.middle.rawValue: TaskbarClickAction.hideAllApps.rawValue,
         ClickTarget.emptyArea.rawValue + "." + ClickButton.doubleClick.rawValue: TaskbarClickAction.hideOtherApps.rawValue,
         ClickTarget.startButton.rawValue + "." + ClickButton.middle.rawValue: TaskbarClickAction.missionControl.rawValue,
-        ClickTarget.startButton.rawValue + "." + ClickButton.right.rawValue: TaskbarClickAction.launchpad.rawValue
+        ClickTarget.startButton.rawValue + "." + ClickButton.right.rawValue: TaskbarClickAction.launchpad.rawValue,
+        ClickTarget.desktopButton.rawValue + "." + ClickButton.left.rawValue: TaskbarClickAction.minimizeAllWindows.rawValue
     ]
 
     /// True when any window-button click is set to "Activate / hide". Windows of hidden apps
@@ -599,10 +602,6 @@ class TaskbarSettings: ObservableObject {
 
     @Published var desktopButtonIcon: DesktopButtonIcon {
         didSet { defaults.set(desktopButtonIcon.rawValue, forKey: "windockDesktopButtonIcon") }
-    }
-
-    @Published var desktopButtonAction: DesktopButtonAction {
-        didSet { defaults.set(desktopButtonAction.rawValue, forKey: "windockDesktopButtonAction") }
     }
 
     @Published var showStartButton: Bool {
@@ -810,11 +809,26 @@ class TaskbarSettings: ObservableObject {
             defaults.set(storedClickActions, forKey: "windockClickActions")
         }
         defaults.removeObject(forKey: "windockActiveClickHidesApp")
+        // The desktop button's click used to be its own setting; it is now a shortcut.
+        let desktopLeftKey = ClickTarget.desktopButton.rawValue + "." + ClickButton.left.rawValue
+        if storedClickActions[desktopLeftKey] == nil {
+            let oldAction = DesktopButtonAction(rawValue: defaults.string(forKey: "windockDesktopButtonAction") ?? "") ?? .minimizeAll
+            let migrated: TaskbarClickAction
+            switch oldAction {
+            case .minimizeAll: migrated = .minimizeAllWindows
+            case .hideAllApps: migrated = .hideAllApps
+            case .hideOtherApps: migrated = .hideOtherApps
+            case .showDesktop: migrated = .showDesktop
+            case .missionControl: migrated = .missionControl
+            }
+            storedClickActions[desktopLeftKey] = migrated.rawValue
+            defaults.set(storedClickActions, forKey: "windockClickActions")
+        }
+        defaults.removeObject(forKey: "windockDesktopButtonAction")
         clickActions = storedClickActions
         // didSet does not run during init.
         WindowManager.keepsHiddenWindowsInTaskZone = Self.usesHideAction(storedClickActions)
         desktopButtonIcon = DesktopButtonIcon(rawValue: defaults.string(forKey: "windockDesktopButtonIcon") ?? "") ?? .desktop
-        desktopButtonAction = DesktopButtonAction(rawValue: defaults.string(forKey: "windockDesktopButtonAction") ?? "") ?? .minimizeAll
         showClock = defaults.object(forKey: "windockShowClock") as? Bool ?? true
         clockTimeFormat = ClockTimeFormat(rawValue: defaults.string(forKey: "windockClockTimeFormat") ?? "") ?? .hour24
         clockFont = ClockFont(rawValue: defaults.string(forKey: "windockClockFont") ?? "") ?? .system

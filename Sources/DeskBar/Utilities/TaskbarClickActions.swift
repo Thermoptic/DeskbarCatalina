@@ -29,7 +29,7 @@ enum TaskbarClickActions {
         switch target {
         case .windowButton:
             return windowActions + globalActions
-        case .emptyArea, .startButton:
+        case .emptyArea, .startButton, .desktopButton:
             return [.defaultBehavior, .nothing] + globalActions
         }
     }
@@ -54,6 +54,7 @@ enum TaskbarClickActions {
         case .windowButton: return "Window button"
         case .emptyArea: return "Empty taskbar area"
         case .startButton: return "Start button"
+        case .desktopButton: return "Desktop button"
         }
     }
 
@@ -69,6 +70,8 @@ enum TaskbarClickActions {
         case (.emptyArea, .right): return "Default (DeskBar menu)"
         case (.startButton, .left): return "Default (Start button action)"
         case (.startButton, .right): return "Default (Start button menu)"
+        case (.desktopButton, .left): return "Default (minimize all windows)"
+        case (.desktopButton, .right): return "Default (menu: settings, hide button)"
         default: return "Default (nothing)"
         }
     }

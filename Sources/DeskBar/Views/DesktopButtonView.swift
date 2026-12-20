@@ -46,7 +46,7 @@ final class DesktopButtonView: NSView {
         let changes: [AnyPublisher<Void, Never>] = [
             settings.$showDesktopButton.map { _ in () }.eraseToAnyPublisher(),
             settings.$desktopButtonIcon.map { _ in () }.eraseToAnyPublisher(),
-            settings.$desktopButtonAction.map { _ in () }.eraseToAnyPublisher()
+            settings.$clickActions.map { _ in () }.eraseToAnyPublisher()
         ]
         Publishers.MergeMany(changes)
             .dropFirst(changes.count)
@@ -80,7 +80,11 @@ final class DesktopButtonView: NSView {
     private func applySettings() {
         isHidden = !settings.showDesktopButton
         iconView.image = Self.icon(for: settings.desktopButtonIcon)
-        toolTip = Self.title(for: settings.desktopButtonAction)
+        toolTip = TaskbarClickActions.title(
+            for: settings.clickAction(.desktopButton, .left),
+            target: .desktopButton,
+            button: .left
+        )
         invalidateIntrinsicContentSize()
         superview?.needsLayout = true
     }
@@ -119,32 +123,48 @@ final class DesktopButtonView: NSView {
             showContextMenu(with: event)
             return
         }
-        IconClickFeedback.show(on: iconView)
-        DesktopActions.shared.perform(settings.desktopButtonAction)
+        performClickAction(settings.clickAction(.desktopButton, .left), button: .left, event: event)
     }
 
     override func rightMouseDown(with event: NSEvent) {
-        showContextMenu(with: event)
+        performClickAction(settings.clickAction(.desktopButton, .right), button: .right, event: event)
+    }
+
+    override func otherMouseDown(with event: NSEvent) {
+        guard event.buttonNumber == 2 else {
+            super.otherMouseDown(with: event)
+            return
+        }
+        performClickAction(settings.clickAction(.desktopButton, .middle), button: .middle, event: event)
+    }
+
+    /// Settings > Shortcuts > Desktop button.
+    private func performClickAction(_ action: TaskbarClickAction, button: ClickButton, event: NSEvent) {
+        switch action {
+        case .defaultBehavior:
+            switch button {
+            case .left, .doubleClick:
+                IconClickFeedback.show(on: iconView)
+                DesktopActions.shared.perform(.minimizeAll)
+            case .right:
+                showContextMenu(with: event)
+            case .middle:
+                break
+            }
+        default:
+            IconClickFeedback.show(on: iconView)
+            TaskbarClickActions.performGlobal(action, settings: settings, from: self)
+        }
     }
 
     private func showContextMenu(with event: NSEvent) {
         let menu = NSMenu()
         menu.autoenablesItems = false
 
-        let header = NSMenuItem(title: "Desktop button", action: nil, keyEquivalent: "")
-        header.isEnabled = false
-        menu.addItem(header)
+        let settingsItem = NSMenuItem(title: "Desktop Button Shortcuts…", action: #selector(openSettings(_:)), keyEquivalent: "")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
 
-        for action in DesktopButtonAction.allCases {
-            let item = NSMenuItem(title: Self.title(for: action), action: #selector(chooseAction(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = action.rawValue
-            item.state = action == settings.desktopButtonAction ? .on : .off
-            item.indentationLevel = 1
-            menu.addItem(item)
-        }
-
-        menu.addItem(.separator())
         let hideItem = NSMenuItem(title: "Hide Desktop Button", action: #selector(hideButton(_:)), keyEquivalent: "")
         hideItem.target = self
         menu.addItem(hideItem)
@@ -153,12 +173,8 @@ final class DesktopButtonView: NSView {
     }
 
     @objc
-    private func chooseAction(_ sender: NSMenuItem) {
-        guard let rawValue = sender.representedObject as? String,
-              let action = DesktopButtonAction(rawValue: rawValue) else {
-            return
-        }
-        settings.desktopButtonAction = action
+    private func openSettings(_ sender: Any?) {
+        TaskbarClickActions.openSettingsHandler?()
     }
 
     @objc

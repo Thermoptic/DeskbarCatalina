@@ -425,19 +425,13 @@ These are in **Settings → Widgets → Clock**:
 
 The desktop button is a thin button at the far right, like the one on Windows.
 
-**On click** decides what it does:
-
-- **Minimize all windows**
-- **Hide all apps**
-- **Hide other apps**: everything except the frontmost app
-- **Show desktop**: the macOS gesture, where windows slide aside
-- **Mission Control**
+By default a click **minimizes all windows**, and a second click brings them back. What the **left, middle and right click** do is set in **Settings → Shortcuts → Desktop button**, where each click has a list with every action (Minimize all windows, Hide all apps, Hide other apps, Show desktop, Mission Control, Hide / show desktop icons, Lock screen and more).
 
 **Minimize** and **hide** work as toggles, so a second click brings everything back.
 
 **Icon** sets how it looks: **Desktop** (a small monitor), **Windows going down**, **Corner strip** (a thin strip, as on Windows 10) or **Apple logo**.
 
-Right-click the button for a quick menu where you can change what it does. Untick **Show desktop button** to hide it.
+In **Settings → Widgets → Desktop button** you only choose whether the button is shown and its icon, and a note there points to Shortcuts. By default a right-click opens a small menu with **Desktop Button Shortcuts…** and **Hide Desktop Button**. Untick **Show desktop button** to hide it.
 
 ---
 
@@ -628,13 +622,14 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 
 ## 13. Mouse shortcuts
 
-**Settings → Shortcuts** lets you choose what each mouse button does in three places:
+**Settings → Shortcuts** lets you choose what each mouse button does in four places:
 
 | Place | Clicks you can set |
 |-------|-------------------|
 | **Window buttons** | Left, middle, right |
 | **Empty taskbar area** | Left, middle, right, double-click |
 | **Start button** | Left, middle, right |
+| **Desktop button** | Left, middle, right |
 
 ### Actions for window buttons only
 
@@ -680,6 +675,8 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 | Empty area | Right | DeskBar menu |
 | Start button | Middle | Mission Control |
 | Start button | Right | Launchpad |
+| Desktop button | Left | Minimize all windows |
+| Desktop button | Right | Small menu (shortcuts, hide button) |
 
 **Behavior → Click active window** (Minimize or Hide) changes the left click on window buttons.
 
@@ -748,7 +745,7 @@ Each widget has its own box:
 
 - **Start button**: show, icon and what it opens
 - **Clock**: show, time format, font, size, date and date format
-- **Desktop button**: show, icon and on click
+- **Desktop button**: show and icon (the clicks are in Shortcuts)
 - **System tray**: Volume, Network, Bluetooth, Battery, Keyboard language and Eject, plus **Turn All Off**
 - **System resources**: show, metrics, location and screen
 - **Screen capture** (one box, four parts divided by thin lines): widget and buttons, capturing, recent captures, text and colours
@@ -757,7 +754,7 @@ Each widget has its own box:
 
 ### Shortcuts
 
-Left, middle and right click (plus double-click on the empty area) for window buttons, the empty taskbar area and the Start button. See [Mouse shortcuts](#13-mouse-shortcuts).
+Left, middle and right click (plus double-click on the empty area) for window buttons, the empty taskbar area, the Start button and the desktop button. See [Mouse shortcuts](#13-mouse-shortcuts).
 
 ### Launcher
 
@@ -811,7 +808,7 @@ You can also use an exported file as a **backup**. Import it to undo experiments
 - Layout **Full Width**, theme **Dark Glass**, window buttons **Straight Flat**.
 - **Dock mode: Hide Dock**.
 - Start button icon **Four squares**, opening the **Applications menu**.
-- Desktop button icon **Corner strip**, on click **Minimize all windows**.
+- Desktop button icon **Corner strip**, click **Minimize all windows** (the default).
 
 **Make it feel like Windows 11**
 - Layout **Centered Tasks**, theme **Light Glass** or **Dark Glass**.
@@ -881,7 +878,7 @@ defaults delete com.deskbar.app
 | **Volume** | Slider and outputs | Mute | Same as click | Outputs only | Scroll to change the volume |
 | **Other tray icons** | Their menu | — | Same as click | — | — |
 | **Clock** | Calendar | — | — | Copy the date | Hover for the date and week |
-| **Desktop button** | Minimize / hide all | — | Quick menu | — | — |
+| **Desktop button** | Minimize all windows | — | Small menu | — | All three clicks can be changed in Shortcuts |
 | **Empty area** | — | Hide all apps | DeskBar menu | — | Double-click hides other apps |
 | **Launcher (empty part)** | — | — | — | — | Drop a folder to add a Quick Folder |
 
