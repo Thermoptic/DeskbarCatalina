@@ -457,7 +457,7 @@ Choose these in **Settings → Appearance**. Any theme works with any layout.
 | **Brushed Metal** | Mac OS X Tiger | Brushed aluminium with an Aqua-blue active window |
 | **Yellow Tab** | BeOS / Haiku | Light grey square tabs, with a yellow tab for the active window |
 | **Aero Glass** | Windows 7 | Blue-tinted glass with a glossy top half and white text |
-| **Bondi Blue** | iMac G3 (1998) | Translucent teal plastic with fine ribs and candy-gel buttons |
+| **Bondi Blue** | iMac G3 (1998) | Translucent teal plastic with fine ribs, light text and icons, and a deep-blue candy gel for the active window |
 | **Bondi Crystal** | iMac G3 without colour | Frosted, clear ribbed plastic with an ice-gel active window |
 
 ### Layouts

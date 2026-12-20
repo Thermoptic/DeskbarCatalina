@@ -120,7 +120,7 @@ DeskBar comes with **8 themes** and **4 layouts**. Choose them in **Settings →
 | **Brushed Metal** | Mac OS X Tiger | Brushed aluminium with an Aqua-blue active window. |
 | **Yellow Tab** | BeOS / Haiku | Light grey square tabs, with the yellow tab for the active window. |
 | **Aero Glass** | Windows 7 | Blue-tinted glass with a glossy top half, white text and glass tiles. |
-| **Bondi Blue** | iMac G3 (1998) | Translucent teal plastic with fine ribs, milky white pinstriped pills, and a candy-gel active window. |
+| **Bondi Blue** | iMac G3 (1998) | Translucent teal plastic with fine ribs, light text and icons, and a deep-blue candy gel for the active window |
 | **Bondi Crystal** | iMac G3, without colour | The same ribbed plastic, frosted and clear, with an ice-gel active window. |
 
 **Layouts**

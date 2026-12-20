@@ -30,11 +30,11 @@ enum TaskbarTheme {
             return nil
         case .macOSGray:
             return NSAppearance(named: .aqua)
-        case .darkGlass, .aeroGlass:
+        case .darkGlass, .aeroGlass, .bondiBlue:
             // Always dark, also when macOS runs in Light mode: white text and light icons
             // (template images and labelColor follow this appearance).
             return NSAppearance(named: .darkAqua)
-        case .brushedMetal, .yellowTab, .bondiBlue, .bondiCrystal:
+        case .brushedMetal, .yellowTab, .bondiCrystal:
             return NSAppearance(named: .aqua)
         }
     }
@@ -201,16 +201,23 @@ enum TaskbarTheme {
         switch style {
         case .lightGlass:
             return nil
-        case .bondiBlue, .bondiCrystal:
-            let blue = style == .bondiBlue
+        case .bondiBlue:
+            // Light text and icons on the teal plastic: a deep-blue candy gel for the active
+            // window, clear white glass for the others.
             if isActive {
-                // Candy gel: bright top, saturated middle, light bottom.
-                let stops = blue
-                    ? [NSColor(white: 1, alpha: 0.92), Bondi.light, Bondi.base, Bondi.light]
-                    : [NSColor(white: 1, alpha: 1), NSColor(calibratedRed: 0.91, green: 0.94, blue: 0.96, alpha: 1),
-                       NSColor(calibratedRed: 0.78, green: 0.83, blue: 0.88, alpha: 1), NSColor(calibratedRed: 0.95, green: 0.97, blue: 0.98, alpha: 1)]
-                let border = blue ? Bondi.dark : NSColor(calibratedRed: 0.50, green: 0.57, blue: 0.64, alpha: 1)
-                return (gelPattern(stops, height: height), border)
+                let stops = [NSColor(calibratedRed: 0.42, green: 0.80, blue: 0.88, alpha: 1), Bondi.base, Bondi.dark, Bondi.base]
+                return (gelPattern(stops, height: height), NSColor(calibratedRed: 0.0, green: 0.27, blue: 0.34, alpha: 1))
+            }
+            if needsAttention {
+                return (NSColor(calibratedRed: 0.95, green: 0.55, blue: 0.15, alpha: 0.85), NSColor(white: 1, alpha: 0.40))
+            }
+            return (NSColor(white: 1, alpha: isHovered ? 0.26 : 0.12), NSColor(white: 1, alpha: 0.38))
+        case .bondiCrystal:
+            if isActive {
+                // Ice gel: bright top, frosted middle, light bottom.
+                let stops = [NSColor(white: 1, alpha: 1), NSColor(calibratedRed: 0.91, green: 0.94, blue: 0.96, alpha: 1),
+                             NSColor(calibratedRed: 0.78, green: 0.83, blue: 0.88, alpha: 1), NSColor(calibratedRed: 0.95, green: 0.97, blue: 0.98, alpha: 1)]
+                return (gelPattern(stops, height: height), NSColor(calibratedRed: 0.50, green: 0.57, blue: 0.64, alpha: 1))
             }
             if needsAttention {
                 return (NSColor(calibratedRed: 1.0, green: 0.86, blue: 0.62, alpha: 1), NSColor(white: 0, alpha: 0.30))
@@ -273,10 +280,7 @@ enum TaskbarTheme {
         case .yellowTab:
             return NSColor(calibratedWhite: isDimmed ? 0.42 : 0.12, alpha: 1)
         case .bondiBlue:
-            if isActive && !isDimmed {
-                return .white
-            }
-            return NSColor(calibratedRed: 0.11, green: 0.15, blue: 0.20, alpha: isDimmed ? 0.55 : 1)
+            return darkTitleColor(isDimmed: isDimmed)
         case .bondiCrystal:
             return NSColor(calibratedRed: 0.11, green: 0.15, blue: 0.20, alpha: isDimmed ? 0.55 : 1)
         }
