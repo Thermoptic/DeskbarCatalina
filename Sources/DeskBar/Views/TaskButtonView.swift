@@ -1537,9 +1537,16 @@ final class TaskButtonView: NSView, NSDraggingSource {
             needsAttention: runtimeState.needsAttention,
             height: bounds.height > 0 ? bounds.height : 32
         ) {
+            // Rounded Flat and Straight Flat: just the shade, no outline, and only on the
+            // active window, a window that needs attention, or the one under the pointer.
+            // The other windows sit straight on the taskbar.
+            if style != .rounded && !isActive && !isHovered && !runtimeState.needsAttention {
+                layer?.backgroundColor = NSColor.clear.cgColor
+                layer?.borderWidth = 0
+                return
+            }
             layer?.backgroundColor = colors.fill.cgColor
             layer?.borderColor = colors.border.cgColor
-            // Rounded Flat and Straight Flat: just the shade, no outline.
             layer?.borderWidth = style == .rounded ? 1 : 0
             return
         }

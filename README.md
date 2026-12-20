@@ -61,7 +61,7 @@ Everything below is new compared with the original DeskBar.
 - **Minimize or hide.** In Behavior, *Click active window* has two buttons: **Minimize** and **Hide (instant)**. Hide works like Cmd-H: there is no animation, the button stays in the taskbar, and a click brings the app back. The choice is linked to the left click in the Shortcuts tab.
 - **Icon-only buttons** when "Show titles" is off.
 - **Size presets: Small, Medium and Large** in Appearance. Small (16 pt icons, a 32 pt bar) gives the most screen space on a small MacBook screen. Medium (24 pt icons, a 40 pt bar) is the standard size, and Large uses 32 pt icons. Each preset sets the height, icons, title and clock text, button width and thumbnails together.
-- **Window button style** in Appearance: **Rounded** (a rounded tile with a thin outline), **Rounded Flat** (the same without the outline) or **Straight Flat** (a square tile without an outline that fills the taskbar from top to bottom, like Windows 10).
+- **Window button style** in Appearance: **Rounded** (a rounded tile with a thin outline), **Rounded Flat** (no outline, and only the active window has a shade; the others light up on hover) or **Straight Flat** (the same, with square corners and a shade that fills the taskbar from top to bottom, like Windows 10).
 - **Icon size** setting for the window buttons, 16–40 pt. The buttons grow with large icons.
 - **Maximized windows stop above the taskbar.** Double-click a title bar or press the green button, and the window fills the screen down to the taskbar, not behind it. This works wherever the Dock is.
 - **Pinned apps sit close together**, about as tightly as the system tray icons, with a separator on each side.

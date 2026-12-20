@@ -147,8 +147,8 @@ Drag buttons left or right to change their order. You can turn this off with **B
 | Style | Look |
 |-------|------|
 | **Rounded** (default) | A tile with rounded corners and a thin outline |
-| **Rounded Flat** | The same rounded tile, filled with the shade only and no outline |
-| **Straight Flat** | Square corners and no outline. The shade fills the taskbar from top to bottom, as on Windows 10. |
+| **Rounded Flat** | Rounded corners and no outline. Only the active window has a shade; the others sit straight on the taskbar and light up when you point at them. |
+| **Straight Flat** | Like Rounded Flat, but with square corners, and the shade fills the taskbar from top to bottom, as on Windows 10. |
 
 The colours come from the theme, so every style works with every theme.
 
