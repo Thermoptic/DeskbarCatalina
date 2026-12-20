@@ -173,14 +173,14 @@ final class HoverLabelTracker: NSObject {
         super.init()
     }
 
-    override func mouseEntered(with event: NSEvent) {
+    @objc func mouseEntered(with event: NSEvent) {
         guard let view = view else {
             return
         }
         HoverLabel.shared.schedule(text: textProvider(), for: view)
     }
 
-    override func mouseExited(with event: NSEvent) {
+    @objc func mouseExited(with event: NSEvent) {
         guard let view = view else {
             return
         }
