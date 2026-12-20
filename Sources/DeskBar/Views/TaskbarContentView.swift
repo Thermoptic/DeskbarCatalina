@@ -422,13 +422,16 @@ final class TaskbarContentView: NSView {
         ]
         // The first widget of the group always has the separator in front of it. A later one
         // gets its own line only while it is unfolded.
+        // The same line also closes an unfolded widget on its right: the widget after it gets one.
         var isFirstVisible = true
+        var previousIsExpanded = false
         for slider in sliders {
             if slider.view.isHidden {
                 slider.setLeadingSeparator(true)
             } else {
-                slider.setLeadingSeparator(isFirstVisible || slider.isExpanded)
+                slider.setLeadingSeparator(isFirstVisible || slider.isExpanded || previousIsExpanded)
                 isFirstVisible = false
+                previousIsExpanded = slider.isExpanded
             }
         }
     }
