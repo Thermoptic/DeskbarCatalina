@@ -445,6 +445,11 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(enableTrayIconHiding, forKey: "enableTrayIconHiding") }
     }
 
+    /// WinDock: hide the macOS menu bar automatically while DeskBar runs.
+    @Published var autoHideMenuBar: Bool {
+        didSet { defaults.set(autoHideMenuBar, forKey: "windockAutoHideMenuBar") }
+    }
+
     @Published var dockMode: DockMode {
         didSet { defaults.set(dockMode.rawValue, forKey: "dockMode") }
     }
@@ -711,6 +716,7 @@ class TaskbarSettings: ObservableObject {
         Self.applyToolTipDelay(showsNames: storedShowsNames, delay: storedHoverDelay)
         hiddenTrayApps = defaults.dictionary(forKey: "hiddenTrayApps") as? [String: String] ?? [:]
         enableTrayIconHiding = defaults.object(forKey: "enableTrayIconHiding") as? Bool ?? true
+        autoHideMenuBar = defaults.object(forKey: "windockAutoHideMenuBar") as? Bool ?? false
         dockMode = DockMode(rawValue: defaults.string(forKey: "dockMode") ?? "") ?? .independent
         showOverFullScreenApps = defaults.object(forKey: "showOverFullScreenApps") as? Bool ?? false
         flashAttentionIndicators = defaults.object(forKey: "flashAttentionIndicators") as? Bool ?? true

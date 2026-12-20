@@ -114,6 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             monitor: systemResourceMonitor
         )
         bindDockMode(settings: settings)
+        bindMenuBar(settings: settings)
         configureSignalHandlers()
     }
 
@@ -125,6 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let workspaceCenter = NSWorkspace.shared.notificationCenter
         workspaceObservers.forEach(workspaceCenter.removeObserver)
         dockManager?.restoreDockState()
+        dockManager?.restoreMenuBarState()
         dockManager?.removeWatchdog()
     }
 
@@ -159,6 +161,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &cancellables)
     }
 
+    private func bindMenuBar(settings: TaskbarSettings) {
+        dockManager?.applyMenuBar(autoHide: settings.autoHideMenuBar)
+
+        settings.$autoHideMenuBar
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] autoHide in
+                self?.dockManager?.applyMenuBar(autoHide: autoHide)
+            }
+            .store(in: &cancellables)
+    }
+
     private func configureSignalHandlers() {
         [SIGTERM, SIGINT].forEach { signalNumber in
             signal(signalNumber, SIG_IGN)
@@ -170,6 +185,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
 
                 self.dockManager?.restoreDockState()
+                self.dockManager?.restoreMenuBarState()
 
                 guard !self.isHandlingTerminationSignal else {
                     return

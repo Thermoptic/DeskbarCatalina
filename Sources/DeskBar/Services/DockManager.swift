@@ -34,6 +34,7 @@ final class DockManager {
     private let fileManager: FileManager
     private let configDirectoryURL: URL
     private let stateFileURL: URL
+    private let menuBarStateFileURL: URL
     private let watchdogScriptURL: URL
     private let launchAgentURL: URL
     private let launchAgentLabel = "com.deskbar.dock-watchdog"
@@ -46,6 +47,7 @@ final class DockManager {
             .appendingPathComponent(".config", isDirectory: true)
             .appendingPathComponent("deskbar", isDirectory: true)
         stateFileURL = configDirectoryURL.appendingPathComponent("dock-prior-state.json")
+        menuBarStateFileURL = configDirectoryURL.appendingPathComponent("menubar-prior-state.txt")
         watchdogScriptURL = configDirectoryURL.appendingPathComponent("dock-watchdog.sh")
         launchAgentURL = homeDirectory
             .appendingPathComponent("Library", isDirectory: true)
@@ -58,9 +60,7 @@ final class DockManager {
         case .independent:
             restoreDockState()
 
-            if !fileManager.fileExists(atPath: stateFileURL.path) {
-                removeWatchdog()
-            }
+            removeWatchdogIfNothingToRestore()
         case .autoHide:
             let hadPriorState = fileManager.fileExists(atPath: stateFileURL.path)
 
@@ -84,6 +84,89 @@ final class DockManager {
             }
 
             installWatchdog()
+        }
+    }
+
+    // MARK: Menu bar (WinDock)
+
+    /// Hides the menu bar automatically (it slides down when the mouse touches the top edge),
+    /// or puts the setting back the way it was. The earlier value is saved in a small file so it
+    /// can be restored when DeskBar quits, even if DeskBar is killed (the watchdog does that).
+    func applyMenuBar(autoHide: Bool) {
+        if autoHide {
+            if !fileManager.fileExists(atPath: menuBarStateFileURL.path) {
+                let prior = readMenuBarHiddenValue() ?? false
+                do {
+                    try ensureConfigDirectory()
+                    try (prior ? "true" : "false").write(to: menuBarStateFileURL, atomically: true, encoding: .utf8)
+                } catch {
+                    print("DeskBar: failed to save menu bar prior state: \(error)")
+                    return
+                }
+            }
+            if readMenuBarHiddenValue() != true {
+                guard writeMenuBarHiddenValue(true) else {
+                    return
+                }
+            }
+            installWatchdog()
+        } else {
+            restoreMenuBarState()
+            removeWatchdogIfNothingToRestore()
+        }
+    }
+
+    func restoreMenuBarState() {
+        guard let text = try? String(contentsOf: menuBarStateFileURL, encoding: .utf8) else {
+            return
+        }
+        let prior = text.trimmingCharacters(in: .whitespacesAndNewlines) == "true"
+        if readMenuBarHiddenValue() != prior {
+            guard writeMenuBarHiddenValue(prior) else {
+                return
+            }
+        }
+        try? fileManager.removeItem(at: menuBarStateFileURL)
+    }
+
+    private func removeWatchdogIfNothingToRestore() {
+        if !fileManager.fileExists(atPath: stateFileURL.path) &&
+            !fileManager.fileExists(atPath: menuBarStateFileURL.path) {
+            removeWatchdog()
+        }
+    }
+
+    private func readMenuBarHiddenValue() -> Bool? {
+        guard let output = try? runProcess(
+            executable: "/usr/bin/defaults",
+            arguments: ["read", "NSGlobalDomain", "_HIHideMenuBar"]
+        ) else {
+            return nil
+        }
+        switch output.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "1", "true", "yes":
+            return true
+        case "0", "false", "no":
+            return false
+        default:
+            return nil
+        }
+    }
+
+    @discardableResult
+    private func writeMenuBarHiddenValue(_ hidden: Bool) -> Bool {
+        do {
+            _ = try runProcess(
+                executable: "/usr/bin/defaults",
+                arguments: ["write", "NSGlobalDomain", "_HIHideMenuBar", "-bool", hidden ? "true" : "false"]
+            )
+            // macOS only notices the change after these two restart.
+            _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["SystemUIServer"])
+            _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["Dock"])
+            return true
+        } catch {
+            print("DeskBar: failed to update menu bar preference: \(error)")
+            return false
         }
     }
 
@@ -256,12 +339,25 @@ final class DockManager {
         set -euo pipefail
 
         STATE_FILE=\(shellQuoted(stateFileURL.path))
+        MENU_STATE_FILE=\(shellQuoted(menuBarStateFileURL.path))
 
-        if [[ ! -f "$STATE_FILE" ]]; then
+        if [[ ! -f "$STATE_FILE" && ! -f "$MENU_STATE_FILE" ]]; then
           exit 0
         fi
 
         if /usr/bin/pgrep -x \(shellQuoted("DeskBar")) >/dev/null 2>&1; then
+          exit 0
+        fi
+
+        if [[ -f "$MENU_STATE_FILE" ]]; then
+          MENU_HIDDEN=$(/bin/cat "$MENU_STATE_FILE")
+          /usr/bin/defaults write NSGlobalDomain _HIHideMenuBar -bool "$MENU_HIDDEN"
+          /usr/bin/killall SystemUIServer >/dev/null 2>&1 || true
+          /usr/bin/killall Dock >/dev/null 2>&1 || true
+          /bin/rm -f "$MENU_STATE_FILE"
+        fi
+
+        if [[ ! -f "$STATE_FILE" ]]; then
           exit 0
         fi
 
