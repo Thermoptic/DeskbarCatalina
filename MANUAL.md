@@ -623,7 +623,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 
 ## 13. Mouse shortcuts
 
-**Settings → Shortcuts** lets you choose what each mouse button does in four places:
+**Settings → Shortcuts** lets you choose what each mouse button does in four places. Next to each title there is a small grey note that says which button it is and where it sits on the taskbar, for example *the button at the far left* for the Start button:
 
 | Place | Clicks you can set |
 |-------|-------------------|

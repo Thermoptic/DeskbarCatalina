@@ -49,6 +49,16 @@ enum TaskbarClickActions {
         }
     }
 
+    /// Small grey text in Settings > Shortcuts: which button this is and where it sits.
+    static func locationHint(for target: ClickTarget) -> String {
+        switch target {
+        case .windowButton: return "One button for each open window, in the middle of the taskbar"
+        case .emptyArea: return "The free space on the taskbar, between the buttons and the tray"
+        case .startButton: return "The button at the far left of the taskbar"
+        case .desktopButton: return "The thin button at the far right, after the clock"
+        }
+    }
+
     static func title(for target: ClickTarget) -> String {
         switch target {
         case .windowButton: return "Window button"

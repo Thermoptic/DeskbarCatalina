@@ -1336,8 +1336,8 @@ final class SettingsView: NSView {
         systemTrayToggleAllButton.title = anyOn ? "Turn All Off" : "Turn All On"
     }
 
-    private func makeGroup(_ title: String, rows: [NSView], fillsWidth: Bool = false) -> NSView {
-        SettingsGroupBox(title: title, rows: rows, fillsWidth: fillsWidth)
+    private func makeGroup(_ title: String, subtitle: String? = nil, rows: [NSView], fillsWidth: Bool = false) -> NSView {
+        SettingsGroupBox(title: title, subtitle: subtitle, rows: rows, fillsWidth: fillsWidth)
     }
 
     /// One box for everything that belongs to one widget: the parts are told apart by a small
@@ -1994,7 +1994,11 @@ final class SettingsView: NSView {
                     controlWidth: 330
                 ))
             }
-            rows.append(makeGroup(TaskbarClickActions.title(for: target), rows: groupRows))
+            rows.append(makeGroup(
+                TaskbarClickActions.title(for: target),
+                subtitle: TaskbarClickActions.locationHint(for: target),
+                rows: groupRows
+            ))
         }
         rows.append(makeDescriptionLabel("\"Default\" keeps DeskBar's built-in behaviour. \"Maximize / restore\" fills the screen above the taskbar; do it again to restore the window. Lock screen and Spotlight use the standard macOS keyboard shortcuts."))
         return rows
@@ -2645,7 +2649,7 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
 /// WinDock: a rounded box with a light background that groups related settings
 /// (one per widget / click target). Stretched to the form's width.
 private final class SettingsGroupBox: NSBox {
-    init(title: String, rows: [NSView], fillsWidth: Bool = false) {
+    init(title: String, subtitle: String? = nil, rows: [NSView], fillsWidth: Bool = false) {
         super.init(frame: .zero)
         boxType = .custom
         titlePosition = .noTitle
@@ -2661,10 +2665,28 @@ private final class SettingsGroupBox: NSBox {
         contentViewMargins = NSSize(width: 14, height: 12)
         translatesAutoresizingMaskIntoConstraints = false
 
-        let titleLabel = NSTextField(labelWithString: title)
-        titleLabel.font = NSFont.boldSystemFont(ofSize: 13)
+        let titleText = NSTextField(labelWithString: title)
+        titleText.font = NSFont.boldSystemFont(ofSize: 13)
+        titleText.setContentHuggingPriority(.required, for: .horizontal)
 
-        let stackView = NSStackView(views: [titleLabel as NSView] + rows)
+        // Optional small grey text right of the title (where on the taskbar it is).
+        let titleLabel: NSView
+        if let subtitle = subtitle, !subtitle.isEmpty {
+            let subtitleText = NSTextField(labelWithString: subtitle)
+            subtitleText.font = NSFont.systemFont(ofSize: 11)
+            subtitleText.textColor = .secondaryLabelColor
+            subtitleText.lineBreakMode = .byTruncatingTail
+            subtitleText.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            let header = NSStackView(views: [titleText, subtitleText])
+            header.orientation = .horizontal
+            header.alignment = .firstBaseline
+            header.spacing = 8
+            titleLabel = header
+        } else {
+            titleLabel = titleText
+        }
+
+        let stackView = NSStackView(views: [titleLabel] + rows)
         stackView.orientation = .vertical
         stackView.alignment = .leading
         stackView.distribution = .fill
