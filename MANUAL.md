@@ -126,7 +126,7 @@ A minimized window keeps its button, which is dimmed. Click it to restore the wi
 
 ### Hover: previews, info cards and Peek
 
-Rest the pointer on a window button and a small window appears above it. You set it up in **Settings → Hover**:
+Rest the pointer on a window button and a small window appears above it. You set it up in **Settings → Appearance**, in the groups at the bottom ("Hover over window buttons", "Peek and media" and "Names on the taskbar"):
 
 | Setting | What it does |
 |---------|-------------|
@@ -511,7 +511,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 
 ### Size and details
 
-- **Taskbar height**, **Title font size**, **Icon size** and **Max task width** are sliders (the preview size is in **Hover**). **Reset Sliders to Defaults** puts them back.
+- **Taskbar height**, **Title font size**, **Icon size** and **Max task width** are sliders (the preview size is in the Hover group further down). **Reset Sliders to Defaults** puts them back.
 - **Show separator lines** turns the thin lines around the pinned apps and the tray on or off.
 
 ---
@@ -625,7 +625,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 | **Enable Alt-Tab / Option-Tab window switcher** | The keyboard window switcher |
 | **Enable Apps launcher shortcut** | A key combination that opens Launchpad |
 
-### Hover
+### Hover (bottom of Appearance)
 
 Everything that happens when the pointer rests on a window button: on or off, delay, what to show (live preview, preview with buttons, info card, title), animation, preview size, all windows of the app, Peek, media controls, the button highlight and names on the other taskbar items. See [Hover](#hover-previews-info-cards-and-peek).
 

@@ -33,7 +33,7 @@ final class SettingsView: NSView {
     private let layoutModePopupButton = NSPopUpButton()
     private let themeStylePopupButton = NSPopUpButton()
     private let taskButtonStylePopupButton = NSPopUpButton()
-    // WinDock: Hover tab.
+    // WinDock: Hover settings (in Appearance).
     private let hoverEnabledCheckbox = NSButton(checkboxWithTitle: "Show a window when the pointer rests on a window button", target: nil, action: nil)
     private let hoverDelayPopupButton = NSPopUpButton()
     private let hoverContentPopupButton = NSPopUpButton()
@@ -217,21 +217,51 @@ final class SettingsView: NSView {
             makeSettingsTransferRow()
         ])
 
+        hoverDelayPopupButton.addItems(withTitles: TaskbarSettings.hoverDelayChoices.map { Self.hoverDelayTitle($0) })
+        hoverContentPopupButton.addItems(withTitles: HoverContent.allCases.map { $0.title })
+        hoverAnimationPopupButton.addItems(withTitles: ["Fade in", "Appear at once"])
+
         let appearanceTab = NSTabViewItem(identifier: "appearance")
         appearanceTab.label = "Appearance"
-        appearanceTab.view = makeFormView(rows: [
-            makeLabeledControlRow(label: "Theme", control: themeStylePopupButton),
-            makeLabeledControlRow(label: "Window buttons", control: taskButtonStylePopupButton),
-            makeLabeledControlRow(label: "DeskBar layout", control: layoutModePopupButton),
-            makeLabeledControlRow(label: "Size", control: sizePresetControl),
-            makeDescriptionLabel("Small (16 pt icons) gives the most screen space, for example on a MacBook. Medium (24 pt icons) is the standard size, Large uses 32 pt icons. A preset sets the sliders below; adjust them afterwards if you like (the preset then shows as unselected)."),
-            makeLabeledControlRow(label: "Taskbar height", control: taskbarHeightSlider),
-            makeLabeledControlRow(label: "Title font size", control: titleFontSizeSlider),
-            makeLabeledControlRow(label: "Icon size", control: taskIconSizeSlider),
-            makeLabeledControlRow(label: "Max task width", control: maxTaskWidthSlider),
-            makeCheckboxRow(showTitlesCheckbox),
-            makeCheckboxRow(showZoneSeparatorsCheckbox),
-            makeButtonRow(resetAppearanceSlidersButton)
+        appearanceTab.view = makeScrollableFormView(rows: [
+            makeGroup("Look", rows: [
+                makeLabeledControlRow(label: "Theme", control: themeStylePopupButton),
+                makeLabeledControlRow(label: "Window buttons", control: taskButtonStylePopupButton),
+                makeLabeledControlRow(label: "DeskBar layout", control: layoutModePopupButton)
+            ]),
+            makeGroup("Size", rows: [
+                makeLabeledControlRow(label: "Size", control: sizePresetControl),
+                makeDescriptionLabel("Small (16 pt icons) gives the most screen space, for example on a MacBook. Medium (24 pt icons) is the standard size, Large uses 32 pt icons. A preset sets the sliders below; adjust them afterwards if you like (the preset then shows as unselected)."),
+                makeLabeledControlRow(label: "Taskbar height", control: taskbarHeightSlider),
+                makeLabeledControlRow(label: "Title font size", control: titleFontSizeSlider),
+                makeLabeledControlRow(label: "Icon size", control: taskIconSizeSlider),
+                makeLabeledControlRow(label: "Max task width", control: maxTaskWidthSlider),
+                makeButtonRow(resetAppearanceSlidersButton)
+            ]),
+            makeGroup("Window buttons", rows: [
+                makeCheckboxRow(showTitlesCheckbox),
+                makeCheckboxRow(showZoneSeparatorsCheckbox)
+            ]),
+            makeGroup("Hover over window buttons", rows: [
+                makeCheckboxRow(hoverEnabledCheckbox),
+                makeDescriptionLabel("Turn this off to show nothing at all when you rest the pointer on a window button."),
+                makeLabeledControlRow(label: "Delay", control: hoverDelayPopupButton),
+                makeLabeledControlRow(label: "Show", control: hoverContentPopupButton, controlWidth: 340),
+                makeDescriptionLabel("Live preview needs the Screen Recording permission. With buttons, a small – and ✕ minimize or close the window straight from the preview. The info card and the title need no permission. Click a preview, card or title to switch to that window."),
+                makeLabeledControlRow(label: "Animation", control: hoverAnimationPopupButton),
+                makeLabeledControlRow(label: "Preview size", control: thumbnailSizeSlider),
+                makeCheckboxRow(hoverShowsAllWindowsCheckbox),
+                makeCheckboxRow(hoverHighlightCheckbox)
+            ]),
+            makeGroup("Peek and media", rows: [
+                makeCheckboxRow(hoverPeekCheckbox),
+                makeDescriptionLabel("Peek dims the screen and shows the window at its real place and size while the pointer rests on its preview, like Aero Peek on Windows. Needs the Screen Recording permission."),
+                makeCheckboxRow(hoverMediaControlsCheckbox)
+            ]),
+            makeGroup("Names on the taskbar", rows: [
+                makeCheckboxRow(hoverShowsNamesCheckbox),
+                makeDescriptionLabel("Names appear after the same delay. If a change doesn't apply right away, restart DeskBar.")
+            ])
         ])
 
         groupingModePopupButton.addItems(withTitles: ["Never", "Automatic", "Always"])
@@ -251,30 +281,6 @@ final class SettingsView: NSView {
             makeCheckboxRow(enableWindowSwitcherCheckbox),
             makeCheckboxRow(enableBareCommandLauncherCheckbox),
             makeLabeledControlRow(label: "Apps launcher shortcut", control: appsLauncherShortcutPopupButton)
-        ])
-
-        hoverDelayPopupButton.addItems(withTitles: TaskbarSettings.hoverDelayChoices.map { Self.hoverDelayTitle($0) })
-        hoverContentPopupButton.addItems(withTitles: HoverContent.allCases.map { $0.title })
-        hoverAnimationPopupButton.addItems(withTitles: ["Fade in", "Appear at once"])
-
-        let hoverTab = NSTabViewItem(identifier: "hover")
-        hoverTab.label = "Hover"
-        hoverTab.view = makeScrollableFormView(rows: [
-            makeCheckboxRow(hoverEnabledCheckbox),
-            makeDescriptionLabel("Turn this off to show nothing at all when you rest the pointer on a window button."),
-            makeLabeledControlRow(label: "Delay", control: hoverDelayPopupButton),
-            makeLabeledControlRow(label: "Show", control: hoverContentPopupButton, controlWidth: 340),
-            makeDescriptionLabel("Live preview needs the Screen Recording permission. With buttons, a small – and ✕ minimize or close the window straight from the preview. The info card and the title need no permission. Click a preview, card or title to switch to that window."),
-            makeLabeledControlRow(label: "Animation", control: hoverAnimationPopupButton),
-            makeLabeledControlRow(label: "Preview size", control: thumbnailSizeSlider),
-            makeCheckboxRow(hoverShowsAllWindowsCheckbox),
-            makeCheckboxRow(hoverPeekCheckbox),
-            makeDescriptionLabel("Peek dims the screen and shows the window at its real place and size while the pointer rests on its preview, like Aero Peek on Windows. Needs the Screen Recording permission."),
-            makeCheckboxRow(hoverMediaControlsCheckbox),
-            makeSectionHeader("Taskbar"),
-            makeCheckboxRow(hoverHighlightCheckbox),
-            makeCheckboxRow(hoverShowsNamesCheckbox),
-            makeDescriptionLabel("Names appear after the same delay. If a change doesn't apply right away, restart DeskBar.")
         ])
 
         let widgetsTab = NSTabViewItem(identifier: "widgets")
@@ -351,7 +357,7 @@ final class SettingsView: NSView {
 
         // WinDock: the Plugins tab (Session Manager) is not shown.
         _ = pluginsTab
-        let visibleTabs = [generalTab, appearanceTab, behaviorTab, hoverTab, widgetsTab, shortcutsTab, launcherTab, trayTab, blacklistTab]
+        let visibleTabs = [generalTab, appearanceTab, behaviorTab, widgetsTab, shortcutsTab, launcherTab, trayTab, blacklistTab]
         visibleTabs.forEach(tabView.addTabViewItem)
     }
 

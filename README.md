@@ -61,7 +61,7 @@ Everything below is new compared with the original DeskBar.
 - **Minimize or hide.** In Behavior, *Click active window* has two buttons: **Minimize** and **Hide (instant)**. Hide works like Cmd-H: there is no animation, the button stays in the taskbar, and a click brings the app back. The choice is linked to the left click in the Shortcuts tab.
 - **Icon-only buttons** when "Show titles" is off.
 - **Size presets: Small, Medium and Large** in Appearance. Small (16 pt icons, a 32 pt bar) gives the most screen space on a small MacBook screen. Medium (24 pt icons, a 40 pt bar) is the standard size, and Large uses 32 pt icons. Each preset sets the height, icons, title and clock text, button width and thumbnails together.
-- **Hover** settings, a tab of their own:
+- **Hover** settings, at the bottom of Appearance:
   - Turn the hover window off, or set the delay from Instant to 2 seconds.
   - Choose what it shows: a live preview, a preview with close and minimize buttons, an info card (full title, CPU and memory) or just the full title.
   - All windows of the app side by side.
