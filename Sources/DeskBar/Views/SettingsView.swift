@@ -27,6 +27,7 @@ final class SettingsView: NSView {
     private let tabView = NSTabView()
     private let screenCapturePanel = ScreenCaptureSettingsPanel()
     private let quickCommandPanel = QuickCommandSettingsPanel()
+    private let nowPlayingPanel = NowPlayingSettingsPanel()
 
     private let startAtLoginCheckbox = NSButton(checkboxWithTitle: "Start at login", target: nil, action: nil)
     private let dockModePopupButton = NSPopUpButton()
@@ -339,6 +340,7 @@ final class SettingsView: NSView {
                 (title: "Widget", rows: quickCommandPanel.widgetRows),
                 (title: "Your commands", rows: quickCommandPanel.commandRows)
             ]),
+            makeGroup("Now playing", rows: nowPlayingPanel.rows),
             makeGroup("System resources", rows: [
                 makeCheckboxRow(showSystemResourceWidgetCheckbox),
                 makeLabeledControlRow(label: "Location", control: systemResourceWidgetLocationPopupButton),

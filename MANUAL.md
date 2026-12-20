@@ -18,7 +18,7 @@ This manual covers everything in DeskBar - Catalina Edition **v0.4.0**, from the
 8. [The system tray](#8-the-system-tray)
 9. [The clock](#9-the-clock)
 10. [The desktop button](#10-the-desktop-button)
-11. [The app tray, System resources, Screen capture and Quick commands](#11-the-app-tray-system-resources-screen-capture-and-quick-commands)
+11. [The app tray, System resources, Screen capture, Quick commands and Now playing](#11-the-app-tray-system-resources-screen-capture-quick-commands-and-now-playing)
 12. [Themes and layouts](#12-themes-and-layouts)
 13. [Mouse shortcuts](#13-mouse-shortcuts)
 14. [Keyboard shortcuts](#14-keyboard-shortcuts)
@@ -441,7 +441,7 @@ Right-click the button for a quick menu where you can change what it does. Untic
 
 ---
 
-## 11. The app tray, System resources, Screen capture and Quick commands
+## 11. The app tray, System resources, Screen capture, Quick commands and Now playing
 
 ### App tray
 
@@ -467,7 +467,7 @@ The widget can **fold in to one small button** (the arrow at its right end) and 
 
 ### Slider widgets: grouped, with a label above each button
 
-System resources, Screen capture and Quick commands are **slider widgets**: each folds in to a button and expands to a row. Those that are switched on **sit together as one group**: one separator line before the group, none between the widgets, and one after. Turning a widget on or off never leaves a double line.
+System resources, Screen capture, Quick commands and Now playing are **slider widgets**: each folds in to a button and expands to a row. Those that are switched on **sit together as one group**: one separator line before the group, none between the widgets, and one after. Turning a widget on or off never leaves a double line.
 
 **Folded in at first start.** All three begin folded in the first time you run DeskBar. A widget that is unfolded gets its **own separator line on its left**, so you can see where it begins.
 
@@ -544,6 +544,23 @@ Good to know:
 - A command that starts something in the background with `&` should end with `>/dev/null 2>&1 &`, or DeskBar will wait for it. The *Stay Awake* example shows how.
 - *Paste a piece of text* uses the Accessibility permission DeskBar already has.
 - Commands run with your own account's rights, exactly like a Terminal window. They are saved with the rest of your settings, so **Export Settings** carries them to another Mac. Only import settings files you made yourself.
+
+### Now playing
+
+A small music player remote. Folded in it is one **music-note button** that lights up while something is playing; hover it to see the track. Click it to unfold:
+
+| Part | What it does |
+|------|--------------|
+| **Previous** | Back to the previous song. |
+| **Play / Pause** | The icon shows what a click will do. |
+| **Next** | Skip to the next song. |
+| **Artist – Title** | What is playing now. It says *Nothing playing* when nothing is. |
+
+It follows whatever macOS counts as the current player, so it works with **Music**, **Spotify** and a song or video in a **browser**, such as YouTube. Right-click the widget for the same actions, *Copy Artist and Title*, and settings.
+
+In **Settings → Widgets → Now playing** you can fold it in after every press, hide the previous and next buttons or the text, choose how wide the text is, and hide the whole widget when nothing is playing.
+
+Good to know: the artist and title come from a macOS service that is not officially documented, so a future macOS version could stop providing them. If that ever happens the three buttons still work, because they fall back to the keyboard's media keys, and only the text is lost. The media key fallback uses the Accessibility permission DeskBar already has.
 
 ### Activity mode
 
@@ -722,6 +739,7 @@ Each widget has its own box:
 - **System resources**: show, metrics, location and screen
 - **Screen capture** (one box, four parts divided by thin lines): widget and buttons, capturing, recent captures, text and colours
 - **Quick commands** (one box, two parts): the widget, and the list of your commands
+- **Now playing** (one box): the widget, its buttons and text
 
 ### Shortcuts
 

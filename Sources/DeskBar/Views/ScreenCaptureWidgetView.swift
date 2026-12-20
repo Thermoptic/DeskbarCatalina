@@ -18,6 +18,11 @@ enum CaptureIconKind {
     case text
     case color
     case recents
+    case note
+    case previous
+    case next
+    case play
+    case pause
 }
 
 enum CaptureIcons {
@@ -98,6 +103,39 @@ enum CaptureIcons {
             line(from: NSPoint(x: 2.5, y: 2.5), to: NSPoint(x: 8.5, y: 8.5), width: 2.2)
             circle(center: NSPoint(x: 11, y: 11), radius: 3.2).fill()
             line(from: NSPoint(x: 8.5, y: 8.5), to: NSPoint(x: 9.8, y: 9.8), width: 3.2)
+        case .note:
+            circle(center: NSPoint(x: 5.5, y: 4.5), radius: 2.4).fill()
+            line(from: NSPoint(x: 7.9, y: 4.8), to: NSPoint(x: 7.9, y: 13), width: 1.4)
+            let flag = NSBezierPath()
+            flag.move(to: NSPoint(x: 7.9, y: 13))
+            flag.curve(to: NSPoint(x: 12.5, y: 9.5), controlPoint1: NSPoint(x: 8.4, y: 11.2), controlPoint2: NSPoint(x: 12.2, y: 11.4))
+            stroke(flag, width: 1.4)
+        case .previous:
+            line(from: NSPoint(x: 3.5, y: 3.5), to: NSPoint(x: 3.5, y: 12.5), width: 1.6)
+            let triangle = NSBezierPath()
+            triangle.move(to: NSPoint(x: 13, y: 3.5))
+            triangle.line(to: NSPoint(x: 13, y: 12.5))
+            triangle.line(to: NSPoint(x: 5.8, y: 8))
+            triangle.close()
+            triangle.fill()
+        case .next:
+            line(from: NSPoint(x: 12.5, y: 3.5), to: NSPoint(x: 12.5, y: 12.5), width: 1.6)
+            let triangle = NSBezierPath()
+            triangle.move(to: NSPoint(x: 3, y: 3.5))
+            triangle.line(to: NSPoint(x: 3, y: 12.5))
+            triangle.line(to: NSPoint(x: 10.2, y: 8))
+            triangle.close()
+            triangle.fill()
+        case .play:
+            let triangle = NSBezierPath()
+            triangle.move(to: NSPoint(x: 4.5, y: 2.8))
+            triangle.line(to: NSPoint(x: 4.5, y: 13.2))
+            triangle.line(to: NSPoint(x: 13, y: 8))
+            triangle.close()
+            triangle.fill()
+        case .pause:
+            NSBezierPath(roundedRect: NSRect(x: 3.8, y: 3, width: 3, height: 10), xRadius: 0.8, yRadius: 0.8).fill()
+            NSBezierPath(roundedRect: NSRect(x: 9.2, y: 3, width: 3, height: 10), xRadius: 0.8, yRadius: 0.8).fill()
         case .recents:
             stroke(NSBezierPath(roundedRect: NSRect(x: 5, y: 5, width: 9.5, height: 8.5), xRadius: 1.5, yRadius: 1.5), width: 1.2)
             stroke(NSBezierPath(roundedRect: NSRect(x: 1.5, y: 2, width: 9.5, height: 8.5), xRadius: 1.5, yRadius: 1.5), width: 1.2)
