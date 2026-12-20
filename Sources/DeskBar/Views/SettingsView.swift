@@ -242,7 +242,7 @@ final class SettingsView: NSView {
             makeGroup("Look", rows: [
                 makeLabeledControlRow(label: "Theme", control: themeStylePopupButton),
                 makeCheckboxRow(useAccentColorCheckbox),
-                makeDescriptionLabel("Paints the active window with the accent colour from System Preferences > General (Yellow Tab and Brushed Metal), or tints the whole plastic (Bondi Blue). Greyed out when the theme has its own fixed colours."),
+                makeDescriptionLabel("Paints the active window with the accent colour from System Preferences > General (Yellow Tab and Brushed Metal), or tints the whole plastic (Bondi Blue) or glass (Aero Glass). Greyed out when the theme has its own fixed colours."),
                 makeLabeledControlRow(label: "Window buttons", control: taskButtonStylePopupButton),
                 makeLabeledControlRow(label: "DeskBar layout", control: layoutModePopupButton)
             ]),

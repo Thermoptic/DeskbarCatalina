@@ -13,9 +13,9 @@ enum TaskbarTheme {
     /// Themes that can take the accent colour: those with a coloured active window.
     static func supportsAccent(_ style: TaskbarThemeStyle) -> Bool {
         switch style {
-        case .yellowTab, .brushedMetal, .bondiBlue:
+        case .yellowTab, .brushedMetal, .bondiBlue, .aeroGlass:
             return true
-        case .lightGlass, .macOSGray, .darkGlass, .aeroGlass, .bondiCrystal:
+        case .lightGlass, .macOSGray, .darkGlass, .bondiCrystal:
             return false
         }
     }
@@ -42,6 +42,20 @@ enum TaskbarTheme {
             saturation: min(1, parts.s * saturation),
             brightness: min(1, parts.b * brightness),
             alpha: 1
+        )
+    }
+
+    /// The accent hue as a glass tint; saturation is scaled, brightness is absolute.
+    /// Falls back to the given colour when no accent is set.
+    static func glassTint(saturation: CGFloat, brightness: CGFloat, alpha: CGFloat, fallback: NSColor) -> NSColor {
+        guard let accent = accentOverride, let parts = hsb(of: accent) else {
+            return fallback
+        }
+        return NSColor(
+            calibratedHue: parts.h,
+            saturation: min(1, parts.s * saturation),
+            brightness: brightness,
+            alpha: alpha
         )
     }
 
@@ -109,8 +123,10 @@ enum TaskbarTheme {
             return (NSColor(white: 1, alpha: 0.62), NSColor(calibratedRed: 0.90, green: 0.93, blue: 0.95, alpha: 0.50))
         case .aeroGlass:
             // Glossy top, deep blue-teal bottom over the dark blur.
-            return (NSColor(calibratedRed: 0.62, green: 0.78, blue: 0.92, alpha: 0.34),
-                    NSColor(calibratedRed: 0.04, green: 0.12, blue: 0.20, alpha: 0.62))
+            return (glassTint(saturation: 0.45, brightness: 0.93, alpha: 0.34,
+                              fallback: NSColor(calibratedRed: 0.62, green: 0.78, blue: 0.92, alpha: 0.34)),
+                    glassTint(saturation: 1.0, brightness: 0.22, alpha: 0.62,
+                              fallback: NSColor(calibratedRed: 0.04, green: 0.12, blue: 0.20, alpha: 0.62)))
         case .lightGlass:
             return nil
         }
@@ -133,8 +149,10 @@ enum TaskbarTheme {
         case .bondiCrystal:
             return (NSColor(white: 1, alpha: 0.86), NSColor(calibratedRed: 0.91, green: 0.94, blue: 0.96, alpha: 0.80))
         case .aeroGlass:
-            return (NSColor(calibratedRed: 0.42, green: 0.60, blue: 0.76, alpha: 0.82),
-                    NSColor(calibratedRed: 0.06, green: 0.15, blue: 0.24, alpha: 0.88))
+            return (glassTint(saturation: 0.55, brightness: 0.78, alpha: 0.82,
+                              fallback: NSColor(calibratedRed: 0.42, green: 0.60, blue: 0.76, alpha: 0.82)),
+                    glassTint(saturation: 1.0, brightness: 0.26, alpha: 0.88,
+                              fallback: NSColor(calibratedRed: 0.06, green: 0.15, blue: 0.24, alpha: 0.88)))
         }
     }
 
@@ -160,7 +178,8 @@ enum TaskbarTheme {
         case .yellowTab:
             return NSColor(calibratedWhite: 0.60, alpha: 1)
         case .aeroGlass:
-            return NSColor(calibratedRed: 0.02, green: 0.06, blue: 0.10, alpha: 0.75)
+            return glassTint(saturation: 1.0, brightness: 0.10, alpha: 0.75,
+                             fallback: NSColor(calibratedRed: 0.02, green: 0.06, blue: 0.10, alpha: 0.75))
         case .bondiBlue:
             return Bondi.outline
         case .bondiCrystal:
@@ -308,8 +327,11 @@ enum TaskbarTheme {
         case .aeroGlass:
             // Glass tiles with a bright edge; the active one glows.
             if isActive {
-                return (NSColor(calibratedRed: 0.78, green: 0.90, blue: 1.0, alpha: isHovered ? 0.36 : 0.30),
-                        NSColor(white: 1, alpha: 0.60))
+                let glow = glassTint(saturation: 0.50, brightness: 1.0, alpha: isHovered ? 0.40 : 0.34,
+                                     fallback: NSColor(calibratedRed: 0.78, green: 0.90, blue: 1.0, alpha: isHovered ? 0.36 : 0.30))
+                let edge = glassTint(saturation: 0.25, brightness: 1.0, alpha: 0.70,
+                                     fallback: NSColor(white: 1, alpha: 0.60))
+                return (glow, edge)
             }
             if needsAttention {
                 return (NSColor.systemOrange.withAlphaComponent(0.35), NSColor.systemOrange.withAlphaComponent(0.6))

@@ -592,6 +592,7 @@ Choose these in **Settings → Appearance**. Any theme works with any layout.
 | **Yellow Tab** | The active window's tab gets the accent colour instead of yellow. Yellow accent gives the original look. |
 | **Brushed Metal** | The Aqua-blue active window takes the accent colour. |
 | **Bondi Blue** | The whole plastic takes the colour, like the iMac G3 flavours: blue is blueberry, red strawberry, green lime, purple grape, orange tangerine and graphite is a grey iMac. |
+| **Aero Glass** | The glass takes the tint: the bar's blue gloss and the glowing active tile follow the accent colour (graphite gives grey glass). |
 
 The text on a light accent colour (such as yellow) turns dark so it stays readable.
 
