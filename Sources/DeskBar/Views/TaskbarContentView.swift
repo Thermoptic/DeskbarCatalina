@@ -398,14 +398,18 @@ final class TaskbarContentView: NSView {
             return
         }
 
+        // The taskbar menu: "Settings…" plus the entries made in Settings > Shortcuts.
         let menu = NSMenu()
-        let settingsItem = NSMenuItem(
-            title: "Settings...",
-            action: #selector(openSettingsFromContextMenu(_:)),
-            keyEquivalent: ""
-        )
-        settingsItem.target = self
-        menu.addItem(settingsItem)
+        for entry in settings.taskbarMenuItems {
+            let menuItem = NSMenuItem(
+                title: entry.name,
+                action: #selector(runTaskbarMenuItem(_:)),
+                keyEquivalent: ""
+            )
+            menuItem.target = self
+            menuItem.representedObject = entry.action.rawValue
+            menu.addItem(menuItem)
+        }
         NSMenu.popUpContextMenu(menu, with: event, for: self)
     }
 
@@ -1059,8 +1063,12 @@ final class TaskbarContentView: NSView {
     }
 
     @objc
-    private func openSettingsFromContextMenu(_ sender: Any?) {
-        openSettingsHandler()
+    private func runTaskbarMenuItem(_ sender: NSMenuItem) {
+        guard let rawValue = sender.representedObject as? String,
+              let action = TaskbarClickAction(rawValue: rawValue) else {
+            return
+        }
+        TaskbarClickActions.performGlobal(action, settings: settings, from: self)
     }
 
     private func taskButtonView(

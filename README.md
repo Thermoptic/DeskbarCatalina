@@ -232,6 +232,10 @@ Four small widgets sit in the taskbar, left of the app tray. Each one **folds in
 
 ## What's new
 
+### Newer than the v0.5.0 download (in the source, not yet in a zip)
+- **Taskbar menu:** the right-click menu on a free spot of the taskbar is now yours to build, in Shortcuts. Add entries with a name and any action from the shortcut list (including the new Log out, Sleep, Restart and Shut down), rename them, remove them, and drag them into the order you want. Settings… is always there.
+- **Log out, Sleep, Restart and Shut down** as shortcut actions.
+
 ### v0.5.0
 - **Slider widgets:** Screen capture, Quick commands and Now playing, plus System resources, grouped between shared separators, folded in by default, with a label above each button and a setting to fold in after use.
 - **macOS accent colour** for Yellow Tab, Brushed Metal, Bondi Blue and Aero Glass.

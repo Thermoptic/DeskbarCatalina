@@ -2014,6 +2014,14 @@ final class SettingsView: NSView {
                 rows: groupRows
             ))
         }
+        rows.append(makeGroup(
+            "Taskbar menu",
+            subtitle: "The menu you get when you right-click a free spot on the taskbar",
+            rows: [
+                makeDescriptionLabel("Build your own menu. Each entry has a name and an action from the same list as the shortcuts above, for example the name \"Log off\" with the action Log out. This menu is shown when Empty area → Right is set to Default."),
+                TaskbarMenuEditorView(settings: settings)
+            ]
+        ))
         rows.append(makeDescriptionLabel("\"Default\" keeps DeskBar's built-in behaviour. \"Maximize / restore\" fills the screen above the taskbar; do it again to restore the window. Lock screen and Spotlight use the standard macOS keyboard shortcuts."))
         return rows
     }

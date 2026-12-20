@@ -657,7 +657,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 - Show all windows of the app (App Exposé)
 - Window menu
 
-### Actions for all three places
+### Actions for all places
 
 - Start button action
 - Applications menu
@@ -671,6 +671,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 - Show desktop
 - **Hide / show desktop icons**: a toggle. The first click hides all icons on the desktop, the next brings them back. Finder restarts for a moment each time, and the files stay in the Desktop folder. The state is kept by macOS, so it stays until you toggle it again, also after DeskBar or the Mac restarts. For example: set **Start button → Middle click** to this.
 - **Lock screen**
+- **Log out**, **Sleep**, **Restart** and **Shut down**. Log out, Restart and Shut down ask for confirmation first, because unsaved work can be lost. Sleep happens at once.
 - **System Preferences**
 - **Terminal**
 - Open DeskBar Settings
@@ -685,7 +686,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 | Window button | Right | Window menu |
 | Empty area | Middle | Hide all apps |
 | Empty area | Double-click | Hide other apps |
-| Empty area | Right | DeskBar menu |
+| Empty area | Right | Taskbar menu |
 | Start button | Middle | Mission Control |
 | Start button | Right | Launchpad |
 | App tray icon | Left | Open the app |
@@ -694,6 +695,18 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 | Desktop button | Right | Small menu (shortcuts, hide button) |
 
 **Behavior → Click active window** (Minimize or Hide) changes the left click on window buttons.
+
+### The taskbar menu
+
+The taskbar menu is the menu you get when you **right-click a free spot on the taskbar** (not on a button). You build it yourself at the bottom of **Settings → Shortcuts**, in the box **Taskbar menu**.
+
+- **Settings…** is always in the menu. It cannot be removed or renamed, but you can move it.
+- **Add an entry:** type a **name**, choose an **action** from the list (the same list as in the shortcuts above) and press **Add to menu**. For example, the name *Log off* with the action *Log out*. If you leave the name empty, the action's own name is used.
+- **Change the order:** drag a row up or down.
+- **Rename:** double-click a name.
+- **Remove:** press **Remove** on the row. **Reset menu** goes back to just Settings….
+
+The menu is shown when **Empty area → Right** is set to **Default**. If you choose another action for that click, it runs instead.
 
 ---
 
@@ -907,7 +920,7 @@ defaults delete com.deskbar.app
 | **Other tray icons** | Their menu | — | Same as click | — | — |
 | **Clock** | Calendar | — | — | Copy the date | Hover for the date and week |
 | **Desktop button** | Minimize all windows | — | Small menu | — | All three clicks can be changed in Shortcuts |
-| **Empty area** | — | Hide all apps | DeskBar menu | — | Double-click hides other apps |
+| **Empty area** | — | Hide all apps | Taskbar menu | — | Double-click hides other apps |
 | **Launcher (empty part)** | — | — | — | — | Drop a folder to add a Quick Folder |
 
 [← Back to the README](README.md)

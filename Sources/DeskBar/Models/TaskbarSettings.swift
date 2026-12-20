@@ -125,6 +125,10 @@ enum TaskbarClickAction: String, CaseIterable {
     case showDesktop
     case toggleDesktopIcons   // hide or show the icons on the desktop (Finder)
     case lockScreen
+    case logOut
+    case sleep
+    case restart
+    case shutDown
     case systemPreferences
     case terminal
     case openSettings
@@ -603,6 +607,11 @@ class TaskbarSettings: ObservableObject {
         clickActions["\(target.rawValue).\(button.rawValue)"] = action.rawValue
     }
 
+    /// WinDock: the taskbar menu (right-click on a free spot). "Settings…" is always in it.
+    @Published var taskbarMenuItems: [TaskbarMenuItem] {
+        didSet { defaults.set(taskbarMenuItems.map { $0.dictionary }, forKey: "windockTaskbarMenuItems") }
+    }
+
     @Published var showDesktopButton: Bool {
         didSet { defaults.set(showDesktopButton, forKey: "windockShowDesktopButton") }
     }
@@ -806,6 +815,7 @@ class TaskbarSettings: ObservableObject {
         themeStyle = TaskbarThemeStyle(rawValue: defaults.string(forKey: "windockThemeStyle") ?? "") ?? .macOSGray
         accentThemes = Set(defaults.stringArray(forKey: "windockAccentThemes") ?? [])
         showStartButton = defaults.object(forKey: "windockShowStartButton") as? Bool ?? true
+        taskbarMenuItems = TaskbarMenuItem.load(from: defaults.array(forKey: "windockTaskbarMenuItems") as? [[String: String]])
         showDesktopButton = defaults.object(forKey: "windockShowDesktopButton") as? Bool ?? true
         var storedClickActions = defaults.dictionary(forKey: "windockClickActions") as? [String: String]
             ?? Self.defaultClickActions

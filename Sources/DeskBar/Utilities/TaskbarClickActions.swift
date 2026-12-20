@@ -22,8 +22,12 @@ enum TaskbarClickActions {
     static let globalActions: [TaskbarClickAction] = [
         .startButtonAction, .applicationsMenu, .launchpad, .spotlight, .showDownloads, .missionControl,
         .minimizeAllWindows, .hideAllApps, .hideOtherApps, .showDesktop, .toggleDesktopIcons,
-        .lockScreen, .systemPreferences, .terminal, .openSettings
+        .lockScreen, .logOut, .sleep, .restart, .shutDown, .systemPreferences, .terminal, .openSettings
     ]
+
+    /// What can be added to the taskbar menu: the same list as in Shortcuts. "Settings…" is
+    /// always in the menu already.
+    static let menuActions: [TaskbarClickAction] = globalActions.filter { $0 != .openSettings }
 
     static func actions(for target: ClickTarget) -> [TaskbarClickAction] {
         switch target {
@@ -81,7 +85,7 @@ enum TaskbarClickActions {
         case (.windowButton, .left): return "Default (activate / minimize)"
         case (.windowButton, .middle): return "Default (close window)"
         case (.windowButton, .right): return "Default (window menu)"
-        case (.emptyArea, .right): return "Default (DeskBar menu)"
+        case (.emptyArea, .right): return "Default (Taskbar menu)"
         case (.startButton, .left): return "Default (Start button action)"
         case (.startButton, .right): return "Default (Start button menu)"
         case (.trayIcon, .left): return "Default (open the app)"
@@ -119,6 +123,10 @@ enum TaskbarClickActions {
         case .showDesktop: return "Show desktop"
         case .toggleDesktopIcons: return "Hide / show desktop icons"
         case .lockScreen: return "Lock screen"
+        case .logOut: return "Log out"
+        case .sleep: return "Sleep"
+        case .restart: return "Restart"
+        case .shutDown: return "Shut down"
         case .systemPreferences: return "System Preferences"
         case .terminal: return "Terminal"
         case .openSettings: return "Open DeskBar Settings"
@@ -156,6 +164,8 @@ enum TaskbarClickActions {
         case .lockScreen:
             // Control-Command-Q, the system "Lock Screen" shortcut.
             postKey(12, flags: [.maskControl, .maskCommand])
+        case .logOut, .sleep, .restart, .shutDown:
+            PowerActions.perform(action)
         case .systemPreferences:
             openApplication(bundleIdentifier: "com.apple.systempreferences")
         case .terminal:
