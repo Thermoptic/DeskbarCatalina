@@ -151,6 +151,63 @@ final class DockManager {
         return result
     }
 
+    /// Clicks "Automatically hide and show the menu bar" in System Preferences > General twice.
+    /// Needs the Accessibility permission DeskBar already has, and macOS asks once whether
+    /// DeskBar may control System Preferences and System Events. Works in English and Swedish;
+    /// in other languages the box is not found and nothing happens.
+    private func applyMenuBarThroughSystemPreferences() -> Bool {
+        let source = """
+        set wasRunning to application "System Preferences" is running
+        tell application "System Preferences"
+            reveal pane id "com.apple.preference.general"
+        end tell
+        delay 0.5
+        tell application "System Events"
+            tell process "System Preferences"
+                set waited to 0
+                repeat until (exists window 1) or waited > 30
+                    delay 0.1
+                    set waited to waited + 1
+                end repeat
+                set theBox to missing value
+                try
+                    repeat with c in (every checkbox of window 1)
+                        try
+                            set n to name of c
+                            if (n contains "menu bar" and n contains "hide") or n contains "menyrad" then set theBox to c
+                        end try
+                    end repeat
+                end try
+                if theBox is missing value then
+                    repeat with i in (entire contents of window 1)
+                        try
+                            if class of i is checkbox then
+                                set n to name of i
+                                if (n contains "menu bar" and n contains "hide") or n contains "menyrad" then set theBox to i
+                            end if
+                        end try
+                    end repeat
+                end if
+                if theBox is missing value then error "menu bar checkbox not found"
+                click theBox
+                delay 0.4
+                click theBox
+                delay 0.2
+            end tell
+        end tell
+        if not wasRunning then
+            tell application "System Preferences" to quit
+        end if
+        """
+        do {
+            _ = try runProcess(executable: "/usr/bin/osascript", arguments: ["-e", source])
+            return true
+        } catch {
+            print("DeskBar: could not click the menu bar box in System Preferences: \(error)")
+            return false
+        }
+    }
+
     private func readMenuBarHiddenValue() -> Bool? {
         // The same switch as System Preferences: asking System Events is the most reliable way.
         if let result = runAppleScript(
@@ -192,11 +249,15 @@ final class DockManager {
                 executable: "/usr/bin/defaults",
                 arguments: ["write", "NSGlobalDomain", "_HIHideMenuBar", "-bool", hidden ? "true" : "false"]
             )
-            // macOS up to Catalina only notices the change after Finder (and the Dock) restart.
-            // Finder comes back by itself and reopens its windows.
-            _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["Finder"])
-            _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["SystemUIServer"])
-            _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["Dock"])
+            // Up to Catalina macOS only applies the change when the box in System Preferences is
+            // clicked (restarting Finder is not enough). So click it for the user, twice: the
+            // first click flips the setting, the second puts it back to the value written above,
+            // and the change takes effect. If that is not possible, restart what shows it.
+            if !applyMenuBarThroughSystemPreferences() {
+                _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["Finder"])
+                _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["SystemUIServer"])
+                _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["Dock"])
+            }
             return true
         } catch {
             print("DeskBar: failed to update menu bar preference: \(error)")

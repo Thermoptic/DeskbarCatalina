@@ -223,7 +223,7 @@ final class SettingsView: NSView {
             makeGroup("Dock and menu bar", rows: [
                 makeLabeledControlRow(label: "Dock mode", control: dockModePopupButton),
                 makeLabeledControlRow(label: "Menu bar mode", control: menuBarModePopupButton),
-                makeDescriptionLabel("Auto-Hide Menu Bar: the bar at the top of the screen slides away and comes back when you move the mouse to the top edge. DeskBar puts the setting back as it was when it quits. The first time, macOS asks if DeskBar may control System Events: click OK.")
+                makeDescriptionLabel("Auto-Hide Menu Bar: the bar at the top of the screen slides away and comes back when you move the mouse to the top edge. DeskBar puts the setting back as it was when it quits. The first time, macOS asks if DeskBar may control System Events and System Preferences: click OK. On Catalina, System Preferences opens for a moment.")
             ]),
             makeGroup("Backup and moving to another Mac", rows: [
                 makeSettingsTransferRow(),
