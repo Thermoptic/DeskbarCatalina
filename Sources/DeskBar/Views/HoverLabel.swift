@@ -162,45 +162,57 @@ final class HoverLabel {
 
 // MARK: - Any view
 
-/// Owner of the tracking area that `NSView.installHoverLabel` adds.
-final class HoverLabelTracker: NSObject {
-    private weak var view: NSView?
+/// Invisible view laid over the view that wants a hover label. It ignores clicks (they go to
+/// the view underneath) and only watches the mouse, with its own tracking area.
+final class HoverLabelTrackingView: NSView {
     private let textProvider: () -> String?
 
-    init(view: NSView, textProvider: @escaping () -> String?) {
-        self.view = view
+    init(textProvider: @escaping () -> String?) {
         self.textProvider = textProvider
-        super.init()
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
     }
 
-    @objc func mouseEntered(with event: NSEvent) {
-        guard let view = view else {
-            return
-        }
-        HoverLabel.shared.schedule(text: textProvider(), for: view)
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 
-    @objc func mouseExited(with event: NSEvent) {
-        guard let view = view else {
-            return
-        }
-        HoverLabel.shared.cancel(for: view)
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(
+            rect: .zero,
+            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        ))
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        HoverLabel.shared.schedule(text: textProvider(), for: superview ?? self)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        HoverLabel.shared.cancel(for: superview ?? self)
     }
 }
-
-private var hoverLabelTrackerKey: UInt8 = 0
 
 extension NSView {
     /// Shows `text()` in a small label above this view while the mouse is on it.
     /// Do not combine with the native `toolTip` on the same view (two labels would show).
     func installHoverLabel(_ text: @escaping () -> String?) {
-        let tracker = HoverLabelTracker(view: self, textProvider: text)
-        objc_setAssociatedObject(self, &hoverLabelTrackerKey, tracker, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        addTrackingArea(NSTrackingArea(
-            rect: .zero,
-            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
-            owner: tracker,
-            userInfo: nil
-        ))
+        let overlay = HoverLabelTrackingView(textProvider: text)
+        addSubview(overlay)
+        NSLayoutConstraint.activate([
+            overlay.leadingAnchor.constraint(equalTo: leadingAnchor),
+            overlay.trailingAnchor.constraint(equalTo: trailingAnchor),
+            overlay.topAnchor.constraint(equalTo: topAnchor),
+            overlay.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
     }
 }
