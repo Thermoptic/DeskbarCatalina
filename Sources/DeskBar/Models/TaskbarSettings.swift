@@ -119,6 +119,7 @@ enum TaskbarClickAction: String, CaseIterable {
     case hideAllApps
     case hideOtherApps
     case showDesktop
+    case toggleDesktopIcons   // hide or show the icons on the desktop (Finder)
     case lockScreen
     case systemPreferences
     case terminal

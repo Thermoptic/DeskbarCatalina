@@ -661,6 +661,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 - Hide all apps
 - Hide other apps
 - Show desktop
+- **Hide / show desktop icons**: a toggle. The first click hides all icons on the desktop, the next brings them back. Finder restarts for a moment each time, and the files stay in the Desktop folder. The state is kept by macOS, so it stays until you toggle it again, also after DeskBar or the Mac restarts. For example: set **Start button → Middle click** to this.
 - **Lock screen**
 - **System Preferences**
 - **Terminal**

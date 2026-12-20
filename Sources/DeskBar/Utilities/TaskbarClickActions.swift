@@ -21,7 +21,7 @@ enum TaskbarClickActions {
 
     static let globalActions: [TaskbarClickAction] = [
         .startButtonAction, .applicationsMenu, .launchpad, .spotlight, .showDownloads, .missionControl,
-        .minimizeAllWindows, .hideAllApps, .hideOtherApps, .showDesktop,
+        .minimizeAllWindows, .hideAllApps, .hideOtherApps, .showDesktop, .toggleDesktopIcons,
         .lockScreen, .systemPreferences, .terminal, .openSettings
     ]
 
@@ -97,6 +97,7 @@ enum TaskbarClickActions {
         case .hideAllApps: return "Hide all apps"
         case .hideOtherApps: return "Hide other apps"
         case .showDesktop: return "Show desktop"
+        case .toggleDesktopIcons: return "Hide / show desktop icons"
         case .lockScreen: return "Lock screen"
         case .systemPreferences: return "System Preferences"
         case .terminal: return "Terminal"
@@ -130,6 +131,8 @@ enum TaskbarClickActions {
             DesktopActions.shared.perform(.hideOtherApps)
         case .showDesktop:
             DesktopActions.shared.perform(.showDesktop)
+        case .toggleDesktopIcons:
+            DesktopIcons.toggle()
         case .lockScreen:
             // Control-Command-Q, the system "Lock Screen" shortcut.
             postKey(12, flags: [.maskControl, .maskCommand])
