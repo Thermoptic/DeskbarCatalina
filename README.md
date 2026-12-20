@@ -67,6 +67,12 @@ Everything below is new compared with the original DeskBar.
   - All windows of the app side by side.
   - **Peek** (experimental): the window shown in place over a dimmed screen.
   - Media controls for Music and Spotify.
+- **Screen capture widget** (folds in to one camera button, like the system resources):
+  - Capture a selected area, a window or the whole screen, with an optional timer.
+  - Record the screen, with a red button and a running time.
+  - **Copy text from the screen** (OCR) and a **colour picker** that copies HEX or RGB.
+  - A **recent captures box** above the widget: click a picture to copy it to the clipboard, Option-click for its path, drag it into any app, right-click for more.
+  - Settings for the folder, format, timer, pointer, shadow, sound, which buttons to show and how many recent pictures to list.
 - **Window button style** in Appearance: **Rounded** (a rounded tile with a thin outline), **Rounded Flat** (no outline, and only the active window has a shade; the others light up on hover) or **Straight Flat** (the same, with square corners and a shade that fills the taskbar from top to bottom, like Windows 10).
 - **Icon size** setting for the window buttons, 16–40 pt. The buttons grow with large icons.
 - **Maximized windows stop above the taskbar.** Double-click a title bar or press the green button, and the window fills the screen down to the taskbar, not behind it. This works wherever the Dock is.

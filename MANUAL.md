@@ -18,7 +18,7 @@ This manual covers everything in DeskBar - Catalina Edition **v0.4.0**, from the
 8. [The system tray](#8-the-system-tray)
 9. [The clock](#9-the-clock)
 10. [The desktop button](#10-the-desktop-button)
-11. [The app tray and the System resources widget](#11-the-app-tray-and-the-system-resources-widget)
+11. [The app tray, System resources and Screen capture](#11-the-app-tray-system-resources-and-screen-capture)
 12. [Themes and layouts](#12-themes-and-layouts)
 13. [Mouse shortcuts](#13-mouse-shortcuts)
 14. [Keyboard shortcuts](#14-keyboard-shortcuts)
@@ -67,7 +67,7 @@ DeskBar needs one permission and can use one more:
 | Permission | Needed for | Where |
 |------------|-----------|-------|
 | **Accessibility** (required) | Seeing, raising, minimizing and closing windows | System Preferences → Security & Privacy → Privacy → Accessibility |
-| **Screen Recording** (optional) | Live previews and Peek when you hover a window button | System Preferences → Security & Privacy → Privacy → Screen Recording |
+| **Screen Recording** (optional) | Live previews and Peek when you hover a window button, and the Screen capture widget | System Preferences → Security & Privacy → Privacy → Screen Recording |
 
 The first time it runs, DeskBar shows an amber banner in the taskbar. Click it to open the right page in System Preferences, then tick **DeskBar**. If DeskBar does not react right away, quit it and start it again.
 
@@ -441,7 +441,7 @@ Right-click the button for a quick menu where you can change what it does. Untic
 
 ---
 
-## 11. The app tray and the System resources widget
+## 11. The app tray, System resources and Screen capture
 
 ### App tray
 
@@ -462,6 +462,46 @@ Turn on **Settings → Widgets → Show system resource widget** to add small ba
 - **Network speed and Ethernet health**
 
 Tick the ones you want. **Location** places the widget in the **DeskBar taskbar** or in the **Menu Bar**. **Show on** chooses the screen.
+
+### Screen capture
+
+The Screen capture widget sits next to the system resources. Like them, it **folds in to a single camera button** and out again. Click the arrow at its right end to collapse it, and click the camera to expand it.
+
+The buttons, from the left:
+
+| Button | What it does |
+|--------|--------------|
+| **Selected area** | Drag a rectangle on the screen. Press Esc to cancel. |
+| **Window** | Click a window to capture just that window, with or without its shadow. |
+| **Whole screen** | Captures the screen the taskbar is on, optionally after a timer. |
+| **Record screen** | Starts a screen recording. The button turns red and shows the elapsed time. Click it again to stop. |
+| **Text** (OCR) | Drag over any text on the screen. It is read and copied as plain text, which is handy for text in pictures, videos and apps that don't let you select it. |
+| **Colour** | A magnifier appears. Click any pixel to copy its colour as HEX (`#1A2B3C`) or RGB (`rgb(26, 43, 60)`). The last eight colours are in the right-click menu. |
+| **Recent captures** | Opens a box above the button with your latest pictures. |
+
+**The recent captures box**
+
+- **Click** a picture to copy it to the clipboard, ready to paste into a chat, an email or a document.
+- **Option-click** copies the file's path instead.
+- **Drag** a picture out of the box and drop it into any app, a browser upload field or a Finder window.
+- **Right-click** a picture for *Copy Image*, *Copy File*, *Copy File Path*, *Open*, *Show in Finder* and *Move to Trash*.
+- Recordings show a small play mark. The box also lists screenshots you took with the macOS shortcuts (Shift-Command-3 and -4), as long as they are saved in the capture folder.
+
+**Right-click the widget** for the same actions as a menu, plus *Show Capture Folder*, *Open macOS Screenshot Toolbar* and *Screen Capture Settings…*.
+
+**Settings → Widgets** has four Screen capture boxes:
+
+- **Widget**: show the widget, and which of the seven buttons it has.
+- **Capturing**: what happens after a capture (save a file and copy, copy only, or save only), the folder, the picture format (PNG or JPEG), a timer of 3, 5 or 10 seconds, the mouse pointer, the window shadow, the shutter sound, a small note after each capture, opening the picture afterwards, and sound from the microphone in recordings.
+- **Recent captures**: how many pictures the box shows (6, 9, 12 or 20), whether recordings are included, and whether the box closes after a copy.
+- **Text and colours**: the colour format, plus notes about text recognition.
+
+Good to know:
+
+- Captures use the macOS tool `screencapture`, so they need the **Screen Recording** permission, the same one the hover previews use.
+- With *Copy to the clipboard only*, no file is left in your folder. DeskBar keeps the latest 60 in a private history folder so they still show in the box.
+- Text recognition on macOS Catalina knows English, French, German, Italian, Spanish and Portuguese. Swedish letters (å, ä, ö) may come out wrong.
+- The microphone option makes macOS ask for microphone access the first time.
 
 ### Activity mode
 
@@ -638,6 +678,7 @@ Each widget has its own box:
 - **Desktop button**: show, icon and on click
 - **System tray**: Volume, Network, Bluetooth, Battery, Keyboard language and Eject, plus **Turn All Off**
 - **System resources**: show, metrics, location and screen
+- **Screen capture** (four boxes): widget and buttons, capturing, recent captures, text and colours
 
 ### Shortcuts
 

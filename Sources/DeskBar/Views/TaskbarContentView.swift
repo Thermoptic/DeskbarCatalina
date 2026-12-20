@@ -17,6 +17,8 @@ final class TaskbarContentView: NSView {
     private let launcherZoneView: LauncherZoneView
     private let sessionManagerWidgetView: SessionManagerWidgetView?
     private let systemResourceWidgetView: SystemResourceWidgetView
+    /// WinDock: screen capture buttons next to the system resources.
+    private let screenCaptureWidgetView: ScreenCaptureWidgetView
     private let runningAppTrayView: RunningAppTrayView
     /// WinDock: clock at the far right.
     private let systemTrayView: SystemTrayView
@@ -119,6 +121,7 @@ final class TaskbarContentView: NSView {
             monitor: systemResourceMonitor,
             displayID: displayID
         )
+        screenCaptureWidgetView = ScreenCaptureWidgetView(taskbarSettings: settings)
         if let smPluginService = smPluginService {
             sessionManagerWidgetView = SessionManagerWidgetView(
                 settings: settings,
@@ -161,6 +164,13 @@ final class TaskbarContentView: NSView {
         systemResourceWidgetView.preferredWidthDidChange = { [weak self] in
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()
+        }
+        screenCaptureWidgetView.preferredWidthDidChange = { [weak self] in
+            self?.schedulePreferredWidthNotification()
+            self?.applyResponsiveWidthCapsNowOrSchedule()
+        }
+        screenCaptureWidgetView.openSettingsHandler = { [weak self] in
+            self?.openSettingsHandler()
         }
         sessionManagerWidgetView?.preferredWidthDidChange = { [weak self] in
             self?.schedulePreferredWidthNotification()
@@ -229,6 +239,7 @@ final class TaskbarContentView: NSView {
         contentWidth += preferredTaskZoneWidth()
         contentWidth += sessionManagerWidgetView?.preferredContentWidth() ?? 0
         contentWidth += systemResourceWidgetView.preferredContentWidth()
+        contentWidth += screenCaptureWidgetView.preferredContentWidth()
         contentWidth += systemTrayView.preferredContentWidth()
         contentWidth += clockView.preferredContentWidth()
         contentWidth += desktopButtonView.preferredContentWidth()
@@ -384,6 +395,7 @@ final class TaskbarContentView: NSView {
             launcherZoneView,
             sessionManagerWidgetView,
             systemResourceWidgetView,
+            screenCaptureWidgetView,
             runningAppTrayView,
             systemTrayView,
             clockView,
@@ -517,6 +529,7 @@ final class TaskbarContentView: NSView {
             zonesStackView.addArrangedSubview(sessionManagerWidgetView)
         }
         zonesStackView.addArrangedSubview(systemResourceWidgetView)
+        zonesStackView.addArrangedSubview(screenCaptureWidgetView)
         zonesStackView.addArrangedSubview(runningAppTrayView)
         zonesStackView.addArrangedSubview(systemTrayView)
         zonesStackView.addArrangedSubview(clockView)
@@ -1753,6 +1766,7 @@ final class TaskbarContentView: NSView {
         var width: CGFloat = launcherZoneView.preferredContentWidth()
         width += sessionManagerWidgetView?.preferredContentWidth() ?? 0
         width += systemResourceWidgetView.preferredContentWidth()
+        width += screenCaptureWidgetView.preferredContentWidth()
         width += systemTrayView.preferredContentWidth()
         width += clockView.preferredContentWidth()
         width += desktopButtonView.preferredContentWidth()

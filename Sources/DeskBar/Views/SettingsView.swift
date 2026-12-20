@@ -25,6 +25,7 @@ final class SettingsView: NSView {
     private let pinnedAppManager: PinnedAppManager
     private let blacklistManager: BlacklistManager
     private let tabView = NSTabView()
+    private let screenCapturePanel = ScreenCaptureSettingsPanel()
 
     private let startAtLoginCheckbox = NSButton(checkboxWithTitle: "Start at login", target: nil, action: nil)
     private let dockModePopupButton = NSPopUpButton()
@@ -326,6 +327,10 @@ final class SettingsView: NSView {
                 makeDescriptionLabel("Minimize and hide work as a toggle: click again to bring the windows back. Right-click the button to change what it does.")
             ]),
             makeGroup("System tray", rows: makeSystemTrayRows()),
+            makeGroup("Screen capture: widget", rows: screenCapturePanel.widgetRows),
+            makeGroup("Screen capture: capturing", rows: screenCapturePanel.captureRows),
+            makeGroup("Screen capture: recent captures", rows: screenCapturePanel.recentsRows),
+            makeGroup("Screen capture: text and colours", rows: screenCapturePanel.extraRows),
             makeGroup("System resources", rows: [
                 makeCheckboxRow(showSystemResourceWidgetCheckbox),
                 makeLabeledControlRow(label: "Location", control: systemResourceWidgetLocationPopupButton),
