@@ -1,6 +1,6 @@
 # DeskBar - Catalina Edition: User Manual
 
-This manual covers everything in DeskBar - Catalina Edition **v0.4.0**, from the first launch to every setting.
+This manual covers everything in DeskBar - Catalina Edition, from the first launch to every setting. It describes the latest source on GitHub. The downloadable **v0.4.0** zip is older and lacks the later additions (size presets, window button styles, Hover settings, the slider widgets, the accent colour, the menu bar mode, hiding desktop icons and the desktop button shortcuts). Build from source to get them all (see the README).
 
 [← Back to the README](README.md)
 
@@ -97,7 +97,8 @@ This is the default **Full Width** layout, from left to right:
 | **App tray** | Small icons for running apps that have no open windows. |
 | **System tray** | Volume, network, Bluetooth, battery, keyboard language and eject. |
 | **Clock** | The time, and optionally the date. |
-| **Desktop button** | A thin button at the far right that minimizes or hides everything. |
+| **Slider widgets** | System resources, Screen capture, Quick commands and Now playing. Each folds in to one small button. See [chapter 11](#11-the-app-tray-system-resources-screen-capture-quick-commands-and-now-playing). |
+| **Desktop button** | A thin button at the far right. By default it minimizes all windows; its clicks are set in Shortcuts. |
 
 The thin vertical lines are **separator lines**. You can turn them off in **Settings → Appearance → Show separator lines**, and nothing moves when you do.
 
@@ -710,6 +711,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 | Setting | What it does |
 |---------|-------------|
 | **Theme** | One of the 8 themes |
+| **Use the macOS accent colour** | Paints the theme with the colour from System Preferences → General. Only for Yellow Tab, Brushed Metal, Bondi Blue and Aero Glass; greyed out for the other themes. It is set for each theme on its own. See [Themes](#themes). |
 | **Window buttons** | Rounded, Rounded Flat or Straight Flat |
 | **DeskBar layout** | Full Width, Full Width Rounded, Centered Tasks or Compact |
 | **Taskbar height** | The height of the bar |
@@ -831,6 +833,15 @@ You can also use an exported file as a **backup**. Import it to undo experiments
 **One click to the Terminal**
 - In **Shortcuts**, set **Start button → Middle** to **Terminal**.
 
+**Hide the desktop icons with one click**
+- In **Shortcuts**, set **Start button → Middle** to **Hide / show desktop icons**, or use the **Desktop icons** button in **General**.
+
+**Match the look to your Mac**
+- Choose a theme that supports it (for example **Yellow Tab**) and tick **Use the macOS accent colour**. When you change the accent colour in System Preferences, the taskbar follows.
+
+**A taskbar that stays out of the way**
+- Set **Dock mode: Hide Dock** and **Menu bar mode: Auto-Hide Menu Bar** in **General**. Fold in the slider widgets, and use **Size: Small**.
+
 **Check the week number**
 - Hover over the clock.
 
@@ -849,6 +860,9 @@ You can also use an exported file as a **backup**. Import it to undo experiments
 | **A smart folder is empty** | Check that Spotlight indexes the folder and that the rules aren't too strict. Try **Changed: Any time**. |
 | **An AirPlay speaker isn't in the output list** | Choose it once from macOS's own AirPlay menu. After that it is listed. |
 | **The taskbar covers part of a window** | Maximize the window again. Maximized windows stop above the taskbar. |
+| **The menu bar does not hide on Catalina** | Allow DeskBar to control *System Events* and *System Preferences* when macOS asks (System Preferences → Security & Privacy → Privacy → Automation). If it still does not hide, untick and tick **Automatically hide and show the menu bar** once in System Preferences → General. |
+| **The desktop icons come back or do not go** | The **Desktop icons** button and the shortcut restart Finder. Wait a second and look again. The button in General shows the real state. |
+| **Now playing shows nothing** | It reads what macOS knows is playing. Start a song in Music or Spotify, or a video in the browser (a normal window, not a private one). The widget can be set to hide itself when nothing plays. |
 | **Everything looks wrong after experimenting** | Import a saved settings file, or start over with the commands below. |
 
 To reset the permissions:

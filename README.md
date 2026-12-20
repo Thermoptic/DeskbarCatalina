@@ -34,7 +34,7 @@ If macOS still refuses to open it, run this once in Terminal:
 xattr -dr com.apple.quarantine /Applications/DeskBar.app
 ```
 
-The **[user manual](MANUAL.md)** explains every feature and setting. Older builds are in the [releases](releases) folder. See [What's new](#whats-new) for the changes in each version. You can also build it yourself, see [Install](#install-build-from-source).
+The zip is v0.4.0. Newer features (see [What's new](#whats-new)) are in the source: build it yourself to get them. The **[user manual](MANUAL.md)** explains every feature and setting. Older builds are in the [releases](releases) folder. See [What's new](#whats-new) for the changes in each version. You can also build it yourself, see [Install](#install-build-from-source).
 
 ## Requirements
 
@@ -74,7 +74,10 @@ Everything below is new compared with the original DeskBar.
   - A **recent captures box** above the widget: click a picture to copy it to the clipboard, Option-click for its path, drag it into any app, right-click for more.
   - Settings for the folder, format, timer, pointer, shadow, sound, which buttons to show and how many recent pictures to list.
 - **macOS accent colour for themes**: Yellow Tab, Brushed Metal, Bondi Blue and Aero Glass can use the accent colour from System Preferences (a box under Theme; greyed out for themes that do not support it).
-- **Slider widgets sit together**: System resources, Screen capture and Quick commands share one separator line before and after the group, and every button shows a small label above it on hover. The Settings for each widget are in one box.
+- **Slider widgets sit together**: System resources, Screen capture, Quick commands and Now playing share one separator line before and after the group, and every button shows a small label above it on hover. They start folded in. An unfolded widget gets a separator line on both sides, and each widget has a setting to fold in again after you press a button. The Settings for each widget are in one box.
+- **Menu bar mode** in General: **Auto-Hide Menu Bar**, next to Dock mode. DeskBar puts it back as it was when it quits.
+- **Hide desktop icons**: a button in General and a shortcut action (for example Start button → Middle click), like "Hide desktop icons" on Windows.
+- **The desktop button has its own Shortcuts section**, with left, middle and right click and the full action list.
 - **Now playing widget**: previous, play/pause and next, with artist and title, for Music, Spotify and music or video in a browser. Folds in to one music-note button that lights up while something plays.
 - **Quick commands widget**: buttons you make yourself. Each has a name, an icon from a set of 44 minimalist drawings, and one of five actions: open an app, file or folder; open a web address; run a shell command; run an AppleScript; or paste a piece of text. Commands that run code ask first. Right-click a button to run, edit, move or remove it, and start from ready-made examples such as Restart Finder, Toggle Dark Mode, Empty Trash and Stay Awake.
 - **Window button style** in Appearance: **Rounded** (a rounded tile with a thin outline), **Rounded Flat** (no outline, and only the active window has a shade; the others light up on hover) or **Straight Flat** (the same, with square corners and a shade that fills the taskbar from top to bottom, like Windows 10).
@@ -181,8 +184,8 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
   - Click it to open Calendar, hover for the full date and week number, ⌥-click to copy today's date.
 - **Desktop button** at the far right, like on Windows.
   - Icon: monitor, stacked windows, a thin strip, or the Apple logo.
-  - Action: minimize all windows, hide all apps, hide other apps, Show Desktop, or Mission Control.
-  - Minimize and hide work as toggles, so a second click brings everything back.
+  - A click minimizes all windows by default, and a second click brings them back. Its left, middle and right click can each be set to any action in **Shortcuts → Desktop button**.
+- **Slider widgets**: System resources, Screen capture, Quick commands and Now playing. They start folded in, sit together between shared separator lines, and each can fold in again after you press a button.
 
 ### Shortcuts
 <p align="center">
@@ -192,7 +195,9 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 - A new **Shortcuts** tab where you choose what left, middle and right click do (plus double-click on the empty taskbar area) on:
   - **window buttons**: activate/minimize, maximize/restore, close, minimize, hide, quit, new window, show all windows, window menu;
   - **the empty taskbar area**: Start menu, Launchpad, Spotlight, Mission Control, minimize all, show desktop, lock screen, System Preferences, Terminal, Settings, and more;
-  - **the Start button**.
+  - **the Start button**;
+  - **the desktop button**: its own box with left, middle and right click, and every action in the list.
+- **Hide / show desktop icons** is one of the actions, a toggle that hides all icons on the desktop and shows them again. It is also a button in **General**.
 
 ### Settings
 - The Start button, Clock, Desktop button and System tray are in the **Widgets** tab, each in its own box. The Shortcuts tab is grouped the same way, and the desktop button's left, middle and right clicks are set there.
@@ -209,6 +214,15 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 - The small app icon (16/32 px, Finder list view) is stored in a format Catalina draws correctly.
 
 ## What's new
+
+### Newer than the v0.4.0 download (in the source, not yet in a zip)
+- **Slider widgets:** Screen capture, Quick commands and Now playing, plus System resources, grouped between shared separators, folded in by default, with a label above each button and a setting to fold in after use.
+- **macOS accent colour** for Yellow Tab, Brushed Metal, Bondi Blue and Aero Glass.
+- **Menu bar mode** (Auto-Hide Menu Bar) and **Hide / show desktop icons**, in General and as a shortcut action.
+- **Desktop button shortcuts:** left, middle and right click in their own Shortcuts section.
+- **Size presets, window button styles, Hover settings, About window** and one box per widget in Settings.
+- Updated [manual](MANUAL.md).
+- To get these now, build from source (see [Install](#install-build-from-source)).
 
 ### v0.4.0
 - **Five new themes:** Brushed Metal (Mac OS X Tiger), Yellow Tab (BeOS), Aero Glass (Windows 7), and two iMac G3 themes, Bondi Blue and Bondi Crystal. There are now 8 themes in all.
@@ -325,12 +339,12 @@ Open them from the DeskBar hexagon in the menu bar. Every setting is explained i
 
 | Tab | Options |
 |-----|---------|
-| General | Start at login, Dock mode, Export / Import Settings |
-| Appearance | Theme, layout (Full Width, Full Width Rounded, Centered Tasks, Compact), window button style, size preset (Small / Medium / Large), taskbar height, title font size, icon size, max button width, show titles, separator lines, thumbnail size |
+| General | Start at login, Dock mode, Menu bar mode, Desktop icons (hide / show), Export / Import Settings |
+| Appearance | Theme, macOS accent colour (for the themes that support it), layout (Full Width, Full Width Rounded, Centered Tasks, Compact), window button style, size preset (Small / Medium / Large), taskbar height, title font size, icon size, max button width, show titles, separator lines, thumbnail size |
 | Behavior | Window grouping, drag reorder, click active window (Minimize / Hide), attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
 | Hover | On/off, delay, what to show (live preview, preview with buttons, info card, title), animation, preview size, all windows of the app, Peek, media controls, button highlight, names on taskbar items |
-| Widgets | Start button, Clock, Desktop button, System tray (Volume, Network, Bluetooth, Battery, Keyboard language, Eject), System resources |
-| Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click) and the Start button |
+| Widgets | Start button, Clock, Desktop button (show and icon), System tray (Volume, Network, Bluetooth, Battery, Keyboard language, Eject), System resources, Screen capture, Quick commands, Now playing, each in one box |
+| Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click), the Start button and the desktop button |
 | Launcher | Pinned apps (right-click an app and choose **Pin to Launcher**), Show Downloads, Quick Folders |
 | Tray | Hide individual apps from the tray |
 | Blacklist | Apps that never appear in the taskbar |
