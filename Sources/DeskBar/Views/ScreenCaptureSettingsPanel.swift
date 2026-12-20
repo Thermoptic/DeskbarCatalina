@@ -24,7 +24,7 @@ final class ScreenCaptureSettingsPanel: NSObject {
             checkbox("Show the screen capture widget", settings.showWidget) { [weak self] value in
                 self?.settings.showWidget = value
             },
-            description("Next to the system resources. Collapse it to a single camera button with the arrow, or right-click it for the same actions as a menu."),
+            note("Next to the system resources. Collapse it to a single camera button with the arrow, or right-click it for the same actions as a menu."),
             checkbox("Capture selected area", settings.showSelection) { [weak self] value in
                 self?.settings.showSelection = value
             },
@@ -63,7 +63,7 @@ final class ScreenCaptureSettingsPanel: NSObject {
                     self?.settings.saveMode = modes[index]
                 }
             },
-            description("With \"clipboard only\" no file is left on your desktop. DeskBar still keeps the latest 60 pictures in a private history folder so they show up in the recent captures box."),
+            note("With \"clipboard only\" no file is left on your desktop. DeskBar still keeps the latest 60 pictures in a private history folder so they show up in the recent captures box."),
             folderRow(),
             popup("Picture format", formatTitles, formatIndex, width: 260) { [weak self] index in
                 let formats = CaptureImageFormat.allCases
@@ -77,7 +77,7 @@ final class ScreenCaptureSettingsPanel: NSObject {
                     self?.settings.delay = choices[index]
                 }
             },
-            description("The timer counts down before the whole screen or a window is captured. A selected area is taken at once."),
+            note("The timer counts down before the whole screen or a window is captured. A selected area is taken at once."),
             checkbox("Include the mouse pointer (whole screen)", settings.includeCursor) { [weak self] value in
                 self?.settings.includeCursor = value
             },
@@ -115,7 +115,7 @@ final class ScreenCaptureSettingsPanel: NSObject {
             checkbox("Close the box after copying a picture", settings.recentsCloseAfterCopy) { [weak self] value in
                 self?.settings.recentsCloseAfterCopy = value
             },
-            description("Click a picture to copy it to the clipboard. Option-click copies its file path, and you can drag a picture into any app. Right-click for Copy File, Open, Show in Finder and Move to Trash. The box also lists screenshots taken with the macOS keyboard shortcuts, as long as they go to the capture folder.")
+            note("Click a picture to copy it to the clipboard. Option-click copies its file path, and you can drag a picture into any app. Right-click for Copy File, Open, Show in Finder and Move to Trash. The box also lists screenshots taken with the macOS keyboard shortcuts, as long as they go to the capture folder.")
         ]
     }
 
@@ -129,8 +129,8 @@ final class ScreenCaptureSettingsPanel: NSObject {
                     self?.settings.colorFormat = formats[index]
                 }
             },
-            description("Pick colour shows a magnifier; click any pixel on the screen to copy its colour code. The last eight colours are in the widget's right-click menu."),
-            description("Copy text from screen: drag over any text, and it is read and copied as plain text. English, French, German, Italian, Spanish and Portuguese are recognised best on macOS Catalina; letters such as å, ä and ö may come out wrong.")
+            note("Pick colour shows a magnifier; click any pixel on the screen to copy its colour code. The last eight colours are in the widget's right-click menu."),
+            note("Copy text from screen: drag over any text, and it is read and copied as plain text. English, French, German, Italian, Spanish and Portuguese are recognised best on macOS Catalina; letters such as å, ä and ö may come out wrong.")
         ]
     }
 
@@ -238,7 +238,7 @@ final class ScreenCaptureSettingsPanel: NSObject {
         return row
     }
 
-    private func description(_ text: String) -> NSView {
+    private func note(_ text: String) -> NSView {
         let label = NSTextField(wrappingLabelWithString: text)
         label.textColor = .secondaryLabelColor
         label.preferredMaxLayoutWidth = 500
