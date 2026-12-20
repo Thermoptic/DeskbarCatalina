@@ -393,15 +393,15 @@ final class SettingsView: NSView {
         trayTab.view = makeScrollableFormView(rows: [
             makeGroup("App tray", subtitle: "Small icons for apps that run without a window", rows: [
                 makeCheckboxRow(showAppTrayCheckbox),
-                makeDescriptionLabel("The app tray sits left of the system tray and shows an icon for each app that is running but has no open window, such as helper apps, or an app whose last window you closed. Click an icon to open the app; right-click it for a menu. Turn it off to remove all these icons from the taskbar (minimized windows still show up). This is not the system tray with the volume, Wi-Fi and so on: that one is set in Widgets → System tray."),
+                makeDescriptionLabel("The app tray sits left of the system tray and shows an icon for each app that is running but has no open window, for example after you closed the last window of an app that keeps running. Click an icon to open the app; right-click it for a menu. Turn it off to remove all these icons from the taskbar (minimized windows still show up). This is not the system tray with the volume, Wi-Fi and so on: that one is set in Widgets → System tray."),
                 makeDescriptionLabel("What a left, middle or right click on an icon does is set in Shortcuts → App tray icon.")
             ]),
             makeGroup("Choose which apps are shown", rows: [
                 makeCheckboxRow(enableTrayIconHidingCheckbox),
-                makeDescriptionLabel("Untick an app to hide its icon from the app tray. The list shows the apps that are running now and the ones you have hidden. Hidden apps keep running, and their window buttons and minimized windows remain available. An app with open windows has window buttons instead, so it only shows up in the tray when it has none. Turning the box above off shows all icons again without forgetting your choices."),
+                makeDescriptionLabel("Untick an app to hide its icon from the app tray. The list shows the normal apps that are running now and the ones you have hidden. Hidden apps keep running, and their window buttons and minimized windows remain available. An app with open windows has window buttons instead, so it only shows up in the tray when it has none. Turning the box above off shows all icons again without forgetting your choices."),
                 appTrayListView,
                 makeButtonRow(showAllHiddenTrayAppsButton)
-            ], fillsWidth: true)
+            ])
         ])
 
         // WinDock: the Plugins tab (Session Manager) is not shown.
@@ -2775,6 +2775,12 @@ private final class SettingsFlippedView: NSView {
 /// WinDock: Settings > App Tray. Every running app (and every app you hid) with a tick box:
 /// ticked = shown in the app tray, unticked = hidden from it.
 private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
+    private enum Filter: Int {
+        case all
+        case shown
+        case hidden
+    }
+
     private struct Entry {
         let bundleIdentifier: String
         let name: String
@@ -2782,11 +2788,22 @@ private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
         let isRunning: Bool
     }
 
+    private static let listWidth: CGFloat = 470
+    private static let rowHeight: CGFloat = 30
+
     private let settings: TaskbarSettings
     private let searchField = NSSearchField()
+    private let filterControl = NSSegmentedControl(
+        labels: ["All", "Shown", "Hidden"],
+        trackingMode: .selectOne,
+        target: nil,
+        action: nil
+    )
+    private let countLabel = NSTextField(labelWithString: "")
     private let scrollView = NSScrollView()
     private let listStack = NSStackView()
     private var namesByIdentifier: [String: String] = [:]
+    private var checkboxesByIdentifier: [String: NSButton] = [:]
     private var cancellables = Set<AnyCancellable>()
     private var observers: [NSObjectProtocol] = []
 
@@ -2799,29 +2816,54 @@ private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
         searchField.delegate = self
         searchField.translatesAutoresizingMaskIntoConstraints = false
 
+        filterControl.selectedSegment = 0
+        filterControl.segmentStyle = .rounded
+        filterControl.target = self
+        filterControl.action = #selector(filterChanged(_:))
+        filterControl.translatesAutoresizingMaskIntoConstraints = false
+
+        countLabel.font = NSFont.systemFont(ofSize: 11)
+        countLabel.textColor = .secondaryLabelColor
+        countLabel.alignment = .right
+        countLabel.translatesAutoresizingMaskIntoConstraints = false
+
         listStack.orientation = .vertical
         listStack.alignment = .leading
-        listStack.spacing = 6
-        listStack.edgeInsets = NSEdgeInsets(top: 8, left: 10, bottom: 8, right: 10)
+        listStack.spacing = 0
+        listStack.edgeInsets = NSEdgeInsets(top: 4, left: 8, bottom: 4, right: 8)
         listStack.translatesAutoresizingMaskIntoConstraints = false
 
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.hasVerticalScroller = true
         scrollView.borderType = .bezelBorder
-        scrollView.drawsBackground = false
+        scrollView.drawsBackground = true
+        scrollView.backgroundColor = .textBackgroundColor
         scrollView.documentView = listStack
 
         addSubview(searchField)
+        addSubview(filterControl)
+        addSubview(countLabel)
         addSubview(scrollView)
         NSLayoutConstraint.activate([
+            widthAnchor.constraint(equalToConstant: Self.listWidth),
+
             searchField.topAnchor.constraint(equalTo: topAnchor),
             searchField.leadingAnchor.constraint(equalTo: leadingAnchor),
-            searchField.widthAnchor.constraint(equalToConstant: 240),
-            scrollView.topAnchor.constraint(equalTo: searchField.bottomAnchor, constant: 8),
+            searchField.widthAnchor.constraint(equalToConstant: 200),
+
+            filterControl.centerYAnchor.constraint(equalTo: searchField.centerYAnchor),
+            filterControl.leadingAnchor.constraint(equalTo: searchField.trailingAnchor, constant: 10),
+
+            countLabel.centerYAnchor.constraint(equalTo: searchField.centerYAnchor),
+            countLabel.leadingAnchor.constraint(greaterThanOrEqualTo: filterControl.trailingAnchor, constant: 10),
+            countLabel.trailingAnchor.constraint(equalTo: trailingAnchor),
+
+            scrollView.topAnchor.constraint(equalTo: searchField.bottomAnchor, constant: 10),
             scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            scrollView.heightAnchor.constraint(equalToConstant: 240),
+            scrollView.heightAnchor.constraint(equalToConstant: 250),
+
             listStack.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor),
             listStack.leadingAnchor.constraint(equalTo: scrollView.contentView.leadingAnchor),
             listStack.trailingAnchor.constraint(equalTo: scrollView.contentView.trailingAnchor)
@@ -2858,10 +2900,17 @@ private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
         reload()
     }
 
+    @objc
+    private func filterChanged(_ sender: NSSegmentedControl) {
+        reload()
+    }
+
+    /// The tray only ever shows normal apps (the ones that can have windows), so the list
+    /// holds those, plus every app you hid earlier, running or not.
     private func entries() -> [Entry] {
         var byIdentifier: [String: Entry] = [:]
         let ownIdentifier = Bundle.main.bundleIdentifier
-        for application in NSWorkspace.shared.runningApplications where application.activationPolicy != .prohibited {
+        for application in NSWorkspace.shared.runningApplications where application.activationPolicy == .regular {
             guard let identifier = application.bundleIdentifier,
                   identifier != ownIdentifier,
                   byIdentifier[identifier] == nil else {
@@ -2883,8 +2932,18 @@ private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
         }
 
         let query = searchField.stringValue.trimmingCharacters(in: .whitespaces)
+        let filter = Filter(rawValue: filterControl.selectedSegment) ?? .all
         return byIdentifier.values
-            .filter { query.isEmpty || $0.name.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+            .filter { entry in
+                let isHidden = settings.hiddenTrayApps[entry.bundleIdentifier] != nil
+                switch filter {
+                case .all: break
+                case .shown: if isHidden { return false }
+                case .hidden: if !isHidden { return false }
+                }
+                return query.isEmpty
+                    || entry.name.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+            }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
@@ -2895,29 +2954,12 @@ private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
             view.removeFromSuperview()
         }
         namesByIdentifier = [:]
+        checkboxesByIdentifier = [:]
 
         let items = entries()
         for entry in items {
             namesByIdentifier[entry.bundleIdentifier] = entry.name
-
-            let iconView = NSImageView()
-            iconView.image = entry.icon
-            iconView.imageScaling = .scaleProportionallyUpOrDown
-            iconView.translatesAutoresizingMaskIntoConstraints = false
-            iconView.widthAnchor.constraint(equalToConstant: 20).isActive = true
-            iconView.heightAnchor.constraint(equalToConstant: 20).isActive = true
-
-            let title = entry.isRunning ? entry.name : entry.name + "  (not running)"
-            let checkbox = NSButton(checkboxWithTitle: title, target: self, action: #selector(toggled(_:)))
-            checkbox.identifier = NSUserInterfaceItemIdentifier(entry.bundleIdentifier)
-            checkbox.state = settings.hiddenTrayApps[entry.bundleIdentifier] == nil ? .on : .off
-            checkbox.isEnabled = settings.enableTrayIconHiding
-
-            let row = NSStackView(views: [checkbox, iconView])
-            row.orientation = .horizontal
-            row.alignment = .centerY
-            row.spacing = 8
-            listStack.addArrangedSubview(row)
+            listStack.addArrangedSubview(makeRow(for: entry))
         }
 
         if items.isEmpty {
@@ -2926,9 +2968,67 @@ private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
             listStack.addArrangedSubview(label)
         }
 
+        let hiddenCount = settings.hiddenTrayApps.count
+        countLabel.stringValue = hiddenCount == 0 ? "\(items.count) apps" : "\(items.count) apps, \(hiddenCount) hidden"
+
         scrollView.layoutSubtreeIfNeeded()
         scrollView.contentView.scroll(to: offset)
         scrollView.reflectScrolledClipView(scrollView.contentView)
+    }
+
+    private func makeRow(for entry: Entry) -> NSView {
+        let checkbox = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggled(_:)))
+        checkbox.identifier = NSUserInterfaceItemIdentifier(entry.bundleIdentifier)
+        checkbox.state = settings.hiddenTrayApps[entry.bundleIdentifier] == nil ? .on : .off
+        checkbox.isEnabled = settings.enableTrayIconHiding
+        checkboxesByIdentifier[entry.bundleIdentifier] = checkbox
+
+        let iconView = NSImageView()
+        iconView.image = entry.icon
+        iconView.imageScaling = .scaleProportionallyUpOrDown
+        iconView.translatesAutoresizingMaskIntoConstraints = false
+        iconView.widthAnchor.constraint(equalToConstant: 22).isActive = true
+        iconView.heightAnchor.constraint(equalToConstant: 22).isActive = true
+
+        let nameLabel = NSTextField(labelWithString: entry.name)
+        nameLabel.lineBreakMode = .byTruncatingTail
+        nameLabel.isEnabled = settings.enableTrayIconHiding
+        nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        var views: [NSView] = [checkbox, iconView, nameLabel]
+        if !entry.isRunning {
+            let note = NSTextField(labelWithString: "not running")
+            note.font = NSFont.systemFont(ofSize: 11)
+            note.textColor = .tertiaryLabelColor
+            views.append(note)
+        }
+
+        let row = NSStackView(views: views)
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 8
+        row.setCustomSpacing(4, after: checkbox)
+        row.translatesAutoresizingMaskIntoConstraints = false
+        row.heightAnchor.constraint(equalToConstant: Self.rowHeight).isActive = true
+
+        // A click on the icon or the name toggles the box too.
+        for clickable in [iconView, nameLabel] as [NSView] {
+            let recognizer = NSClickGestureRecognizer(target: self, action: #selector(rowClicked(_:)))
+            clickable.identifier = NSUserInterfaceItemIdentifier(entry.bundleIdentifier)
+            clickable.addGestureRecognizer(recognizer)
+        }
+        return row
+    }
+
+    @objc
+    private func rowClicked(_ sender: NSClickGestureRecognizer) {
+        guard settings.enableTrayIconHiding,
+              let identifier = sender.view?.identifier?.rawValue,
+              let checkbox = checkboxesByIdentifier[identifier] else {
+            return
+        }
+        checkbox.state = checkbox.state == .on ? .off : .on
+        toggled(checkbox)
     }
 
     @objc

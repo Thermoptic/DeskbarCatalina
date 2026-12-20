@@ -440,7 +440,7 @@ In **Settings → Widgets → Desktop button** you only choose whether the butto
 
 ### App tray
 
-The app tray shows small icons for running apps that have **no open windows**, such as menu-bar helpers or an app whose last window you closed. It sits left of the system tray. It is **not** the system tray (volume, Wi-Fi, clock and so on), which is set in Widgets → System tray.
+The app tray shows small icons for running apps that have **no open windows**, for example an app whose last window you closed but which keeps running. Only normal apps appear here, not system processes. It sits left of the system tray. It is **not** the system tray (volume, Wi-Fi, clock and so on), which is set in Widgets → System tray.
 
 By default:
 
@@ -453,7 +453,7 @@ You can change all three clicks to any other action in **Settings → Shortcuts 
 **Settings → App Tray** has:
 
 - **Show the app tray in the taskbar**: turn it off to remove all app icons from the taskbar. Minimized windows still show up.
-- **A list of apps** (the ones running now, plus any you hid, marked *not running*). Untick an app to hide its icon from the tray, tick it to show it again. Use the search box to find an app. The box **Hide the apps that are unticked in the list** is the main switch: turn it off and all icons come back, while your choices are remembered.
+- **A list of apps** (the normal apps running now, plus any you hid, marked *not running*). Untick an app to hide its icon from the tray, tick it to show it again; clicking the icon or the name works too. Use the search box to find an app, and **All / Shown / Hidden** to narrow the list. The count at the right shows how many apps there are and how many are hidden. The box **Hide the apps that are unticked in the list** is the main switch: turn it off and all icons come back, while your choices are remembered.
 - **Show All Hidden Apps** ticks every app again.
 
 An app with open windows has window buttons, so it only appears in the app tray when it has no windows.
