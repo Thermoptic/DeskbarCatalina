@@ -85,6 +85,7 @@ enum ClickTarget: String, CaseIterable {
     case windowButton
     case emptyArea
     case startButton
+    case trayIcon        // the icons of the app tray
     case desktopButton
 }
 
@@ -108,6 +109,7 @@ enum TaskbarClickAction: String, CaseIterable {
     case minimizeWindow
     case hideApp
     case quitApp
+    case hideFromTray         // app tray icons: remove this app's icon from the tray
     case newWindow
     case appExpose
     case windowMenu
@@ -444,6 +446,11 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(hiddenTrayApps, forKey: "hiddenTrayApps") }
     }
 
+    /// Shows the app tray (icons of running apps without windows) in the taskbar.
+    @Published var showAppTray: Bool {
+        didSet { defaults.set(showAppTray, forKey: "windockShowAppTray") }
+    }
+
     @Published var enableTrayIconHiding: Bool {
         didSet { defaults.set(enableTrayIconHiding, forKey: "enableTrayIconHiding") }
     }
@@ -765,6 +772,7 @@ class TaskbarSettings: ObservableObject {
         Self.applyToolTipDelay(showsNames: storedShowsNames, delay: storedHoverDelay)
         hiddenTrayApps = defaults.dictionary(forKey: "hiddenTrayApps") as? [String: String] ?? [:]
         enableTrayIconHiding = defaults.object(forKey: "enableTrayIconHiding") as? Bool ?? true
+        showAppTray = defaults.object(forKey: "windockShowAppTray") as? Bool ?? true
         autoHideMenuBar = defaults.object(forKey: "windockAutoHideMenuBar") as? Bool ?? false
         dockMode = DockMode(rawValue: defaults.string(forKey: "dockMode") ?? "") ?? .independent
         showOverFullScreenApps = defaults.object(forKey: "showOverFullScreenApps") as? Bool ?? false

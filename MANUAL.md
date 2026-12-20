@@ -440,12 +440,23 @@ In **Settings → Widgets → Desktop button** you only choose whether the butto
 
 ### App tray
 
-The app tray shows small icons for running apps that have **no open windows**, such as menu-bar helpers or an app whose last window you closed.
+The app tray shows small icons for running apps that have **no open windows**, such as menu-bar helpers or an app whose last window you closed. It sits left of the system tray. It is **not** the system tray (volume, Wi-Fi, clock and so on), which is set in Widgets → System tray.
+
+By default:
 
 - **Click** an icon to bring the app to the front, or to reopen a window if it has none.
-- **Right-click** an icon for **Hide**, **Quit**, **Pin to Launcher** and **Hide Tray Icon**.
+- **Right-click** an icon for **Quit**, **Hide**, **Hide from Tray** and **Pin to Launcher**.
+- **Middle-click** does nothing.
 
-To hide particular apps from the tray, go to **Settings → Tray**, tick **Hide selected tray app icons**, and choose the apps. **Show All Hidden Apps** brings them all back.
+You can change all three clicks to any other action in **Settings → Shortcuts → App tray icon**. Besides the usual list there are three actions made for this: **Hide app**, **Quit app** and **Hide this icon from the app tray**. For example, set **Middle** to **Quit app**.
+
+**Settings → App Tray** has:
+
+- **Show the app tray in the taskbar**: turn it off to remove all app icons from the taskbar. Minimized windows still show up.
+- **A list of apps** (the ones running now, plus any you hid, marked *not running*). Untick an app to hide its icon from the tray, tick it to show it again. Use the search box to find an app. The box **Hide the apps that are unticked in the list** is the main switch: turn it off and all icons come back, while your choices are remembered.
+- **Show All Hidden Apps** ticks every app again.
+
+An app with open windows has window buttons, so it only appears in the app tray when it has no windows.
 
 ### System resources
 
@@ -623,13 +634,14 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 
 ## 13. Mouse shortcuts
 
-**Settings → Shortcuts** lets you choose what each mouse button does in four places. Next to each title there is a small grey note that says which button it is and where it sits on the taskbar, for example *the button at the far left* for the Start button:
+**Settings → Shortcuts** lets you choose what each mouse button does in five places. Next to each title there is a small grey note that says which button it is and where it sits on the taskbar, for example *the button at the far left* for the Start button:
 
 | Place | Clicks you can set |
 |-------|-------------------|
 | **Window buttons** | Left, middle, right |
 | **Empty taskbar area** | Left, middle, right, double-click |
 | **Start button** | Left, middle, right |
+| **App tray icon** | Left, middle, right |
 | **Desktop button** | Left, middle, right |
 
 ### Actions for window buttons only
@@ -676,6 +688,8 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 | Empty area | Right | DeskBar menu |
 | Start button | Middle | Mission Control |
 | Start button | Right | Launchpad |
+| App tray icon | Left | Open the app |
+| App tray icon | Right | Menu: Quit, Hide, Hide from Tray, Pin |
 | Desktop button | Left | Minimize all windows |
 | Desktop button | Right | Small menu (shortcuts, hide button) |
 
@@ -756,7 +770,7 @@ Each widget has its own box:
 
 ### Shortcuts
 
-Left, middle and right click (plus double-click on the empty area) for window buttons, the empty taskbar area, the Start button and the desktop button. See [Mouse shortcuts](#13-mouse-shortcuts).
+Left, middle and right click (plus double-click on the empty area) for window buttons, the empty taskbar area, the Start button, the app tray icons and the desktop button. See [Mouse shortcuts](#13-mouse-shortcuts).
 
 ### Launcher
 
@@ -768,7 +782,7 @@ Left, middle and right click (plus double-click on the empty area) for window bu
 
 ### Tray
 
-**Hide selected tray app icons** and the list of apps to hide. **Show All Hidden Apps** brings them back.
+The tab is called **App Tray**. **Show the app tray in the taskbar** turns the whole app tray on or off. Below it is a list of apps with a tick box each (ticked = shown, unticked = hidden) and a search box, and **Hide the apps that are unticked in the list** as the main switch. **Show All Hidden Apps** brings them all back. The clicks on the icons are set in Shortcuts → App tray icon. See [App tray](#app-tray).
 
 ### Blacklist
 

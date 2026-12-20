@@ -95,6 +95,11 @@ final class RunningAppTrayView: NSStackView {
             .sink { [weak self] _ in self?.rebuildIcons() }
             .store(in: &cancellables)
 
+        settings.$showAppTray
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.rebuildIcons() }
+            .store(in: &cancellables)
+
         settings.$hiddenTrayApps
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -262,8 +267,9 @@ final class RunningAppTrayView: NSStackView {
         // icon (it has no visible windows here) and again as its per-window items. The per-window
         // items are the more useful representation — they name the window and restore just it — so
         // they win and the app-level icon is dropped.
+        // "Show the app tray" off: no app icons at all (minimized windows still need a place).
         let applications = Self.trayApplications(
-            localTrayApps,
+            settings.showAppTray ? localTrayApps : [],
             excludingOwnersOf: minimizedWindows,
             hiddenBundleIdentifiers: Set(settings.hiddenTrayApps.keys),
             hidingEnabled: settings.enableTrayIconHiding
@@ -281,7 +287,8 @@ final class RunningAppTrayView: NSStackView {
             minimizedWindowIDs: minimizedWindows.map(\.id),
             minimizedWindowTitles: minimizedWindows.map(\.title),
             hiddenTrayApps: settings.hiddenTrayApps,
-            enableTrayIconHiding: settings.enableTrayIconHiding
+            enableTrayIconHiding: settings.enableTrayIconHiding,
+            showAppTray: settings.showAppTray
         )
         guard signature != lastContentSignature else {
             return
@@ -317,7 +324,8 @@ final class RunningAppTrayView: NSStackView {
             let iconView = TrayIconView(
                 application: application,
                 pinnedAppManager: pinnedAppManager,
-                hideFromTray: hideFromTray
+                hideFromTray: hideFromTray,
+                settings: settings
             )
             applicationIconViews.append(iconView)
             iconsStackView.addArrangedSubview(iconView)
@@ -360,7 +368,7 @@ final class RunningAppTrayView: NSStackView {
         itemCount += currentMinimizedWindows.count
         itemCount += visibleAppCount
         // Keep a way to restore icons even when every app is hidden, including apps not running.
-        if hiddenAppCount > 0 || !settings.hiddenTrayApps.isEmpty {
+        if hiddenAppCount > 0 || (settings.showAppTray && !settings.hiddenTrayApps.isEmpty) {
             itemCount += 1
         }
         return itemCount
@@ -387,7 +395,7 @@ final class RunningAppTrayView: NSStackView {
         }
 
         overflowedApplications = Array(currentApplications.dropFirst(visibleAppCount))
-        overflowButton.isHidden = overflowedApplications.isEmpty && settings.hiddenTrayApps.isEmpty
+        overflowButton.isHidden = overflowedApplications.isEmpty && (settings.hiddenTrayApps.isEmpty || !settings.showAppTray)
         let menuLabel = settings.hiddenTrayApps.isEmpty ? "More tray apps" : "More tray apps / Show Hidden Apps"
         overflowButton.toolTip = menuLabel
         overflowButton.setAccessibilityLabel(menuLabel)
@@ -556,4 +564,5 @@ private struct ContentSignature: Equatable {
     let minimizedWindowTitles: [String]
     let hiddenTrayApps: [String: String]
     let enableTrayIconHiding: Bool
+    let showAppTray: Bool
 }

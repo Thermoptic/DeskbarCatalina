@@ -29,6 +29,8 @@ enum TaskbarClickActions {
         switch target {
         case .windowButton:
             return windowActions + globalActions
+        case .trayIcon:
+            return [.defaultBehavior, .nothing, .hideApp, .quitApp, .hideFromTray] + globalActions
         case .emptyArea, .startButton, .desktopButton:
             return [.defaultBehavior, .nothing] + globalActions
         }
@@ -55,6 +57,7 @@ enum TaskbarClickActions {
         case .windowButton: return "One button for each open window, in the middle of the taskbar"
         case .emptyArea: return "The free space on the taskbar, between the buttons and the tray"
         case .startButton: return "The button at the far left of the taskbar"
+        case .trayIcon: return "The small icons of apps without windows, left of the system tray"
         case .desktopButton: return "The thin button at the far right, after the clock"
         }
     }
@@ -64,6 +67,7 @@ enum TaskbarClickActions {
         case .windowButton: return "Window button"
         case .emptyArea: return "Empty taskbar area"
         case .startButton: return "Start button"
+        case .trayIcon: return "App tray icon"
         case .desktopButton: return "Desktop button"
         }
     }
@@ -80,6 +84,8 @@ enum TaskbarClickActions {
         case (.emptyArea, .right): return "Default (DeskBar menu)"
         case (.startButton, .left): return "Default (Start button action)"
         case (.startButton, .right): return "Default (Start button menu)"
+        case (.trayIcon, .left): return "Default (open the app)"
+        case (.trayIcon, .right): return "Default (menu: quit, hide, pin)"
         case (.desktopButton, .left): return "Default (minimize all windows)"
         case (.desktopButton, .right): return "Default (menu: settings, hide button)"
         default: return "Default (nothing)"
@@ -97,6 +103,7 @@ enum TaskbarClickActions {
         case .minimizeWindow: return "Minimize window"
         case .hideApp: return "Hide app"
         case .quitApp: return "Quit app"
+        case .hideFromTray: return "Hide this icon from the app tray"
         case .newWindow: return "New window in app"
         case .appExpose: return "Show all windows of app"
         case .windowMenu: return "Window menu"

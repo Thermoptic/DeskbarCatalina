@@ -70,6 +70,7 @@ Everything below is new compared with the original DeskBar.
 - **macOS accent colour for themes**: Yellow Tab, Brushed Metal, Bondi Blue and Aero Glass can use the accent colour from System Preferences (a box under Theme; greyed out for themes that do not support it).
 - **Menu bar mode** in General: **Auto-Hide Menu Bar**, next to Dock mode. DeskBar puts it back as it was when it quits.
 - **Hide desktop icons**: a button in General and a shortcut action (for example Start button → Middle click), like "Hide desktop icons" on Windows.
+- **App Tray tab** (renamed from Tray): turn the whole app tray off, and choose which apps are shown from a searchable list of running apps. The clicks on the tray icons (left, middle, right) are set in Shortcuts → App tray icon, with extra actions such as Quit app.
 - **The desktop button has its own Shortcuts section**, with left, middle and right click and the full action list.
 - **Window button style** in Appearance: **Rounded** (a rounded tile with a thin outline), **Rounded Flat** (no outline, and only the active window has a shade; the others light up on hover) or **Straight Flat** (the same, with square corners and a shade that fills the taskbar from top to bottom, like Windows 10).
 - **Icon size** setting for the window buttons, 16–40 pt. The buttons grow with large icons.
@@ -236,6 +237,7 @@ Four small widgets sit in the taskbar, left of the app tray. Each one **folds in
 - **macOS accent colour** for Yellow Tab, Brushed Metal, Bondi Blue and Aero Glass.
 - **Menu bar mode** (Auto-Hide Menu Bar) and **Hide / show desktop icons**, in General and as a shortcut action.
 - **Desktop button shortcuts:** left, middle and right click in their own Shortcuts section.
+- **App Tray tab:** switch the whole app tray off, pick the apps from a searchable list, and set the clicks on its icons in Shortcuts.
 - **Size presets, window button styles, Hover settings, About window** and one box per widget in Settings.
 - Updated [manual](MANUAL.md).
 - To get these now, build from source (see [Install](#install-build-from-source)).
@@ -360,9 +362,9 @@ Open them from the DeskBar hexagon in the menu bar. Every setting is explained i
 | Behavior | Window grouping, drag reorder, click active window (Minimize / Hide), attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
 | Hover | On/off, delay, what to show (live preview, preview with buttons, info card, title), animation, preview size, all windows of the app, Peek, media controls, button highlight, names on taskbar items |
 | Widgets | Start button, Clock, Desktop button (show and icon), System tray (Volume, Network, Bluetooth, Battery, Keyboard language, Eject), System resources, Screen capture, Quick commands, Now playing, each in one box |
-| Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click), the Start button and the desktop button |
+| Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click), the Start button, the app tray icons and the desktop button |
 | Launcher | Pinned apps (right-click an app and choose **Pin to Launcher**), Show Downloads, Quick Folders |
-| Tray | Hide individual apps from the tray |
+| App Tray | Show or hide the whole app tray, and a list of apps with a tick box each to choose which ones are shown |
 | Blacklist | Apps that never appear in the taskbar |
 
 ### Moving your setup to another Mac

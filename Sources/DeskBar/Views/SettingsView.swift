@@ -85,7 +85,9 @@ final class SettingsView: NSView {
     private let resetAppearanceSlidersButton = NSButton(title: "Reset Sliders to Defaults", target: nil, action: nil)
 
     private let hoverDelaySlider = NSSlider(value: 400, minValue: 100, maxValue: 1000, target: nil, action: nil)
-    private let enableTrayIconHidingCheckbox = NSButton(checkboxWithTitle: "Hide selected tray app icons", target: nil, action: nil)
+    private let enableTrayIconHidingCheckbox = NSButton(checkboxWithTitle: "Hide the apps that are unticked in the list", target: nil, action: nil)
+    private let showAppTrayCheckbox = NSButton(checkboxWithTitle: "Show the app tray in the taskbar", target: nil, action: nil)
+    private lazy var appTrayListView: AppTrayAppListView = AppTrayAppListView(settings: settings)
     private let showAllHiddenTrayAppsButton = NSButton(title: "Show All Hidden Apps", target: nil, action: nil)
     private let groupingModePopupButton = NSPopUpButton()
     private let dragReorderCheckbox = NSButton(checkboxWithTitle: "Drag reorder", target: nil, action: nil)
@@ -387,13 +389,19 @@ final class SettingsView: NSView {
         blacklistTab.view = makeBlacklistView()
 
         let trayTab = NSTabViewItem(identifier: "tray")
-        trayTab.label = "Tray"
+        trayTab.label = "App Tray"
         trayTab.view = makeScrollableFormView(rows: [
-            makeGroup("Hide apps from the tray", rows: [
+            makeGroup("App tray", subtitle: "Small icons for apps that run without a window", rows: [
+                makeCheckboxRow(showAppTrayCheckbox),
+                makeDescriptionLabel("The app tray sits left of the system tray and shows an icon for each app that is running but has no open window, such as helper apps, or an app whose last window you closed. Click an icon to open the app; right-click it for a menu. Turn it off to remove all these icons from the taskbar (minimized windows still show up). This is not the system tray with the volume, Wi-Fi and so on: that one is set in Widgets → System tray."),
+                makeDescriptionLabel("What a left, middle or right click on an icon does is set in Shortcuts → App tray icon.")
+            ]),
+            makeGroup("Choose which apps are shown", rows: [
                 makeCheckboxRow(enableTrayIconHidingCheckbox),
-                makeDescriptionLabel("Right-click an app icon and choose Hide from Tray. Hidden apps keep running, and their window buttons and minimized windows remain available. Disabling this option shows the icons again without forgetting your choices."),
+                makeDescriptionLabel("Untick an app to hide its icon from the app tray. The list shows the apps that are running now and the ones you have hidden. Hidden apps keep running, and their window buttons and minimized windows remain available. An app with open windows has window buttons instead, so it only shows up in the tray when it has none. Turning the box above off shows all icons again without forgetting your choices."),
+                appTrayListView,
                 makeButtonRow(showAllHiddenTrayAppsButton)
-            ])
+            ], fillsWidth: true)
         ])
 
         // WinDock: the Plugins tab (Session Manager) is not shown.
@@ -513,6 +521,8 @@ final class SettingsView: NSView {
     }
 
     private func configureActions() {
+        showAppTrayCheckbox.target = self
+        showAppTrayCheckbox.action = #selector(showAppTrayChanged(_:))
         enableTrayIconHidingCheckbox.target = self
         enableTrayIconHidingCheckbox.action = #selector(enableTrayIconHidingChanged(_:))
         showAllHiddenTrayAppsButton.target = self
@@ -699,6 +709,10 @@ final class SettingsView: NSView {
         settings.$enableTrayIconHiding
             .receive(on: RunLoop.main)
             .sink { [weak self] value in self?.enableTrayIconHidingCheckbox.state = value ? .on : .off }
+            .store(in: &cancellables)
+        settings.$showAppTray
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in self?.showAppTrayCheckbox.state = value ? .on : .off }
             .store(in: &cancellables)
         settings.$hiddenTrayApps
             .receive(on: RunLoop.main)
@@ -2275,6 +2289,11 @@ final class SettingsView: NSView {
     }
 
     @objc
+    private func showAppTrayChanged(_ sender: NSButton) {
+        settings.showAppTray = sender.state == .on
+    }
+
+    @objc
     private func enableTrayIconHidingChanged(_ sender: NSButton) {
         settings.enableTrayIconHiding = sender.state == .on
     }
@@ -2749,5 +2768,178 @@ private final class SettingsSectionSeparator: NSBox {
 private final class SettingsFlippedView: NSView {
     override var isFlipped: Bool {
         true
+    }
+}
+
+
+/// WinDock: Settings > App Tray. Every running app (and every app you hid) with a tick box:
+/// ticked = shown in the app tray, unticked = hidden from it.
+private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
+    private struct Entry {
+        let bundleIdentifier: String
+        let name: String
+        let icon: NSImage?
+        let isRunning: Bool
+    }
+
+    private let settings: TaskbarSettings
+    private let searchField = NSSearchField()
+    private let scrollView = NSScrollView()
+    private let listStack = NSStackView()
+    private var namesByIdentifier: [String: String] = [:]
+    private var cancellables = Set<AnyCancellable>()
+    private var observers: [NSObjectProtocol] = []
+
+    init(settings: TaskbarSettings) {
+        self.settings = settings
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+
+        searchField.placeholderString = "Search apps"
+        searchField.delegate = self
+        searchField.translatesAutoresizingMaskIntoConstraints = false
+
+        listStack.orientation = .vertical
+        listStack.alignment = .leading
+        listStack.spacing = 6
+        listStack.edgeInsets = NSEdgeInsets(top: 8, left: 10, bottom: 8, right: 10)
+        listStack.translatesAutoresizingMaskIntoConstraints = false
+
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.hasVerticalScroller = true
+        scrollView.borderType = .bezelBorder
+        scrollView.drawsBackground = false
+        scrollView.documentView = listStack
+
+        addSubview(searchField)
+        addSubview(scrollView)
+        NSLayoutConstraint.activate([
+            searchField.topAnchor.constraint(equalTo: topAnchor),
+            searchField.leadingAnchor.constraint(equalTo: leadingAnchor),
+            searchField.widthAnchor.constraint(equalToConstant: 240),
+            scrollView.topAnchor.constraint(equalTo: searchField.bottomAnchor, constant: 8),
+            scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            scrollView.heightAnchor.constraint(equalToConstant: 240),
+            listStack.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor),
+            listStack.leadingAnchor.constraint(equalTo: scrollView.contentView.leadingAnchor),
+            listStack.trailingAnchor.constraint(equalTo: scrollView.contentView.trailingAnchor)
+        ])
+
+        settings.$hiddenTrayApps
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.reload() }
+            .store(in: &cancellables)
+        settings.$enableTrayIconHiding
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.reload() }
+            .store(in: &cancellables)
+
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                self?.reload()
+            })
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    deinit {
+        let center = NSWorkspace.shared.notificationCenter
+        observers.forEach(center.removeObserver)
+    }
+
+    func controlTextDidChange(_ obj: Notification) {
+        reload()
+    }
+
+    private func entries() -> [Entry] {
+        var byIdentifier: [String: Entry] = [:]
+        let ownIdentifier = Bundle.main.bundleIdentifier
+        for application in NSWorkspace.shared.runningApplications where application.activationPolicy != .prohibited {
+            guard let identifier = application.bundleIdentifier,
+                  identifier != ownIdentifier,
+                  byIdentifier[identifier] == nil else {
+                continue
+            }
+            byIdentifier[identifier] = Entry(
+                bundleIdentifier: identifier,
+                name: application.localizedName ?? identifier,
+                icon: application.icon,
+                isRunning: true
+            )
+        }
+        for (identifier, name) in settings.hiddenTrayApps where byIdentifier[identifier] == nil {
+            var icon: NSImage?
+            if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: identifier) {
+                icon = NSWorkspace.shared.icon(forFile: url.path)
+            }
+            byIdentifier[identifier] = Entry(bundleIdentifier: identifier, name: name, icon: icon, isRunning: false)
+        }
+
+        let query = searchField.stringValue.trimmingCharacters(in: .whitespaces)
+        return byIdentifier.values
+            .filter { query.isEmpty || $0.name.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    private func reload() {
+        let offset = scrollView.contentView.bounds.origin
+        listStack.arrangedSubviews.forEach { view in
+            listStack.removeArrangedSubview(view)
+            view.removeFromSuperview()
+        }
+        namesByIdentifier = [:]
+
+        let items = entries()
+        for entry in items {
+            namesByIdentifier[entry.bundleIdentifier] = entry.name
+
+            let iconView = NSImageView()
+            iconView.image = entry.icon
+            iconView.imageScaling = .scaleProportionallyUpOrDown
+            iconView.translatesAutoresizingMaskIntoConstraints = false
+            iconView.widthAnchor.constraint(equalToConstant: 20).isActive = true
+            iconView.heightAnchor.constraint(equalToConstant: 20).isActive = true
+
+            let title = entry.isRunning ? entry.name : entry.name + "  (not running)"
+            let checkbox = NSButton(checkboxWithTitle: title, target: self, action: #selector(toggled(_:)))
+            checkbox.identifier = NSUserInterfaceItemIdentifier(entry.bundleIdentifier)
+            checkbox.state = settings.hiddenTrayApps[entry.bundleIdentifier] == nil ? .on : .off
+            checkbox.isEnabled = settings.enableTrayIconHiding
+
+            let row = NSStackView(views: [checkbox, iconView])
+            row.orientation = .horizontal
+            row.alignment = .centerY
+            row.spacing = 8
+            listStack.addArrangedSubview(row)
+        }
+
+        if items.isEmpty {
+            let label = NSTextField(labelWithString: "No apps found")
+            label.textColor = .secondaryLabelColor
+            listStack.addArrangedSubview(label)
+        }
+
+        scrollView.layoutSubtreeIfNeeded()
+        scrollView.contentView.scroll(to: offset)
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+    }
+
+    @objc
+    private func toggled(_ sender: NSButton) {
+        guard let identifier = sender.identifier?.rawValue else {
+            return
+        }
+        if sender.state == .on {
+            settings.showTrayApp(bundleIdentifier: identifier)
+        } else {
+            settings.hideTrayApp(bundleIdentifier: identifier, name: namesByIdentifier[identifier] ?? identifier)
+        }
     }
 }

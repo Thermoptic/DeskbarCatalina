@@ -6,18 +6,21 @@ final class TrayIconView: NSView {
     private let pinnedAppManager: PinnedAppManager
     private let accessibilityService: AccessibilityService
     private let hideFromTray: (() -> Void)?
+    private let settings: TaskbarSettings?
     private let iconView = NSImageView()
 
     init(
         application: TrayApplicationInfo,
         pinnedAppManager: PinnedAppManager,
         accessibilityService: AccessibilityService = AccessibilityService(),
-        hideFromTray: (() -> Void)? = nil
+        hideFromTray: (() -> Void)? = nil,
+        settings: TaskbarSettings? = nil
     ) {
         self.application = application
         self.pinnedAppManager = pinnedAppManager
         self.accessibilityService = accessibilityService
         self.hideFromTray = hideFromTray
+        self.settings = settings
         super.init(frame: .zero)
 
         translatesAutoresizingMaskIntoConstraints = false
@@ -48,12 +51,47 @@ final class TrayIconView: NSView {
             return
         }
 
-        IconClickFeedback.show(on: iconView)
-        activateApplication()
+        performClickAction(settings?.clickAction(.trayIcon, .left) ?? .defaultBehavior, button: .left, event: event)
     }
 
     override func rightMouseDown(with event: NSEvent) {
-        showContextMenu(with: event)
+        performClickAction(settings?.clickAction(.trayIcon, .right) ?? .defaultBehavior, button: .right, event: event)
+    }
+
+    override func otherMouseDown(with event: NSEvent) {
+        guard event.buttonNumber == 2 else {
+            super.otherMouseDown(with: event)
+            return
+        }
+        performClickAction(settings?.clickAction(.trayIcon, .middle) ?? .defaultBehavior, button: .middle, event: event)
+    }
+
+    /// Settings > Shortcuts > App tray icon.
+    private func performClickAction(_ action: TaskbarClickAction, button: ClickButton, event: NSEvent) {
+        switch action {
+        case .defaultBehavior:
+            switch button {
+            case .left, .doubleClick:
+                IconClickFeedback.show(on: iconView)
+                activateApplication()
+            case .right:
+                showContextMenu(with: event)
+            case .middle:
+                break
+            }
+        case .hideApp:
+            application.runningApplication?.hide()
+        case .quitApp:
+            application.runningApplication?.terminate()
+        case .hideFromTray:
+            hideFromTray?()
+        default:
+            guard let settings = settings else {
+                return
+            }
+            IconClickFeedback.show(on: iconView)
+            TaskbarClickActions.performGlobal(action, settings: settings, from: self)
+        }
     }
 
     private func configureSubviews() {
