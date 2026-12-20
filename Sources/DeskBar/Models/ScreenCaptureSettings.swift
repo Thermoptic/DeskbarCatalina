@@ -56,6 +56,10 @@ final class ScreenCaptureSettings: ObservableObject {
     @Published var collapsed: Bool {
         didSet { defaults.set(collapsed, forKey: "windockCaptureCollapsed") }
     }
+    /// Fold the widget in again after one of its buttons was used.
+    @Published var collapseAfterUse: Bool {
+        didSet { defaults.set(collapseAfterUse, forKey: "windockCaptureCollapseAfterUse") }
+    }
 
     // Which buttons the expanded widget shows.
     @Published var showSelection: Bool {
@@ -143,7 +147,8 @@ final class ScreenCaptureSettings: ObservableObject {
     private init() {
         let stored = UserDefaults.standard
         showWidget = Self.bool("windockCaptureShowWidget", true)
-        collapsed = Self.bool("windockCaptureCollapsed", false)
+        collapsed = Self.bool("windockCaptureCollapsed", true)
+        collapseAfterUse = Self.bool("windockCaptureCollapseAfterUse", false)
         showSelection = Self.bool("windockCaptureShowSelection", true)
         showWindow = Self.bool("windockCaptureShowWindow", true)
         showScreen = Self.bool("windockCaptureShowScreen", true)

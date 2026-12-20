@@ -128,6 +128,7 @@ final class SettingsView: NSView {
     private let showSystemResourceMemoryMetricCheckbox = NSButton(checkboxWithTitle: "Memory pressure", target: nil, action: nil)
     private let showSystemResourceCPUMetricCheckbox = NSButton(checkboxWithTitle: "CPU usage", target: nil, action: nil)
     private let showSystemResourceGPUMetricCheckbox = NSButton(checkboxWithTitle: "GPU usage", target: nil, action: nil)
+    private let systemResourceCollapseAfterUseCheckbox = NSButton(checkboxWithTitle: "Fold in after opening Activity Monitor", target: nil, action: nil)
     private let showSystemResourceNetworkMetricCheckbox = NSButton(checkboxWithTitle: "Network speed and Ethernet health", target: nil, action: nil)
     private let systemResourceWidgetLocationPopupButton = NSPopUpButton()
     private let systemResourceWidgetDisplayPopupButton = NSPopUpButton()
@@ -345,7 +346,8 @@ final class SettingsView: NSView {
                 makeCheckboxRow(showSystemResourceMemoryMetricCheckbox),
                 makeCheckboxRow(showSystemResourceCPUMetricCheckbox),
                 makeCheckboxRow(showSystemResourceGPUMetricCheckbox),
-                makeCheckboxRow(showSystemResourceNetworkMetricCheckbox)
+                makeCheckboxRow(showSystemResourceNetworkMetricCheckbox),
+                makeCheckboxRow(systemResourceCollapseAfterUseCheckbox)
             ])
         ])
 
@@ -615,6 +617,8 @@ final class SettingsView: NSView {
         showSystemResourceGPUMetricCheckbox.target = self
         showSystemResourceGPUMetricCheckbox.action = #selector(showSystemResourceGPUMetricChanged(_:))
 
+        systemResourceCollapseAfterUseCheckbox.target = self
+        systemResourceCollapseAfterUseCheckbox.action = #selector(systemResourceCollapseAfterUseChanged(_:))
         showSystemResourceNetworkMetricCheckbox.target = self
         showSystemResourceNetworkMetricCheckbox.action = #selector(showSystemResourceNetworkMetricChanged(_:))
 
@@ -1031,6 +1035,13 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.showSystemResourceGPUMetricCheckbox.state = value ? .on : .off
+            }
+            .store(in: &cancellables)
+
+        settings.$systemResourceWidgetCollapseAfterUse
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                self?.systemResourceCollapseAfterUseCheckbox.state = value ? .on : .off
             }
             .store(in: &cancellables)
 
@@ -1688,6 +1699,7 @@ final class SettingsView: NSView {
         showSystemResourceCPUMetricCheckbox.isEnabled = isEnabled
         showSystemResourceGPUMetricCheckbox.isEnabled = isEnabled
         showSystemResourceNetworkMetricCheckbox.isEnabled = isEnabled
+        systemResourceCollapseAfterUseCheckbox.isEnabled = isEnabled
 
         let isSMWidgetEnabled = settings.enableSessionManagerPlugin && settings.showSessionManagerWidget
         showSessionManagerWidgetCheckbox.isEnabled = settings.enableSessionManagerPlugin
@@ -2326,6 +2338,11 @@ final class SettingsView: NSView {
     @objc
     private func showSystemResourceGPUMetricChanged(_ sender: NSButton) {
         settings.showSystemResourceGPUMetric = sender.state == .on
+    }
+
+    @objc
+    private func systemResourceCollapseAfterUseChanged(_ sender: NSButton) {
+        settings.systemResourceWidgetCollapseAfterUse = sender.state == .on
     }
 
     @objc

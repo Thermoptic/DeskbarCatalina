@@ -197,6 +197,11 @@ final class QuickCommandsWidgetView: NSView {
 
     // MARK: Group separator
 
+    /// True while the row is unfolded (it then gets its own separator line on the left).
+    var isExpandedLook: Bool {
+        !settings.collapsed
+    }
+
     /// Slider widgets that sit next to each other share ONE separator in front of the group:
     /// `TaskbarContentView` switches this off for every widget except the first visible one.
     private var showsLeadingSeparator = true
@@ -229,6 +234,13 @@ final class QuickCommandsWidgetView: NSView {
             return
         }
         QuickCommandRunner.shared.run(button.command, anchor: self)
+        foldInAfterUse()
+    }
+
+    private func foldInAfterUse() {
+        if settings.collapseAfterUse && !settings.collapsed {
+            settings.collapsed = true
+        }
     }
 
     @objc
@@ -247,6 +259,7 @@ final class QuickCommandsWidgetView: NSView {
     private func menuRun(_ sender: NSMenuItem) {
         if let command = sender.representedObject as? QuickCommandBox {
             QuickCommandRunner.shared.run(command.value, anchor: self)
+            foldInAfterUse()
         }
     }
 

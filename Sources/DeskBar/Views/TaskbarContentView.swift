@@ -399,21 +399,23 @@ final class TaskbarContentView: NSView {
     }
 
     /// Slider widgets (System resources, Screen capture, Quick commands and any future one)
-    /// that are shown at the same time form ONE group: a separator in front of the first, none
-    /// between them, and the zone after the group brings the closing separator. Add a new
-    /// slider widget to this list.
+    /// that are shown at the same time form ONE group: a separator in front of the first, one
+    /// in front of every widget that is unfolded, and the zone after the group brings the
+    /// closing separator. Add a new slider widget to this list.
     private func regroupSliderWidgets() {
-        let sliders: [(view: NSView, setLeadingSeparator: (Bool) -> Void)] = [
-            (systemResourceWidgetView, systemResourceWidgetView.setLeadingSeparatorVisible),
-            (screenCaptureWidgetView, screenCaptureWidgetView.setLeadingSeparatorVisible),
-            (quickCommandsWidgetView, quickCommandsWidgetView.setLeadingSeparatorVisible)
+        let sliders: [(view: NSView, isExpanded: Bool, setLeadingSeparator: (Bool) -> Void)] = [
+            (systemResourceWidgetView, systemResourceWidgetView.isExpandedLook, systemResourceWidgetView.setLeadingSeparatorVisible),
+            (screenCaptureWidgetView, screenCaptureWidgetView.isExpandedLook, screenCaptureWidgetView.setLeadingSeparatorVisible),
+            (quickCommandsWidgetView, quickCommandsWidgetView.isExpandedLook, quickCommandsWidgetView.setLeadingSeparatorVisible)
         ]
+        // The first widget of the group always has the separator in front of it. A later one
+        // gets its own line only while it is unfolded.
         var isFirstVisible = true
         for slider in sliders {
             if slider.view.isHidden {
                 slider.setLeadingSeparator(true)
             } else {
-                slider.setLeadingSeparator(isFirstVisible)
+                slider.setLeadingSeparator(isFirstVisible || slider.isExpanded)
                 isFirstVisible = false
             }
         }

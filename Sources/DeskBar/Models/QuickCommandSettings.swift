@@ -93,6 +93,10 @@ final class QuickCommandSettings: ObservableObject {
     @Published var collapsed: Bool {
         didSet { defaults.set(collapsed, forKey: "windockQuickCommandsCollapsed") }
     }
+    /// Fold the widget in again after a command was run.
+    @Published var collapseAfterUse: Bool {
+        didSet { defaults.set(collapseAfterUse, forKey: "windockQuickCommandsCollapseAfterUse") }
+    }
     @Published var showNames: Bool {
         didSet { defaults.set(showNames, forKey: "windockQuickCommandsShowNames") }
     }
@@ -109,6 +113,7 @@ final class QuickCommandSettings: ObservableObject {
         showWidget = stored.object(forKey: "windockQuickCommandsShow") as? Bool ?? true
         collapsed = stored.object(forKey: "windockQuickCommandsCollapsed") as? Bool ?? true
         showNames = stored.object(forKey: "windockQuickCommandsShowNames") as? Bool ?? false
+        collapseAfterUse = stored.object(forKey: "windockQuickCommandsCollapseAfterUse") as? Bool ?? false
         if let data = stored.data(forKey: "windockQuickCommands"),
            let decoded = try? JSONDecoder().decode([QuickCommand].self, from: data) {
             commands = decoded

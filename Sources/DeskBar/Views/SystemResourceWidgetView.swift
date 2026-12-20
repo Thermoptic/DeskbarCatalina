@@ -340,6 +340,17 @@ final class SystemResourceWidgetView: NSView {
 
     // MARK: Group separator
 
+    /// True while the widget is unfolded (it then gets its own separator line on the left).
+    var isExpandedLook: Bool {
+        !settings.systemResourceWidgetCollapsed
+    }
+
+    private func foldInAfterUse() {
+        if settings.systemResourceWidgetCollapseAfterUse && !settings.systemResourceWidgetCollapsed {
+            settings.systemResourceWidgetCollapsed = true
+        }
+    }
+
     /// Slider widgets that sit next to each other share ONE separator in front of the group:
     /// `TaskbarContentView` switches this off for every widget except the first visible one.
     private var showsLeadingSeparator = true
@@ -430,21 +441,25 @@ final class SystemResourceWidgetView: NSView {
 
     @objc
     private func openMemoryMonitor(_ sender: Any?) {
+        foldInAfterUse()
         ActivityMonitorLauncher.open(.memory)
     }
 
     @objc
     private func openCPUMonitor(_ sender: Any?) {
+        foldInAfterUse()
         ActivityMonitorLauncher.open(.cpu)
     }
 
     @objc
     private func openGPUMonitor(_ sender: Any?) {
+        foldInAfterUse()
         ActivityMonitorLauncher.open(.gpu)
     }
 
     @objc
     private func openNetworkMonitor(_ sender: Any?) {
+        foldInAfterUse()
         ActivityMonitorLauncher.open(.network)
     }
 }

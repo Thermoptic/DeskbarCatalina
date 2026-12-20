@@ -469,6 +469,10 @@ The widget can **fold in to one small button** (the arrow at its right end) and 
 
 System resources, Screen capture and Quick commands are **slider widgets**: each folds in to a button and expands to a row. Those that are switched on **sit together as one group**: one separator line before the group, none between the widgets, and one after. Turning a widget on or off never leaves a double line.
 
+**Folded in at first start.** All three begin folded in the first time you run DeskBar. A widget that is unfolded gets its **own separator line on its left**, so you can see where it begins.
+
+**Fold in after use.** Each widget has a setting for this in **Settings → Widgets**: *Fold in after pressing a button* (Screen capture), *Fold in after running a command* (Quick commands) and *Fold in after opening Activity Monitor* (System resources). With it on, the row folds in again as soon as you press one of its buttons, for example after you press *Record*. It is off by default.
+
 **Hover over any button** of these widgets and a small label appears **above** it that says what the button does, such as *Record* or *Capture an area*. It follows the same rule for every slider widget, including ones added later.
 
 ### Screen capture

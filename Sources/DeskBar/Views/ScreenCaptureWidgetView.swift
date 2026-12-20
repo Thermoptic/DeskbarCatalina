@@ -451,6 +451,17 @@ final class ScreenCaptureWidgetView: NSView {
 
     // MARK: Group separator
 
+    /// True while the row is unfolded (it then gets its own separator line on the left).
+    var isExpandedLook: Bool {
+        !showsCollapsedLook
+    }
+
+    private func foldInAfterUse() {
+        if settings.collapseAfterUse && !settings.collapsed {
+            settings.collapsed = true
+        }
+    }
+
     /// Slider widgets that sit next to each other share ONE separator in front of the group:
     /// `TaskbarContentView` switches this off for every widget except the first visible one.
     private var showsLeadingSeparator = true
@@ -480,31 +491,37 @@ final class ScreenCaptureWidgetView: NSView {
     @objc
     private func captureSelection(_ sender: Any?) {
         service.capture(.selection, anchor: self)
+        foldInAfterUse()
     }
 
     @objc
     private func captureWindow(_ sender: Any?) {
         service.capture(.window, anchor: self)
+        foldInAfterUse()
     }
 
     @objc
     private func captureScreen(_ sender: Any?) {
         service.capture(.screen, anchor: self)
+        foldInAfterUse()
     }
 
     @objc
     private func toggleRecording(_ sender: Any?) {
         service.toggleRecording(anchor: self)
+        foldInAfterUse()
     }
 
     @objc
     private func captureText(_ sender: Any?) {
         service.captureText(anchor: self)
+        foldInAfterUse()
     }
 
     @objc
     private func pickColor(_ sender: Any?) {
         service.pickColor(anchor: self)
+        foldInAfterUse()
     }
 
     @objc

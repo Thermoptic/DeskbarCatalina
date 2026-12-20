@@ -41,6 +41,9 @@ final class QuickCommandSettingsPanel: NSObject {
             checkbox("Show the quick commands widget", settings.showWidget) { [weak self] value in
                 self?.settings.showWidget = value
             },
+            checkbox("Fold in after running a command", settings.collapseAfterUse) { [weak self] value in
+                self?.settings.collapseAfterUse = value
+            },
             checkbox("Show the name next to each icon", settings.showNames) { [weak self] value in
                 self?.settings.showNames = value
             },

@@ -493,6 +493,11 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(systemResourceWidgetCollapsed, forKey: "systemResourceWidgetCollapsed") }
     }
 
+    /// Fold the widget in again after one of its buttons was used.
+    @Published var systemResourceWidgetCollapseAfterUse: Bool {
+        didSet { defaults.set(systemResourceWidgetCollapseAfterUse, forKey: "windockSystemResourceCollapseAfterUse") }
+    }
+
     @Published var systemResourceWidgetPinnedDisplayID: CGDirectDisplayID? {
         didSet {
             if let systemResourceWidgetPinnedDisplayID = systemResourceWidgetPinnedDisplayID {
@@ -719,7 +724,8 @@ class TaskbarSettings: ObservableObject {
         systemResourceWidgetLocation = SystemResourceWidgetLocation(
             rawValue: defaults.string(forKey: "systemResourceWidgetLocation") ?? ""
         ) ?? .taskbar
-        systemResourceWidgetCollapsed = defaults.object(forKey: "systemResourceWidgetCollapsed") as? Bool ?? false
+        systemResourceWidgetCollapsed = defaults.object(forKey: "systemResourceWidgetCollapsed") as? Bool ?? true
+        systemResourceWidgetCollapseAfterUse = defaults.object(forKey: "windockSystemResourceCollapseAfterUse") as? Bool ?? false
         if let pinnedDisplayID = defaults.object(forKey: "systemResourceWidgetPinnedDisplayID") as? NSNumber {
             systemResourceWidgetPinnedDisplayID = CGDirectDisplayID(pinnedDisplayID.uint32Value)
         } else {
