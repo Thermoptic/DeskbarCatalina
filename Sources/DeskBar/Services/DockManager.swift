@@ -192,7 +192,9 @@ final class DockManager {
                 executable: "/usr/bin/defaults",
                 arguments: ["write", "NSGlobalDomain", "_HIHideMenuBar", "-bool", hidden ? "true" : "false"]
             )
-            // macOS only notices the change after these two restart.
+            // macOS up to Catalina only notices the change after Finder (and the Dock) restart.
+            // Finder comes back by itself and reopens its windows.
+            _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["Finder"])
             _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["SystemUIServer"])
             _ = try? runProcess(executable: "/usr/bin/killall", arguments: ["Dock"])
             return true
@@ -385,6 +387,7 @@ final class DockManager {
           MENU_HIDDEN=$(/bin/cat "$MENU_STATE_FILE")
           /usr/bin/osascript -e 'tell application "System Events" to set autohide menu bar of dock preferences to '"$MENU_HIDDEN" >/dev/null 2>&1 || true
           /usr/bin/defaults write NSGlobalDomain _HIHideMenuBar -bool "$MENU_HIDDEN"
+          /usr/bin/killall Finder >/dev/null 2>&1 || true
           /usr/bin/killall SystemUIServer >/dev/null 2>&1 || true
           /usr/bin/killall Dock >/dev/null 2>&1 || true
           /bin/rm -f "$MENU_STATE_FILE"
