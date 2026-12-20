@@ -67,19 +67,10 @@ Everything below is new compared with the original DeskBar.
   - All windows of the app side by side.
   - **Peek** (experimental): the window shown in place over a dimmed screen.
   - Media controls for Music and Spotify.
-- **Screen capture widget** (folds in to one camera button, like the system resources):
-  - Capture a selected area, a window or the whole screen, with an optional timer.
-  - Record the screen, with a red button and a running time.
-  - **Copy text from the screen** (OCR) and a **colour picker** that copies HEX or RGB.
-  - A **recent captures box** above the widget: click a picture to copy it to the clipboard, Option-click for its path, drag it into any app, right-click for more.
-  - Settings for the folder, format, timer, pointer, shadow, sound, which buttons to show and how many recent pictures to list.
 - **macOS accent colour for themes**: Yellow Tab, Brushed Metal, Bondi Blue and Aero Glass can use the accent colour from System Preferences (a box under Theme; greyed out for themes that do not support it).
-- **Slider widgets sit together**: System resources, Screen capture, Quick commands and Now playing share one separator line before and after the group, and every button shows a small label above it on hover. They start folded in. An unfolded widget gets a separator line on both sides, and each widget has a setting to fold in again after you press a button. The Settings for each widget are in one box.
 - **Menu bar mode** in General: **Auto-Hide Menu Bar**, next to Dock mode. DeskBar puts it back as it was when it quits.
 - **Hide desktop icons**: a button in General and a shortcut action (for example Start button → Middle click), like "Hide desktop icons" on Windows.
 - **The desktop button has its own Shortcuts section**, with left, middle and right click and the full action list.
-- **Now playing widget**: previous, play/pause and next, with artist and title, for Music, Spotify and music or video in a browser. Folds in to one music-note button that lights up while something plays.
-- **Quick commands widget**: buttons you make yourself. Each has a name, an icon from a set of 44 minimalist drawings, and one of five actions: open an app, file or folder; open a web address; run a shell command; run an AppleScript; or paste a piece of text. Commands that run code ask first. Right-click a button to run, edit, move or remove it, and start from ready-made examples such as Restart Finder, Toggle Dark Mode, Empty Trash and Stay Awake.
 - **Window button style** in Appearance: **Rounded** (a rounded tile with a thin outline), **Rounded Flat** (no outline, and only the active window has a shade; the others light up on hover) or **Straight Flat** (the same, with square corners and a shade that fills the taskbar from top to bottom, like Windows 10).
 - **Icon size** setting for the window buttons, 16–40 pt. The buttons grow with large icons.
 - **Maximized windows stop above the taskbar.** Double-click a title bar or press the green button, and the window fills the screen down to the taskbar, not behind it. This works wherever the Dock is.
@@ -185,7 +176,32 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 - **Desktop button** at the far right, like on Windows.
   - Icon: monitor, stacked windows, a thin strip, or the Apple logo.
   - A click minimizes all windows by default, and a second click brings them back. Its left, middle and right click can each be set to any action in **Shortcuts → Desktop button**.
-- **Slider widgets**: System resources, Screen capture, Quick commands and Now playing. They start folded in, sit together between shared separator lines, and each can fold in again after you press a button.
+- **Slider widgets**: System resources, Screen capture, Quick commands and Now playing. See [Slider widgets](#slider-widgets).
+
+### Slider widgets
+<p align="center">
+  <img src="docs/images/slider-widgets.png" alt="The slider widgets: Screen capture unfolded, with a label above the button under the pointer, and its settings">
+</p>
+<p align="center"><sub>Screen capture unfolded, with the label above the button under the pointer, and its box in Settings → Widgets</sub></p>
+
+Four small widgets sit in the taskbar, left of the app tray. Each one **folds in to a single button** and **unfolds to a row of buttons**, using the arrow at its right end.
+
+**How they work**
+- **Together.** The widgets you have switched on form one group, with one separator line before it and one after it. Nothing is doubled when you turn one on or off.
+- **Folded in at first start.** An unfolded widget gets its own separator line on both sides, so you can see which one is open.
+- **A label above every button.** Hover a button and a small text appears above it that says what it does, such as *Record* or *Capture an area*. This is the same for every slider widget, including future ones.
+- **Fold in after use** (off by default). Each widget has a setting to fold in again as soon as you press one of its buttons, for example after you press *Record*.
+- **One box per widget** in **Settings → Widgets**, with the parts divided by thin lines.
+- Right-click a widget for the same actions as a menu, to open its settings, or to hide it.
+
+**The widgets**
+
+| Widget | What you can do |
+|--------|-----------------|
+| **System resources** | Small bars for memory pressure, CPU, GPU and network speed. Pick the ones you want, and place the widget in the taskbar or the menu bar. Click a bar to open Activity Monitor. Folded in, it is one button that shows the current figures. |
+| **Screen capture** | Capture a selected area, a window or the whole screen, with an optional timer. **Record the screen**, with a red button and a running time. **Copy text from the screen** (OCR). A **colour picker** that copies HEX or RGB. A **recent captures box** above the widget: click a picture to copy it, Option-click for its path, drag it into any app, right-click for more. Settings for the folder, format, timer, pointer, shadow and sound. |
+| **Quick commands** | Buttons you make yourself, each with a name, an icon from a set of 44 minimalist drawings and one of five actions: open an app, file or folder; open a web address; run a shell command; run an AppleScript; or paste a piece of text. Commands that run code ask first. Start from ready-made examples such as Restart Finder, Toggle Dark Mode, Empty Trash and Stay Awake. |
+| **Now playing** | Previous, play/pause and next, with the artist and title. Works with Music, Spotify, and music or video in a browser. Folded in, it is a music-note button that lights up while something plays. It can hide itself when nothing is playing. |
 
 ### Shortcuts
 <p align="center">
