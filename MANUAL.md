@@ -463,6 +463,14 @@ Turn on **Settings → Widgets → Show system resource widget** to add small ba
 
 Tick the ones you want. **Location** places the widget in the **DeskBar taskbar** or in the **Menu Bar**. **Show on** chooses the screen.
 
+The widget can **fold in to one small button** (the arrow at its right end) and out again. When it is folded in, the button sits together with the other slider widgets below, and its label shows the current figures.
+
+### Slider widgets: grouped, with a label above each button
+
+System resources, Screen capture and Quick commands are **slider widgets**: each folds in to a button and expands to a row. Those that are switched on **sit together as one group**: one separator line before the group, none between the widgets, and one after. Turning a widget on or off never leaves a double line.
+
+**Hover over any button** of these widgets and a small label appears **above** it that says what the button does, such as *Record* or *Capture an area*. It follows the same rule for every slider widget, including ones added later.
+
 ### Screen capture
 
 The Screen capture widget sits next to the system resources. Like them, it **folds in to a single camera button** and out again. Click the arrow at its right end to collapse it, and click the camera to expand it.
@@ -708,8 +716,8 @@ Each widget has its own box:
 - **Desktop button**: show, icon and on click
 - **System tray**: Volume, Network, Bluetooth, Battery, Keyboard language and Eject, plus **Turn All Off**
 - **System resources**: show, metrics, location and screen
-- **Screen capture** (four boxes): widget and buttons, capturing, recent captures, text and colours
-- **Quick commands** (two boxes): the widget, and the list of your commands
+- **Screen capture** (one box, four parts divided by thin lines): widget and buttons, capturing, recent captures, text and colours
+- **Quick commands** (one box, two parts): the widget, and the list of your commands
 
 ### Shortcuts
 

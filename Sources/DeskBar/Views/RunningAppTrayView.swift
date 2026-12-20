@@ -15,7 +15,6 @@ final class RunningAppTrayView: NSStackView {
     private let dividerView = TaskbarSeparatorView()
     private let iconsStackView = NSStackView()
     private let overflowButton = NSButton()
-    private let collapsedSystemResourceWidgetView: CollapsedSystemResourceWidgetView
     private let accessibilityService = AccessibilityService()
     private var cancellables = Set<AnyCancellable>()
     private var lastContentSignature: ContentSignature?
@@ -41,11 +40,6 @@ final class RunningAppTrayView: NSStackView {
         self.pinnedAppManager = pinnedAppManager
         self.settings = settings
         self.displayID = displayID
-        self.collapsedSystemResourceWidgetView = CollapsedSystemResourceWidgetView(
-            settings: settings,
-            monitor: systemResourceMonitor,
-            displayID: displayID
-        )
         super.init(frame: .zero)
 
         orientation = .horizontal
@@ -274,7 +268,6 @@ final class RunningAppTrayView: NSStackView {
             hiddenBundleIdentifiers: Set(settings.hiddenTrayApps.keys),
             hidingEnabled: settings.enableTrayIconHiding
         )
-        let showsCollapsedWidget = shouldShowCollapsedSystemResourceWidget
         let signature = ContentSignature(
             applications: applications.map {
                 ContentSignature.Application(
@@ -288,8 +281,7 @@ final class RunningAppTrayView: NSStackView {
             minimizedWindowIDs: minimizedWindows.map(\.id),
             minimizedWindowTitles: minimizedWindows.map(\.title),
             hiddenTrayApps: settings.hiddenTrayApps,
-            enableTrayIconHiding: settings.enableTrayIconHiding,
-            showsCollapsedSystemResourceWidget: showsCollapsedWidget
+            enableTrayIconHiding: settings.enableTrayIconHiding
         )
         guard signature != lastContentSignature else {
             return
@@ -333,10 +325,6 @@ final class RunningAppTrayView: NSStackView {
 
         iconsStackView.addArrangedSubview(overflowButton)
 
-        if showsCollapsedWidget {
-            iconsStackView.insertArrangedSubview(collapsedSystemResourceWidgetView, at: 0)
-        }
-
         visibleApplicationCapacity = normalizedVisibleApplicationCapacity(visibleApplicationCapacity)
         updateOverflowVisibility()
         preferredWidthDidChange?()
@@ -367,9 +355,6 @@ final class RunningAppTrayView: NSStackView {
         let hiddenAppCount = max(0, appCount - visibleAppCount)
 
         var itemCount = 0
-        if shouldShowCollapsedSystemResourceWidget {
-            itemCount += 1
-        }
         // Minimized windows are the only way back to those windows, so they always stay visible
         // rather than being folded into the overflow menu.
         itemCount += currentMinimizedWindows.count
@@ -555,22 +540,6 @@ final class RunningAppTrayView: NSStackView {
         return windowManager.minimizedWindows(on: screen)
     }
 
-    private var shouldShowCollapsedSystemResourceWidget: Bool {
-        guard
-            settings.showsSystemResourceWidgetInTaskbar,
-            settings.systemResourceWidgetCollapsed,
-            settings.hasEnabledSystemResourceMetric
-        else {
-            return false
-        }
-
-        guard let pinnedDisplayID = settings.systemResourceWidgetPinnedDisplayID else {
-            return true
-        }
-
-        return pinnedDisplayID == displayID
-    }
-
 }
 
 private struct ContentSignature: Equatable {
@@ -587,5 +556,4 @@ private struct ContentSignature: Equatable {
     let minimizedWindowTitles: [String]
     let hiddenTrayApps: [String: String]
     let enableTrayIconHiding: Bool
-    let showsCollapsedSystemResourceWidget: Bool
 }

@@ -328,12 +328,16 @@ final class SettingsView: NSView {
                 makeDescriptionLabel("Minimize and hide work as a toggle: click again to bring the windows back. Right-click the button to change what it does.")
             ]),
             makeGroup("System tray", rows: makeSystemTrayRows()),
-            makeGroup("Screen capture: widget", rows: screenCapturePanel.widgetRows),
-            makeGroup("Screen capture: capturing", rows: screenCapturePanel.captureRows),
-            makeGroup("Screen capture: recent captures", rows: screenCapturePanel.recentsRows),
-            makeGroup("Screen capture: text and colours", rows: screenCapturePanel.extraRows),
-            makeGroup("Quick commands: widget", rows: quickCommandPanel.widgetRows),
-            makeGroup("Quick commands: your commands", rows: quickCommandPanel.commandRows),
+            makeSectionedGroup("Screen capture", sections: [
+                (title: "Widget and buttons", rows: screenCapturePanel.widgetRows),
+                (title: "Capturing", rows: screenCapturePanel.captureRows),
+                (title: "Recent captures", rows: screenCapturePanel.recentsRows),
+                (title: "Text and colours", rows: screenCapturePanel.extraRows)
+            ]),
+            makeSectionedGroup("Quick commands", sections: [
+                (title: "Widget", rows: quickCommandPanel.widgetRows),
+                (title: "Your commands", rows: quickCommandPanel.commandRows)
+            ]),
             makeGroup("System resources", rows: [
                 makeCheckboxRow(showSystemResourceWidgetCheckbox),
                 makeLabeledControlRow(label: "Location", control: systemResourceWidgetLocationPopupButton),
@@ -1291,6 +1295,23 @@ final class SettingsView: NSView {
 
     private func makeGroup(_ title: String, rows: [NSView], fillsWidth: Bool = false) -> NSView {
         SettingsGroupBox(title: title, rows: rows, fillsWidth: fillsWidth)
+    }
+
+    /// One box for everything that belongs to one widget: the parts are told apart by a small
+    /// heading and a thin separator line instead of a box each.
+    private func makeSectionedGroup(_ title: String, sections: [(title: String, rows: [NSView])]) -> NSView {
+        var rows: [NSView] = []
+        for (index, section) in sections.enumerated() {
+            if index > 0 {
+                rows.append(SettingsSectionSeparator())
+            }
+            let heading = NSTextField(labelWithString: section.title)
+            heading.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
+            heading.textColor = .secondaryLabelColor
+            rows.append(heading)
+            rows.append(contentsOf: section.rows)
+        }
+        return SettingsGroupBox(title: title, rows: rows)
     }
 
     /// Fixed group boxes on top and one box with a table that takes all the remaining height.
@@ -2589,8 +2610,23 @@ private final class SettingsGroupBox: NSBox {
         }
         stackView.translatesAutoresizingMaskIntoConstraints = false
 
+        // Separator lines between the parts of one widget: more air around them, and they
+        // run across the whole box.
+        for (index, row) in rows.enumerated() where row is SettingsSectionSeparator {
+            if index > 0 {
+                stackView.setCustomSpacing(14, after: rows[index - 1])
+            }
+            stackView.setCustomSpacing(14, after: row)
+        }
+
         let content = NSView()
         content.addSubview(stackView)
+        for row in rows where row is SettingsSectionSeparator {
+            NSLayoutConstraint.activate([
+                row.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+                row.trailingAnchor.constraint(equalTo: content.trailingAnchor)
+            ])
+        }
         NSLayoutConstraint.activate([
             stackView.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             fillsWidth
@@ -2600,6 +2636,21 @@ private final class SettingsGroupBox: NSBox {
             stackView.bottomAnchor.constraint(equalTo: content.bottomAnchor)
         ])
         contentView = content
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+/// Thin line between the parts of a grouped box (see `makeSectionedGroup`).
+private final class SettingsSectionSeparator: NSBox {
+    init() {
+        super.init(frame: .zero)
+        boxType = .separator
+        translatesAutoresizingMaskIntoConstraints = false
+        heightAnchor.constraint(equalToConstant: 1).isActive = true
     }
 
     @available(*, unavailable)

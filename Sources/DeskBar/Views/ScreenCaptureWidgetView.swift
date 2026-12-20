@@ -120,6 +120,15 @@ class CaptureToolButton: NSButton {
 
     private(set) var widthConstraint: NSLayoutConstraint?
 
+    /// The text shown in the hover label above the button. It uses the `toolTip` name so the
+    /// existing call sites keep working, but the native tooltip (which shows below, after a
+    /// long wait) is never set.
+    private var hoverText: String?
+    override var toolTip: String? {
+        get { hoverText }
+        set { hoverText = newValue }
+    }
+
     convenience init(kind: CaptureIconKind, tooltip: String) {
         self.init(image: CaptureIcons.image(kind), tooltip: tooltip)
     }
@@ -198,10 +207,12 @@ class CaptureToolButton: NSButton {
 
     override func mouseEntered(with event: NSEvent) {
         isHovered = true
+        HoverLabel.shared.schedule(text: hoverText, for: self)
     }
 
     override func mouseExited(with event: NSEvent) {
         isHovered = false
+        HoverLabel.shared.cancel(for: self)
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
@@ -224,16 +235,16 @@ final class ScreenCaptureWidgetView: NSView {
     private let service = ScreenCaptureService.shared
     private let stackView = NSStackView()
     private let separatorView = TaskbarSeparatorView()
-    private let expandButton = CaptureToolButton(kind: .camera, tooltip: "Screen capture. Click to expand.")
-    private let selectionButton = CaptureToolButton(kind: .selection, tooltip: "Capture a selected area")
+    private let expandButton = CaptureToolButton(kind: .camera, tooltip: "Screen capture")
+    private let selectionButton = CaptureToolButton(kind: .selection, tooltip: "Capture an area")
     private let windowButton = CaptureToolButton(kind: .window, tooltip: "Capture a window")
-    private let screenButton = CaptureToolButton(kind: .screen, tooltip: "Capture the whole screen")
-    private let recordButton = CaptureToolButton(kind: .record, tooltip: "Record the screen")
+    private let screenButton = CaptureToolButton(kind: .screen, tooltip: "Capture the screen")
+    private let recordButton = CaptureToolButton(kind: .record, tooltip: "Record")
     private let recordingLabel = NSTextField(labelWithString: "0:00")
-    private let textButton = CaptureToolButton(kind: .text, tooltip: "Copy text from the screen (select an area)")
-    private let colorButton = CaptureToolButton(kind: .color, tooltip: "Pick a colour from the screen")
+    private let textButton = CaptureToolButton(kind: .text, tooltip: "Copy text from the screen")
+    private let colorButton = CaptureToolButton(kind: .color, tooltip: "Pick a colour")
     private let recentsButton = CaptureToolButton(kind: .recents, tooltip: "Recent captures")
-    private let collapseButton = CaptureToolButton(kind: .camera, tooltip: "Collapse screen capture widget")
+    private let collapseButton = CaptureToolButton(kind: .camera, tooltip: "Fold in")
     private var widthConstraint: NSLayoutConstraint?
     private var cancellables = Set<AnyCancellable>()
 
@@ -405,7 +416,7 @@ final class ScreenCaptureWidgetView: NSView {
         recordButton.isHidden = !recordVisible
         recordButton.isActiveState = recording
         recordButton.setIcon(recording ? .stop : .record)
-        recordButton.toolTip = recording ? "Stop recording" : "Record the screen"
+        recordButton.toolTip = recording ? "Stop recording" : "Record"
         recordingLabel.isHidden = !(recording && recordVisible)
         textButton.isHidden = collapsedLook || !settings.showText
         colorButton.isHidden = collapsedLook || !settings.showColor
@@ -422,7 +433,7 @@ final class ScreenCaptureWidgetView: NSView {
         guard settings.showWidget else {
             return 0
         }
-        var widths: [CGFloat] = [Self.separatorWidth]
+        var widths: [CGFloat] = showsLeadingSeparator ? [Self.separatorWidth] : []
         let buttons: [NSView] = [
             expandButton, selectionButton, windowButton, screenButton, recordButton,
             textButton, colorButton, recentsButton, collapseButton
@@ -435,6 +446,23 @@ final class ScreenCaptureWidgetView: NSView {
         }
         let spacing = CGFloat(max(widths.count - 1, 0)) * Self.stackSpacing
         return Self.leadingInset + widths.reduce(0, +) + spacing
+    }
+
+
+    // MARK: Group separator
+
+    /// Slider widgets that sit next to each other share ONE separator in front of the group:
+    /// `TaskbarContentView` switches this off for every widget except the first visible one.
+    private var showsLeadingSeparator = true
+
+    func setLeadingSeparatorVisible(_ visible: Bool) {
+        guard showsLeadingSeparator != visible else {
+            return
+        }
+        showsLeadingSeparator = visible
+        separatorView.isHidden = !visible
+        widthConstraint?.constant = contentWidth()
+        invalidateIntrinsicContentSize()
     }
 
     // MARK: Actions

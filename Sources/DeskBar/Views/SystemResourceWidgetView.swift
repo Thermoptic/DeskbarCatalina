@@ -8,6 +8,7 @@ final class SystemResourceWidgetView: NSView {
     private static let metricWidth: CGFloat = 125
     private static let networkWidth: CGFloat = 130
     private static let collapseWidth: CGFloat = 28
+    private static let collapsedButtonWidth: CGFloat = 24
     private static let widgetHeight: CGFloat = 32
     private static let stackSpacing: CGFloat = 8
     private static let leadingInset: CGFloat = 4
@@ -17,6 +18,7 @@ final class SystemResourceWidgetView: NSView {
     private let displayID: CGDirectDisplayID
     private let stackView = NSStackView()
     private let separatorView = TaskbarSeparatorView()
+    private let collapsedView: CollapsedSystemResourceWidgetView
     private let memoryControl = SystemResourceMetricControl(metric: .memory)
     private let cpuControl = SystemResourceMetricControl(metric: .cpu)
     private let gpuControl = SystemResourceMetricControl(metric: .gpu)
@@ -35,6 +37,11 @@ final class SystemResourceWidgetView: NSView {
         self.settings = settings
         self.monitor = monitor
         self.displayID = displayID
+        self.collapsedView = CollapsedSystemResourceWidgetView(
+            settings: settings,
+            monitor: monitor,
+            displayID: displayID
+        )
         super.init(frame: .zero)
 
         translatesAutoresizingMaskIntoConstraints = false
@@ -82,6 +89,7 @@ final class SystemResourceWidgetView: NSView {
 
         separatorView.isLineVisible = settings.showZoneSeparators
         stackView.addArrangedSubview(separatorView)
+        stackView.addArrangedSubview(collapsedView)
         stackView.addArrangedSubview(memoryControl)
         stackView.addArrangedSubview(cpuControl)
         stackView.addArrangedSubview(gpuControl)
@@ -131,7 +139,8 @@ final class SystemResourceWidgetView: NSView {
         button.layer?.cornerRadius = 6
         button.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.12).cgColor
         button.contentTintColor = .secondaryLabelColor
-        button.toolTip = tooltip
+        // The label above the button (HoverLabel) replaces the native tooltip.
+        button.installHoverLabel { tooltip }
 
         if let image = SymbolImage.named(symbolName, accessibilityDescription: tooltip) {
             image.isTemplate = true
@@ -264,13 +273,17 @@ final class SystemResourceWidgetView: NSView {
     }
 
     private func updateMetricVisibility() {
-        memoryControl.isHidden = !settings.showSystemResourceMemoryMetric
-        cpuControl.isHidden = !settings.showSystemResourceCPUMetric
-        gpuControl.isHidden = !settings.showSystemResourceGPUMetric
-        networkControl.isHidden = !settings.showSystemResourceNetworkMetric
+        // Folded in, the widget is one small button (it used to sit in the app tray); the
+        // metrics only show when it is expanded.
+        let collapsed = settings.systemResourceWidgetCollapsed
+        memoryControl.isHidden = collapsed || !settings.showSystemResourceMemoryMetric
+        cpuControl.isHidden = collapsed || !settings.showSystemResourceCPUMetric
+        gpuControl.isHidden = collapsed || !settings.showSystemResourceGPUMetric
+        networkControl.isHidden = collapsed || !settings.showSystemResourceNetworkMetric
+        collapseButton.isHidden = collapsed
+        collapsedView.isHidden = !collapsed
 
         let shouldShow = settings.showsSystemResourceWidgetInTaskbar &&
-            !settings.systemResourceWidgetCollapsed &&
             displayMatchesPin &&
             enabledMetricCount > 0
         isHidden = !shouldShow
@@ -301,23 +314,44 @@ final class SystemResourceWidgetView: NSView {
             return 0
         }
 
-        var widths: [CGFloat] = [Self.separatorWidth]
-        if settings.showSystemResourceMemoryMetric {
-            widths.append(Self.memoryWidth)
+        var widths: [CGFloat] = showsLeadingSeparator ? [Self.separatorWidth] : []
+        if settings.systemResourceWidgetCollapsed {
+            widths.append(Self.collapsedButtonWidth)
+        } else {
+            if settings.showSystemResourceMemoryMetric {
+                widths.append(Self.memoryWidth)
+            }
+            if settings.showSystemResourceCPUMetric {
+                widths.append(Self.metricWidth)
+            }
+            if settings.showSystemResourceGPUMetric {
+                widths.append(Self.metricWidth)
+            }
+            if settings.showSystemResourceNetworkMetric {
+                widths.append(Self.networkWidth)
+            }
+            widths.append(Self.collapseWidth)
         }
-        if settings.showSystemResourceCPUMetric {
-            widths.append(Self.metricWidth)
-        }
-        if settings.showSystemResourceGPUMetric {
-            widths.append(Self.metricWidth)
-        }
-        if settings.showSystemResourceNetworkMetric {
-            widths.append(Self.networkWidth)
-        }
-        widths.append(Self.collapseWidth)
 
         let spacing = CGFloat(max(widths.count - 1, 0)) * Self.stackSpacing
         return Self.leadingInset + widths.reduce(0, +) + spacing
+    }
+
+
+    // MARK: Group separator
+
+    /// Slider widgets that sit next to each other share ONE separator in front of the group:
+    /// `TaskbarContentView` switches this off for every widget except the first visible one.
+    private var showsLeadingSeparator = true
+
+    func setLeadingSeparatorVisible(_ visible: Bool) {
+        guard showsLeadingSeparator != visible else {
+            return
+        }
+        showsLeadingSeparator = visible
+        separatorView.isHidden = !visible
+        widthConstraint?.constant = expandedContentWidth()
+        invalidateIntrinsicContentSize()
     }
 
     private func makeContextMenu() -> NSMenu {
@@ -420,6 +454,7 @@ final class CollapsedSystemResourceWidgetView: NSView {
     private let monitor: SystemResourceMonitor
     private let displayID: CGDirectDisplayID
     private let button = NSButton()
+    private var labelText = "System resources"
     private var cancellables = Set<AnyCancellable>()
 
     init(
@@ -433,6 +468,7 @@ final class CollapsedSystemResourceWidgetView: NSView {
         super.init(frame: .zero)
 
         translatesAutoresizingMaskIntoConstraints = false
+        installHoverLabel { [weak self] in self?.labelText }
         configureButton()
         bindState()
         updateTooltip(with: monitor.snapshot)
@@ -511,8 +547,8 @@ final class CollapsedSystemResourceWidgetView: NSView {
             parts.append("NET \(SystemResourceFormatting.networkValueString(for: snapshot.network))")
         }
 
-        button.toolTip = "System resources: \(parts.joined(separator: "  "))"
-        toolTip = button.toolTip
+        labelText = "System resources: \(parts.joined(separator: "  "))"
+
     }
 
     private func makeContextMenu() -> NSMenu {

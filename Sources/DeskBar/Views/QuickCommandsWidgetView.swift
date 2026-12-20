@@ -29,9 +29,9 @@ final class QuickCommandsWidgetView: NSView {
     private let settings = QuickCommandSettings.shared
     private let stackView = NSStackView()
     private let separatorView = TaskbarSeparatorView()
-    private let expandButton = CaptureToolButton(image: QuickCommandIcons.image(id: "bolt", size: 16), tooltip: "Quick commands. Click to expand.")
+    private let expandButton = CaptureToolButton(image: QuickCommandIcons.image(id: "bolt", size: 16), tooltip: "Quick commands")
     private let addButton = CaptureToolButton(image: QuickCommandIcons.image(id: "plus", size: 16), tooltip: "Add a command")
-    private let collapseButton = CaptureToolButton(kind: .camera, tooltip: "Collapse quick commands")
+    private let collapseButton = CaptureToolButton(kind: .camera, tooltip: "Fold in")
     private var commandButtons: [QuickCommandButton] = []
     private var widthConstraint: NSLayoutConstraint?
     private var cancellables = Set<AnyCancellable>()
@@ -185,7 +185,7 @@ final class QuickCommandsWidgetView: NSView {
         guard settings.showWidget else {
             return 0
         }
-        var widths: [CGFloat] = [Self.separatorWidth]
+        var widths: [CGFloat] = showsLeadingSeparator ? [Self.separatorWidth] : []
         if settings.collapsed {
             widths.append(28)
         } else {
@@ -197,6 +197,23 @@ final class QuickCommandsWidgetView: NSView {
         }
         let spacing = CGFloat(max(widths.count - 1, 0)) * Self.stackSpacing
         return Self.leadingInset + widths.reduce(0, +) + spacing
+    }
+
+
+    // MARK: Group separator
+
+    /// Slider widgets that sit next to each other share ONE separator in front of the group:
+    /// `TaskbarContentView` switches this off for every widget except the first visible one.
+    private var showsLeadingSeparator = true
+
+    func setLeadingSeparatorVisible(_ visible: Bool) {
+        guard showsLeadingSeparator != visible else {
+            return
+        }
+        showsLeadingSeparator = visible
+        separatorView.isHidden = !visible
+        widthConstraint?.constant = contentWidth()
+        invalidateIntrinsicContentSize()
     }
 
     // MARK: Actions

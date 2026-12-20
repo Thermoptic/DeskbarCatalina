@@ -165,10 +165,12 @@ final class TaskbarContentView: NSView {
         installModifierMonitors()
         observePinRequests()
         systemResourceWidgetView.preferredWidthDidChange = { [weak self] in
+            self?.regroupSliderWidgets()
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()
         }
         screenCaptureWidgetView.preferredWidthDidChange = { [weak self] in
+            self?.regroupSliderWidgets()
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()
         }
@@ -176,12 +178,14 @@ final class TaskbarContentView: NSView {
             self?.openSettingsHandler()
         }
         quickCommandsWidgetView.preferredWidthDidChange = { [weak self] in
+            self?.regroupSliderWidgets()
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()
         }
         quickCommandsWidgetView.openSettingsHandler = { [weak self] in
             self?.openSettingsHandler()
         }
+        regroupSliderWidgets()
         sessionManagerWidgetView?.preferredWidthDidChange = { [weak self] in
             self?.schedulePreferredWidthNotification()
             self?.applyResponsiveWidthCapsNowOrSchedule()
@@ -392,6 +396,27 @@ final class TaskbarContentView: NSView {
         settingsItem.target = self
         menu.addItem(settingsItem)
         NSMenu.popUpContextMenu(menu, with: event, for: self)
+    }
+
+    /// Slider widgets (System resources, Screen capture, Quick commands and any future one)
+    /// that are shown at the same time form ONE group: a separator in front of the first, none
+    /// between them, and the zone after the group brings the closing separator. Add a new
+    /// slider widget to this list.
+    private func regroupSliderWidgets() {
+        let sliders: [(view: NSView, setLeadingSeparator: (Bool) -> Void)] = [
+            (systemResourceWidgetView, systemResourceWidgetView.setLeadingSeparatorVisible),
+            (screenCaptureWidgetView, screenCaptureWidgetView.setLeadingSeparatorVisible),
+            (quickCommandsWidgetView, quickCommandsWidgetView.setLeadingSeparatorVisible)
+        ]
+        var isFirstVisible = true
+        for slider in sliders {
+            if slider.view.isHidden {
+                slider.setLeadingSeparator(true)
+            } else {
+                slider.setLeadingSeparator(isFirstVisible)
+                isFirstVisible = false
+            }
+        }
     }
 
     private func shouldOpenSettingsMenu(for event: NSEvent) -> Bool {
