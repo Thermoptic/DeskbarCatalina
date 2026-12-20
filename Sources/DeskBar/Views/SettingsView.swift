@@ -211,10 +211,17 @@ final class SettingsView: NSView {
 
         let generalTab = NSTabViewItem(identifier: "general")
         generalTab.label = "General"
-        generalTab.view = makeFormView(rows: [
-            makeCheckboxRow(startAtLoginCheckbox),
-            makeLabeledControlRow(label: "Dock mode", control: dockModePopupButton),
-            makeSettingsTransferRow()
+        generalTab.view = makeScrollableFormView(rows: [
+            makeGroup("Startup", rows: [
+                makeCheckboxRow(startAtLoginCheckbox)
+            ]),
+            makeGroup("Dock", rows: [
+                makeLabeledControlRow(label: "Dock mode", control: dockModePopupButton)
+            ]),
+            makeGroup("Backup and moving to another Mac", rows: [
+                makeSettingsTransferRow(),
+                makeDescriptionLabel("Export saves all settings, pinned apps and Quick Folders to one file. Import loads such a file and restarts DeskBar.")
+            ])
         ])
 
         hoverDelayPopupButton.addItems(withTitles: TaskbarSettings.hoverDelayChoices.map { Self.hoverDelayTitle($0) })
@@ -269,18 +276,26 @@ final class SettingsView: NSView {
         let behaviorTab = NSTabViewItem(identifier: "behavior")
         behaviorTab.label = "Behavior"
         behaviorTab.view = makeScrollableFormView(rows: [
-            makeLabeledControlRow(label: "Window grouping", control: groupingModePopupButton),
-            makeCheckboxRow(dragReorderCheckbox),
-            makeLabeledControlRow(label: "Click active window", control: activeClickModeControl),
-            makeDescriptionLabel("Sets the left click on window buttons in the Shortcuts tab. Hide works like Cmd-H: no animation, and all windows of that app are hidden. The button stays in the taskbar; click it again to bring the app back."),
-            makeCheckboxRow(flashAttentionIndicatorsCheckbox),
-            makeCheckboxRow(showProgressIndicatorsCheckbox),
-            makeCheckboxRow(enableActivityModeCheckbox),
-            makeCheckboxRow(showOverFullscreenAppsCheckbox),
-            makeCheckboxRow(showOnAllMonitorsCheckbox),
-            makeCheckboxRow(enableWindowSwitcherCheckbox),
-            makeCheckboxRow(enableBareCommandLauncherCheckbox),
-            makeLabeledControlRow(label: "Apps launcher shortcut", control: appsLauncherShortcutPopupButton)
+            makeGroup("Window buttons", rows: [
+                makeLabeledControlRow(label: "Window grouping", control: groupingModePopupButton),
+                makeCheckboxRow(dragReorderCheckbox),
+                makeLabeledControlRow(label: "Click active window", control: activeClickModeControl),
+                makeDescriptionLabel("Sets the left click on window buttons in the Shortcuts tab. Hide works like Cmd-H: no animation, and all windows of that app are hidden. The button stays in the taskbar; click it again to bring the app back.")
+            ]),
+            makeGroup("Indicators", rows: [
+                makeCheckboxRow(flashAttentionIndicatorsCheckbox),
+                makeCheckboxRow(showProgressIndicatorsCheckbox),
+                makeCheckboxRow(enableActivityModeCheckbox)
+            ]),
+            makeGroup("Screens", rows: [
+                makeCheckboxRow(showOverFullscreenAppsCheckbox),
+                makeCheckboxRow(showOnAllMonitorsCheckbox)
+            ]),
+            makeGroup("Switching and launching", rows: [
+                makeCheckboxRow(enableWindowSwitcherCheckbox),
+                makeCheckboxRow(enableBareCommandLauncherCheckbox),
+                makeLabeledControlRow(label: "Apps launcher shortcut", control: appsLauncherShortcutPopupButton)
+            ])
         ])
 
         let widgetsTab = NSTabViewItem(identifier: "widgets")
@@ -324,13 +339,15 @@ final class SettingsView: NSView {
 
         let pluginsTab = NSTabViewItem(identifier: "plugins")
         pluginsTab.label = "Plugins"
-        pluginsTab.view = makeFormView(rows: [
-            makeCheckboxRow(enableSessionManagerPluginCheckbox),
-            makeCheckboxRow(showSessionManagerAgentTitlesCheckbox),
-            makeCheckboxRow(showSessionManagerActivityIndicatorsCheckbox),
-            makeCheckboxRow(animateSessionManagerActivityCheckbox),
-            makeCheckboxRow(enableSessionManagerTerminalActionsCheckbox),
-            makeCheckboxRow(showSessionManagerActionButtonCheckbox)
+        pluginsTab.view = makeScrollableFormView(rows: [
+            makeGroup("Session Manager", rows: [
+                makeCheckboxRow(enableSessionManagerPluginCheckbox),
+                makeCheckboxRow(showSessionManagerAgentTitlesCheckbox),
+                makeCheckboxRow(showSessionManagerActivityIndicatorsCheckbox),
+                makeCheckboxRow(animateSessionManagerActivityCheckbox),
+                makeCheckboxRow(enableSessionManagerTerminalActionsCheckbox),
+                makeCheckboxRow(showSessionManagerActionButtonCheckbox)
+            ])
         ])
 
         let shortcutsTab = NSTabViewItem(identifier: "shortcuts")
@@ -347,12 +364,12 @@ final class SettingsView: NSView {
 
         let trayTab = NSTabViewItem(identifier: "tray")
         trayTab.label = "Tray"
-        let trayDescription = NSTextField(wrappingLabelWithString: "Right-click an app icon and choose Hide from Tray. Hidden apps keep running, and their window buttons and minimized windows remain available. Disabling this option shows the icons again without forgetting your choices.")
-        trayDescription.textColor = .secondaryLabelColor
-        trayTab.view = makeFormView(rows: [
-            makeCheckboxRow(enableTrayIconHidingCheckbox),
-            trayDescription,
-            makeButtonRow(showAllHiddenTrayAppsButton)
+        trayTab.view = makeScrollableFormView(rows: [
+            makeGroup("Hide apps from the tray", rows: [
+                makeCheckboxRow(enableTrayIconHidingCheckbox),
+                makeDescriptionLabel("Right-click an app icon and choose Hide from Tray. Hidden apps keep running, and their window buttons and minimized windows remain available. Disabling this option shows the icons again without forgetting your choices."),
+                makeButtonRow(showAllHiddenTrayAppsButton)
+            ])
         ])
 
         // WinDock: the Plugins tab (Session Manager) is not shown.
@@ -1264,8 +1281,29 @@ final class SettingsView: NSView {
         systemTrayToggleAllButton.title = anyOn ? "Turn All Off" : "Turn All On"
     }
 
-    private func makeGroup(_ title: String, rows: [NSView]) -> NSView {
-        SettingsGroupBox(title: title, rows: rows)
+    private func makeGroup(_ title: String, rows: [NSView], fillsWidth: Bool = false) -> NSView {
+        SettingsGroupBox(title: title, rows: rows, fillsWidth: fillsWidth)
+    }
+
+    /// Fixed group boxes on top and one box with a table that takes all the remaining height.
+    private func makeTableTab(groups: [NSView], tableGroup: NSView) -> NSView {
+        let container = NSView()
+        let stackView = NSStackView(views: groups + [tableGroup])
+        stackView.orientation = .vertical
+        stackView.alignment = .leading
+        stackView.distribution = .fill
+        stackView.spacing = 12
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        tableGroup.setContentHuggingPriority(NSLayoutConstraint.Priority(rawValue: 1), for: .vertical)
+        container.addSubview(stackView)
+        stretchGroupBoxes(in: stackView)
+        NSLayoutConstraint.activate([
+            stackView.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
+            stackView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
+            stackView.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
+            stackView.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -20)
+        ])
+        return container
     }
 
     /// Group boxes fill the form's width; other rows keep their natural width.
@@ -1326,7 +1364,7 @@ final class SettingsView: NSView {
         exportButton.toolTip = "Save all DeskBar settings, pinned apps and Quick Folders to a file"
         importButton.toolTip = "Load settings from a file exported on this or another Mac"
         let label = NSTextField(labelWithString: "Settings file")
-        label.alignment = .right
+        label.alignment = .left
         label.widthAnchor.constraint(equalToConstant: 160).isActive = true
         let row = NSStackView(views: [label, exportButton, importButton])
         row.orientation = .horizontal
@@ -1360,14 +1398,12 @@ final class SettingsView: NSView {
     }
 
     private func makeLauncherView() -> NSView {
-        let container = NSView()
-        showDownloadsStackCheckbox.translatesAutoresizingMaskIntoConstraints = false
         showDownloadsStackCheckbox.target = self
         showDownloadsStackCheckbox.action = #selector(showDownloadsStackChanged(_:))
         showDownloadsStackCheckbox.state = settings.showDownloadsStack ? .on : .off
-        container.addSubview(showDownloadsStackCheckbox)
 
-        let quickFoldersLabel = NSTextField(labelWithString: "Quick Folders:")
+        let quickFoldersLabel = NSTextField(labelWithString: "Quick Folders")
+        quickFoldersLabel.widthAnchor.constraint(equalToConstant: 160).isActive = true
         quickFoldersPopup.translatesAutoresizingMaskIntoConstraints = false
         quickFoldersPopup.widthAnchor.constraint(equalToConstant: 170).isActive = true
         addQuickFolderButton.target = self
@@ -1380,44 +1416,29 @@ final class SettingsView: NSView {
         quickFoldersRow.orientation = .horizontal
         quickFoldersRow.alignment = .centerY
         quickFoldersRow.spacing = 8
-        quickFoldersRow.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(quickFoldersRow)
         reloadQuickFoldersPopup()
 
-        let pinnedLabel = NSTextField(labelWithString: "Pinned apps (right-click an app in the taskbar and choose Pin to Launcher):")
-        pinnedLabel.textColor = .secondaryLabelColor
-        pinnedLabel.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(pinnedLabel)
-
+        removePinnedAppButton.isEnabled = false
         let buttonRow = NSStackView(views: [removePinnedAppButton])
         buttonRow.orientation = .horizontal
         buttonRow.alignment = .centerY
-        buttonRow.distribution = .gravityAreas
-        buttonRow.translatesAutoresizingMaskIntoConstraints = false
 
-        removePinnedAppButton.isEnabled = false
+        launcherScrollView.setContentHuggingPriority(NSLayoutConstraint.Priority(rawValue: 1), for: .vertical)
+        launcherScrollView.heightAnchor.constraint(greaterThanOrEqualToConstant: 140).isActive = true
 
-        container.addSubview(launcherScrollView)
-        container.addSubview(buttonRow)
-
-        NSLayoutConstraint.activate([
-            launcherScrollView.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
-            launcherScrollView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
-            showDownloadsStackCheckbox.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
-            showDownloadsStackCheckbox.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
-            quickFoldersRow.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
-            quickFoldersRow.topAnchor.constraint(equalTo: showDownloadsStackCheckbox.bottomAnchor, constant: 14),
-            pinnedLabel.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
-            pinnedLabel.topAnchor.constraint(equalTo: quickFoldersRow.bottomAnchor, constant: 18),
-            launcherScrollView.topAnchor.constraint(equalTo: pinnedLabel.bottomAnchor, constant: 8),
-            launcherScrollView.bottomAnchor.constraint(equalTo: buttonRow.topAnchor, constant: -12),
-            launcherScrollView.heightAnchor.constraint(greaterThanOrEqualToConstant: 180),
-
-            buttonRow.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
-            buttonRow.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -20)
-        ])
-
-        return container
+        return makeTableTab(
+            groups: [
+                makeGroup("Downloads and folders", rows: [
+                    makeCheckboxRow(showDownloadsStackCheckbox),
+                    quickFoldersRow
+                ])
+            ],
+            tableGroup: makeGroup("Pinned apps", rows: [
+                makeDescriptionLabel("Right-click an app in the taskbar and choose Pin to Launcher."),
+                launcherScrollView,
+                buttonRow
+            ], fillsWidth: true)
+        )
     }
 
     @objc
@@ -1499,49 +1520,26 @@ final class SettingsView: NSView {
     }
 
     private func makeBlacklistView() -> NSView {
-        let container = NSView()
-        let descriptionLabel = NSTextField(labelWithString: "Hidden apps are excluded from the taskbar.")
-        descriptionLabel.textColor = .secondaryLabelColor
-        descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
-
-        let buttonRow = NSStackView()
+        removeBlacklistButton.isEnabled = false
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        let buttonRow = NSStackView(views: [removeBlacklistButton, spacer, addBlacklistButton])
         buttonRow.orientation = .horizontal
         buttonRow.alignment = .centerY
+        buttonRow.distribution = .fill
         buttonRow.spacing = 8
-        buttonRow.translatesAutoresizingMaskIntoConstraints = false
-        buttonRow.addArrangedSubview(removeBlacklistButton)
 
-        let spacer = NSView()
-        spacer.translatesAutoresizingMaskIntoConstraints = false
-        buttonRow.addArrangedSubview(spacer)
-        spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        spacer.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        blacklistScrollView.setContentHuggingPriority(NSLayoutConstraint.Priority(rawValue: 1), for: .vertical)
+        blacklistScrollView.heightAnchor.constraint(greaterThanOrEqualToConstant: 160).isActive = true
 
-        buttonRow.addArrangedSubview(addBlacklistButton)
-
-        removeBlacklistButton.isEnabled = false
-
-        container.addSubview(descriptionLabel)
-        container.addSubview(blacklistScrollView)
-        container.addSubview(buttonRow)
-
-        NSLayoutConstraint.activate([
-            descriptionLabel.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
-            descriptionLabel.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
-            descriptionLabel.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
-
-            blacklistScrollView.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
-            blacklistScrollView.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
-            blacklistScrollView.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 12),
-            blacklistScrollView.bottomAnchor.constraint(equalTo: buttonRow.topAnchor, constant: -12),
-            blacklistScrollView.heightAnchor.constraint(greaterThanOrEqualToConstant: 240),
-
-            buttonRow.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
-            buttonRow.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
-            buttonRow.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -20)
-        ])
-
-        return container
+        return makeTableTab(
+            groups: [],
+            tableGroup: makeGroup("Hidden apps", rows: [
+                makeDescriptionLabel("Hidden apps are excluded from the taskbar."),
+                blacklistScrollView,
+                buttonRow
+            ], fillsWidth: true)
+        )
     }
 
     private func makePlaceholderView(text: String) -> NSView {
@@ -2553,7 +2551,7 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
 /// WinDock: a rounded box with a light background that groups related settings
 /// (one per widget / click target). Stretched to the form's width.
 private final class SettingsGroupBox: NSBox {
-    init(title: String, rows: [NSView]) {
+    init(title: String, rows: [NSView], fillsWidth: Bool = false) {
         super.init(frame: .zero)
         boxType = .custom
         titlePosition = .noTitle
@@ -2578,13 +2576,18 @@ private final class SettingsGroupBox: NSBox {
         stackView.distribution = .fill
         stackView.spacing = 10
         stackView.setCustomSpacing(12, after: titleLabel)
+        if fillsWidth {
+            stackView.alignment = .width
+        }
         stackView.translatesAutoresizingMaskIntoConstraints = false
 
         let content = NSView()
         content.addSubview(stackView)
         NSLayoutConstraint.activate([
             stackView.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-            stackView.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor),
+            fillsWidth
+                ? stackView.trailingAnchor.constraint(equalTo: content.trailingAnchor)
+                : stackView.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor),
             stackView.topAnchor.constraint(equalTo: content.topAnchor),
             stackView.bottomAnchor.constraint(equalTo: content.bottomAnchor)
         ])
