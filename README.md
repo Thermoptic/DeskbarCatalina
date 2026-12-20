@@ -22,7 +22,7 @@ This edition is made for people who run Catalina on Macs that Apple no longer su
 
 ## Download
 
-**[⬇ Download DeskBar - Catalina Edition v0.4.0 (.zip, 2 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.4.0.zip)**
+**[⬇ Download DeskBar - Catalina Edition v0.5.0 (.zip, 2.4 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.5.0.zip)**
 
 1. Unzip it and move **DeskBar.app** to your Applications folder.
 2. **The first time, right-click DeskBar.app and choose Open**, then click **Open** in the dialog. The app is signed with a local certificate, not by Apple, so Gatekeeper blocks a normal double-click the first time.
@@ -34,7 +34,7 @@ If macOS still refuses to open it, run this once in Terminal:
 xattr -dr com.apple.quarantine /Applications/DeskBar.app
 ```
 
-The zip is v0.4.0. Newer features (see [What's new](#whats-new)) are in the source: build it yourself to get them. The **[user manual](MANUAL.md)** explains every feature and setting. Older builds are in the [releases](releases) folder. See [What's new](#whats-new) for the changes in each version. You can also build it yourself, see [Install](#install-build-from-source).
+The **[user manual](MANUAL.md)** explains every feature and setting. Older builds are in the [releases](releases) folder. See [What's new](#whats-new) for the changes in each version. You can also build it yourself, see [Install](#install-build-from-source).
 
 ## Requirements
 
@@ -232,7 +232,7 @@ Four small widgets sit in the taskbar, left of the app tray. Each one **folds in
 
 ## What's new
 
-### Newer than the v0.4.0 download (in the source, not yet in a zip)
+### v0.5.0
 - **Slider widgets:** Screen capture, Quick commands and Now playing, plus System resources, grouped between shared separators, folded in by default, with a label above each button and a setting to fold in after use.
 - **macOS accent colour** for Yellow Tab, Brushed Metal, Bondi Blue and Aero Glass.
 - **Menu bar mode** (Auto-Hide Menu Bar) and **Hide / show desktop icons**, in General and as a shortcut action.
@@ -240,7 +240,6 @@ Four small widgets sit in the taskbar, left of the app tray. Each one **folds in
 - **App Tray tab:** switch the whole app tray off, pick the apps from a searchable list, and set the clicks on its icons in Shortcuts.
 - **Size presets, window button styles, Hover settings, About window** and one box per widget in Settings.
 - Updated [manual](MANUAL.md).
-- To get these now, build from source (see [Install](#install-build-from-source)).
 
 ### v0.4.0
 - **Five new themes:** Brushed Metal (Mac OS X Tiger), Yellow Tab (BeOS), Aero Glass (Windows 7), and two iMac G3 themes, Bondi Blue and Bondi Crystal. There are now 8 themes in all.
