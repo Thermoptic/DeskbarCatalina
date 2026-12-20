@@ -250,10 +250,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         quitItem.target = self
         menu.addItem(quitItem)
+        menu.addItem(.separator())
+
+        // WinDock: version, build date and credits.
+        let aboutItem = NSMenuItem(
+            title: "About DeskBar…",
+            action: #selector(showAbout(_:)),
+            keyEquivalent: ""
+        )
+        aboutItem.target = self
+        menu.addItem(aboutItem)
 
         statusItem.menu = menu
         self.statusItem = statusItem
         updateRestoreWindowsMenuItem()
+    }
+
+    @objc
+    private func showAbout(_ sender: Any?) {
+        AboutWindowController.shared.show()
     }
 
     private func configureObservers(

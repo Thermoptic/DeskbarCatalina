@@ -14,6 +14,8 @@
     <string>APPL</string>
     <key>CFBundleVersion</key>
     <string>0.4.0</string>
+    <key>DeskBarBuildDate</key>
+    <string>__BUILD_DATE__</string>
     <key>CFBundleShortVersionString</key>
     <string>0.4.0</string>
     <key>LSMinimumSystemVersion</key>

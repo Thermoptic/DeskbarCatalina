@@ -263,7 +263,7 @@ There is a step-by-step guide in Swedish, including troubleshooting, in [CATALIN
 
 1. **Accessibility permission.** An amber banner appears. Click it, then add DeskBar under System Preferences → Security & Privacy → Privacy → Accessibility.
 2. **Screen Recording permission** (optional, for hover thumbnails). Add DeskBar under System Preferences → Security & Privacy → Privacy → Screen Recording.
-3. **The DeskBar hexagon** in the menu bar opens Settings, or quits DeskBar.
+3. **The DeskBar hexagon** in the menu bar opens Settings, quits DeskBar, or shows **About DeskBar…** (version, build date and credits).
 
 If you need to start over with the permissions:
 

@@ -66,7 +66,7 @@ if [ -f "Resources/AppIcon.icns" ]; then
 fi
 
 # Generate Info.plist from template
-sed "s|__EXECUTABLE__|$APP_NAME|g" Info.plist.template > "$CONTENTS_DIR/Info.plist"
+sed -e "s|__EXECUTABLE__|$APP_NAME|g" -e "s|__BUILD_DATE__|$(date +%Y-%m-%d)|g" Info.plist.template > "$CONTENTS_DIR/Info.plist"
 
 # Codesign. The identifier is pinned explicitly so the designated requirement
 # does not quietly follow a change to CFBundleIdentifier.

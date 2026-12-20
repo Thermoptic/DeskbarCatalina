@@ -77,7 +77,7 @@ Turn on **Settings → General → Start at login**.
 
 ### Opening Settings
 
-Click the **DeskBar hexagon** in the menu bar and choose **Settings…**. The same menu has **Quit DeskBar**. You can also right-click the empty taskbar area, or set a mouse shortcut to **Open DeskBar Settings**.
+Click the **DeskBar hexagon** in the menu bar and choose **Settings…**. The same menu has **Quit** and, at the bottom, **About DeskBar…**, which shows the version, the build date and links to this edition and to the original DeskBar. You can also right-click the empty taskbar area, or set a mouse shortcut to **Open DeskBar Settings**.
 
 ---
 
