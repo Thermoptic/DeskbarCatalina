@@ -192,7 +192,7 @@ final class HoverPreviewController: NSObject, NSPopoverDelegate {
 
     private func refreshStats() {
         for row in statsRows {
-            row.updateStats(sampler.sample(pid: row.window.pid))
+            row.updateStats(sampler.sample(pid: row.info.pid))
         }
     }
 
@@ -291,14 +291,14 @@ private final class HoverRootView: NSView {
 /// A clickable area that lights up under the pointer, activates its window on click and,
 /// with Peek on, shows the window in place after resting on it.
 fileprivate class HoverItemView: NSView {
-    let window: WindowInfo
+    let info: WindowInfo
     let actions: HoverWindowActions
     weak var controller: HoverPreviewController?
     private let peeks: Bool
     private var peekWorkItem: DispatchWorkItem?
 
-    init(window: WindowInfo, peeks: Bool, actions: HoverWindowActions, controller: HoverPreviewController) {
-        self.window = window
+    init(info: WindowInfo, peeks: Bool, actions: HoverWindowActions, controller: HoverPreviewController) {
+        self.info = info
         self.peeks = peeks
         self.actions = actions
         self.controller = controller
@@ -325,7 +325,7 @@ fileprivate class HoverItemView: NSView {
 
     override func mouseEntered(with event: NSEvent) {
         layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.10).cgColor
-        guard peeks, let windowID = window.cgWindowID, windowID != 0, !window.isMinimized else {
+        guard peeks, let windowID = info.cgWindowID, windowID != 0, !info.isMinimized else {
             return
         }
         let workItem = DispatchWorkItem {
@@ -356,7 +356,7 @@ fileprivate class HoverItemView: NSView {
             return
         }
         controller?.close()
-        actions.activate(window)
+        actions.activate(info)
     }
 
     static func label(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular, color: NSColor = .labelColor) -> NSTextField {
@@ -389,7 +389,7 @@ private final class HoverPreviewTile: HoverItemView {
     private let imageView = NSImageView()
 
     init(window: WindowInfo, size: CGFloat, showsButtons: Bool, peeks: Bool, actions: HoverWindowActions, controller: HoverPreviewController) {
-        super.init(window: window, peeks: peeks, actions: actions, controller: controller)
+        super.init(info: window, peeks: peeks, actions: actions, controller: controller)
 
         let icon = Self.iconView(window.icon, size: 16)
         let title = Self.label(Self.displayTitle(window), size: 11)
@@ -404,14 +404,14 @@ private final class HoverPreviewTile: HoverItemView {
                     return
                 }
                 self.controller?.close()
-                self.actions.minimize(self.window)
+                self.actions.minimize(self.info)
             })
             headerViews.append(HoverSmallButton(symbol: "✕", toolTip: "Close window", isDestructive: true) { [weak self] in
                 guard let self = self else {
                     return
                 }
                 self.controller?.close()
-                self.actions.close(self.window)
+                self.actions.close(self.info)
             })
         }
         let header = NSStackView(views: headerViews)
@@ -482,7 +482,7 @@ fileprivate final class HoverInfoRow: HoverItemView {
     private let statsLabel = HoverItemView.label("", size: 11, color: .secondaryLabelColor)
 
     init(window: WindowInfo, peeks: Bool, actions: HoverWindowActions, controller: HoverPreviewController) {
-        super.init(window: window, peeks: peeks, actions: actions, controller: controller)
+        super.init(info: window, peeks: peeks, actions: actions, controller: controller)
 
         let icon = Self.iconView(window.icon, size: 32)
         let title = NSTextField(wrappingLabelWithString: Self.displayTitle(window))
@@ -540,7 +540,7 @@ fileprivate final class HoverInfoRow: HoverItemView {
 
 private final class HoverTitleRow: HoverItemView {
     init(window: WindowInfo, peeks: Bool, actions: HoverWindowActions, controller: HoverPreviewController) {
-        super.init(window: window, peeks: peeks, actions: actions, controller: controller)
+        super.init(info: window, peeks: peeks, actions: actions, controller: controller)
         let icon = Self.iconView(window.icon, size: 16)
         let title = NSTextField(wrappingLabelWithString: Self.displayTitle(window))
         title.font = NSFont.systemFont(ofSize: 12)
