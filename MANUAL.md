@@ -585,6 +585,16 @@ Choose these in **Settings → Appearance**. Any theme works with any layout.
 | **Bondi Blue** | iMac G3 (1998) | Translucent teal plastic with fine ribs, light text and icons, and a deep-blue candy gel for the active window |
 | **Bondi Crystal** | iMac G3 without colour | Frosted, clear ribbed plastic with an ice-gel active window |
 
+**The macOS accent colour.** Under **Theme** there is a box, **Use the macOS accent colour**. It follows the colour you chose in *System Preferences → General → Accent colour* (blue, purple, pink, red, orange, yellow, green or graphite) and changes when you change it there. It is set for each theme on its own, and it is greyed out for themes that have their own fixed colours.
+
+| Theme | What the accent colour does |
+|-------|-----------------------------|
+| **Yellow Tab** | The active window's tab gets the accent colour instead of yellow. Yellow accent gives the original look. |
+| **Brushed Metal** | The Aqua-blue active window takes the accent colour. |
+| **Bondi Blue** | The whole plastic takes the colour, like the iMac G3 flavours: blue is blueberry, red strawberry, green lime, purple grape, orange tangerine and graphite is a grey iMac. |
+
+The text on a light accent colour (such as yellow) turns dark so it stays readable.
+
 ### Layouts
 
 | Layout | What it does |

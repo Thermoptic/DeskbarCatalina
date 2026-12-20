@@ -828,7 +828,7 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private func bindSettings() {
-        settings.$themeStyle
+        settings.themeAppearanceChanges
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.updateBackgroundColor()

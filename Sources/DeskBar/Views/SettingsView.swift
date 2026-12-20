@@ -36,6 +36,7 @@ final class SettingsView: NSView {
     private let taskbarHeightSlider = NSSlider(value: 40, minValue: 32, maxValue: 60, target: nil, action: nil)
     private let layoutModePopupButton = NSPopUpButton()
     private let themeStylePopupButton = NSPopUpButton()
+    private let useAccentColorCheckbox = NSButton(checkboxWithTitle: "Use the macOS accent colour", target: nil, action: nil)
     private let taskButtonStylePopupButton = NSPopUpButton()
     // WinDock: Hover settings (in Appearance).
     private let hoverEnabledCheckbox = NSButton(checkboxWithTitle: "Show a window when the pointer rests on a window button", target: nil, action: nil)
@@ -240,6 +241,8 @@ final class SettingsView: NSView {
         appearanceTab.view = makeScrollableFormView(rows: [
             makeGroup("Look", rows: [
                 makeLabeledControlRow(label: "Theme", control: themeStylePopupButton),
+                makeCheckboxRow(useAccentColorCheckbox),
+                makeDescriptionLabel("Paints the active window with the accent colour from System Preferences > General (Yellow Tab and Brushed Metal), or tints the whole plastic (Bondi Blue). Greyed out when the theme has its own fixed colours."),
                 makeLabeledControlRow(label: "Window buttons", control: taskButtonStylePopupButton),
                 makeLabeledControlRow(label: "DeskBar layout", control: layoutModePopupButton)
             ]),
@@ -526,6 +529,8 @@ final class SettingsView: NSView {
 
         layoutModePopupButton.target = self
         layoutModePopupButton.action = #selector(layoutModeChanged(_:))
+        useAccentColorCheckbox.target = self
+        useAccentColorCheckbox.action = #selector(useAccentColorChanged(_:))
         themeStylePopupButton.target = self
         themeStylePopupButton.action = #selector(themeStyleChanged(_:))
         taskButtonStylePopupButton.target = self
@@ -850,6 +855,17 @@ final class SettingsView: NSView {
                     return
                 }
                 self?.startButtonActionPopupButton.selectItem(at: index)
+            }
+            .store(in: &cancellables)
+
+        settings.themeAppearanceChanges
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self = self else {
+                    return
+                }
+                self.useAccentColorCheckbox.isEnabled = self.settings.themeSupportsAccent
+                self.useAccentColorCheckbox.state = self.settings.usesAccentColor ? .on : .off
             }
             .store(in: &cancellables)
 
@@ -2183,6 +2199,11 @@ final class SettingsView: NSView {
             return
         }
         settings.taskButtonStyle = styles[sender.indexOfSelectedItem]
+    }
+
+    @objc
+    private func useAccentColorChanged(_ sender: NSButton) {
+        settings.setUsesAccentColor(sender.state == .on)
     }
 
     @objc

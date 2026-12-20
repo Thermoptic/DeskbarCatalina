@@ -181,7 +181,7 @@ final class TaskbarPanel: NSPanel {
             .store(in: &cancellables)
 
         applyTheme()
-        settings.$themeStyle
+        settings.themeAppearanceChanges
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.applyTheme()

@@ -73,6 +73,7 @@ Everything below is new compared with the original DeskBar.
   - **Copy text from the screen** (OCR) and a **colour picker** that copies HEX or RGB.
   - A **recent captures box** above the widget: click a picture to copy it to the clipboard, Option-click for its path, drag it into any app, right-click for more.
   - Settings for the folder, format, timer, pointer, shadow, sound, which buttons to show and how many recent pictures to list.
+- **macOS accent colour for themes**: Yellow Tab, Brushed Metal and Bondi Blue can use the accent colour from System Preferences (a box under Theme; greyed out for themes that do not support it).
 - **Slider widgets sit together**: System resources, Screen capture and Quick commands share one separator line before and after the group, and every button shows a small label above it on hover. The Settings for each widget are in one box.
 - **Now playing widget**: previous, play/pause and next, with artist and title, for Music, Spotify and music or video in a browser. Folds in to one music-note button that lights up while something plays.
 - **Quick commands widget**: buttons you make yourself. Each has a name, an icon from a set of 44 minimalist drawings, and one of five actions: open an app, file or folder; open a web address; run a shell command; run an AppleScript; or paste a piece of text. Commands that run code ask first. Right-click a button to run, edit, move or remove it, and start from ready-made examples such as Restart Finder, Toggle Dark Mode, Empty Trash and Stay Awake.

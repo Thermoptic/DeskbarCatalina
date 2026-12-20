@@ -4,6 +4,56 @@ import QuartzCore
 /// WinDock look. Every colour and material the themes use lives here, so the look
 /// can be tweaked in one place.
 enum TaskbarTheme {
+    // MARK: macOS accent colour
+
+    /// The macOS accent colour (System Preferences > General) while the current theme is set
+    /// to use it; nil = the theme's own colours. `TaskbarSettings` keeps this up to date.
+    static var accentOverride: NSColor?
+
+    /// Themes that can take the accent colour: those with a coloured active window.
+    static func supportsAccent(_ style: TaskbarThemeStyle) -> Bool {
+        switch style {
+        case .yellowTab, .brushedMetal, .bondiBlue:
+            return true
+        case .lightGlass, .macOSGray, .darkGlass, .aeroGlass, .bondiCrystal:
+            return false
+        }
+    }
+
+    private static func hsb(of color: NSColor) -> (h: CGFloat, s: CGFloat, b: CGFloat)? {
+        guard let rgb = color.usingColorSpace(.sRGB) else {
+            return nil
+        }
+        var hue: CGFloat = 0
+        var saturation: CGFloat = 0
+        var brightness: CGFloat = 0
+        var alpha: CGFloat = 0
+        rgb.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+        return (hue, saturation, brightness)
+    }
+
+    /// The same hue, with saturation and brightness scaled.
+    static func shade(of color: NSColor, saturation: CGFloat = 1, brightness: CGFloat) -> NSColor {
+        guard let parts = hsb(of: color) else {
+            return color
+        }
+        return NSColor(
+            calibratedHue: parts.h,
+            saturation: min(1, parts.s * saturation),
+            brightness: min(1, parts.b * brightness),
+            alpha: 1
+        )
+    }
+
+    /// Dark text on a light colour, white text on a dark one.
+    static func contrastingTitle(on color: NSColor) -> NSColor {
+        guard let rgb = color.usingColorSpace(.sRGB) else {
+            return .white
+        }
+        let luminance = 0.299 * rgb.redComponent + 0.587 * rgb.greenComponent + 0.114 * rgb.blueComponent
+        return luminance > 0.62 ? NSColor(calibratedWhite: 0.12, alpha: 1) : .white
+    }
+
     // MARK: Taskbar background
 
     static func backgroundMaterial(for style: TaskbarThemeStyle) -> NSVisualEffectView.Material {
@@ -112,7 +162,7 @@ enum TaskbarTheme {
         case .aeroGlass:
             return NSColor(calibratedRed: 0.02, green: 0.06, blue: 0.10, alpha: 0.75)
         case .bondiBlue:
-            return NSColor(calibratedRed: 0.0, green: 0.33, blue: 0.41, alpha: 1)
+            return Bondi.outline
         case .bondiCrystal:
             return NSColor(calibratedRed: 0.45, green: 0.52, blue: 0.58, alpha: 0.55)
         }
@@ -205,8 +255,8 @@ enum TaskbarTheme {
             // Light text and icons on the teal plastic: a deep-blue candy gel for the active
             // window, clear white glass for the others.
             if isActive {
-                let stops = [NSColor(calibratedRed: 0.42, green: 0.80, blue: 0.88, alpha: 1), Bondi.base, Bondi.dark, Bondi.base]
-                return (gelPattern(stops, height: height), NSColor(calibratedRed: 0.0, green: 0.27, blue: 0.34, alpha: 1))
+                let stops = [Bondi.glow, Bondi.base, Bondi.dark, Bondi.base]
+                return (gelPattern(stops, height: height), Bondi.deepBorder)
             }
             if needsAttention {
                 return (NSColor(calibratedRed: 0.95, green: 0.55, blue: 0.15, alpha: 0.85), NSColor(white: 1, alpha: 0.40))
@@ -232,6 +282,9 @@ enum TaskbarTheme {
         case .brushedMetal:
             // Metal pills; the active window is Aqua blue gel.
             if isActive {
+                if let accent = accentOverride {
+                    return (accent, shade(of: accent, brightness: 0.72))
+                }
                 return (NSColor(calibratedRed: 0.24, green: 0.55, blue: 0.95, alpha: 1),
                         NSColor(calibratedRed: 0.12, green: 0.37, blue: 0.75, alpha: 1))
             }
@@ -242,6 +295,9 @@ enum TaskbarTheme {
         case .yellowTab:
             // Square grey tabs; the active window is the yellow tab.
             if isActive {
+                if let accent = accentOverride {
+                    return (accent, shade(of: accent, brightness: 0.55))
+                }
                 return (NSColor(calibratedRed: 1.0, green: 0.80, blue: 0.0, alpha: 1),
                         NSColor(calibratedRed: 0.54, green: 0.43, blue: 0.0, alpha: 1))
             }
@@ -274,10 +330,16 @@ enum TaskbarTheme {
             return darkTitleColor(isDimmed: isDimmed)
         case .brushedMetal:
             if isActive && !isDimmed {
+                if let accent = accentOverride {
+                    return contrastingTitle(on: accent)
+                }
                 return .white
             }
             return NSColor(calibratedWhite: isDimmed ? 0.40 : 0.13, alpha: 1)
         case .yellowTab:
+            if isActive && !isDimmed, let accent = accentOverride {
+                return contrastingTitle(on: accent)
+            }
             return NSColor(calibratedWhite: isDimmed ? 0.42 : 0.12, alpha: 1)
         case .bondiBlue:
             return darkTitleColor(isDimmed: isDimmed)
@@ -315,10 +377,51 @@ enum TaskbarTheme {
     }
 
     /// Bondi Blue palette.
+    /// With the macOS accent colour switched on, the whole plastic takes its hue (like the
+    /// iMac G3 flavours: blueberry, strawberry, lime, grape, tangerine, graphite).
     enum Bondi {
-        static let light = NSColor(calibratedRed: 0.50, green: 0.83, blue: 0.89, alpha: 1)   // #7FD3E3
-        static let base = NSColor(calibratedRed: 0.0, green: 0.584, blue: 0.714, alpha: 1)   // #0095B6
-        static let dark = NSColor(calibratedRed: 0.0, green: 0.416, blue: 0.51, alpha: 1)    // #006A82
+        private static func accentParts() -> (h: CGFloat, s: CGFloat, b: CGFloat)? {
+            guard let accent = TaskbarTheme.accentOverride else {
+                return nil
+            }
+            return TaskbarTheme.hsb(of: accent)
+        }
+
+        private static func tone(_ saturation: CGFloat, _ brightness: CGFloat, fallback: NSColor) -> NSColor {
+            guard let parts = accentParts() else {
+                return fallback
+            }
+            return NSColor(
+                calibratedHue: parts.h,
+                saturation: min(1, parts.s * saturation),
+                brightness: brightness,
+                alpha: 1
+            )
+        }
+
+        private static func baseBrightness() -> CGFloat {
+            min(accentParts()?.b ?? 0.714, 0.75)
+        }
+
+        static var light: NSColor {
+            tone(0.45, 0.90, fallback: NSColor(calibratedRed: 0.50, green: 0.83, blue: 0.89, alpha: 1))   // #7FD3E3
+        }
+        static var base: NSColor {
+            tone(1, baseBrightness(), fallback: NSColor(calibratedRed: 0.0, green: 0.584, blue: 0.714, alpha: 1))   // #0095B6
+        }
+        static var dark: NSColor {
+            tone(1, baseBrightness() * 0.71, fallback: NSColor(calibratedRed: 0.0, green: 0.416, blue: 0.51, alpha: 1))    // #006A82
+        }
+        /// Bright top of the active window's gel.
+        static var glow: NSColor {
+            tone(0.55, 0.88, fallback: NSColor(calibratedRed: 0.42, green: 0.80, blue: 0.88, alpha: 1))
+        }
+        static var deepBorder: NSColor {
+            tone(1, baseBrightness() * 0.48, fallback: NSColor(calibratedRed: 0.0, green: 0.27, blue: 0.34, alpha: 1))
+        }
+        static var outline: NSColor {
+            tone(1, baseBrightness() * 0.57, fallback: NSColor(calibratedRed: 0.0, green: 0.33, blue: 0.41, alpha: 1))
+        }
     }
 
     /// 1 px line + 3 px gap (vertical ribs) or 1 px / 1 px (horizontal pinstripes),

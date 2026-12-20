@@ -622,7 +622,56 @@ class TaskbarSettings: ObservableObject {
     }
 
     @Published var themeStyle: TaskbarThemeStyle {
-        didSet { defaults.set(themeStyle.rawValue, forKey: "windockThemeStyle") }
+        didSet {
+            defaults.set(themeStyle.rawValue, forKey: "windockThemeStyle")
+            refreshAccent()
+        }
+    }
+
+    /// Themes (raw values) that are set to use the macOS accent colour.
+    @Published var accentThemes: Set<String> {
+        didSet {
+            defaults.set(Array(accentThemes).sorted(), forKey: "windockAccentThemes")
+            refreshAccent()
+        }
+    }
+
+    /// Goes up when the accent colour is changed in System Preferences, so views redraw.
+    @Published private(set) var accentRevision = 0
+
+    /// True when the current theme can take the accent colour at all.
+    var themeSupportsAccent: Bool {
+        TaskbarTheme.supportsAccent(themeStyle)
+    }
+
+    /// True when the current theme takes it and it is switched on.
+    var usesAccentColor: Bool {
+        themeSupportsAccent && accentThemes.contains(themeStyle.rawValue)
+    }
+
+    func setUsesAccentColor(_ isOn: Bool) {
+        guard themeSupportsAccent else {
+            return
+        }
+        if isOn {
+            accentThemes.insert(themeStyle.rawValue)
+        } else {
+            accentThemes.remove(themeStyle.rawValue)
+        }
+    }
+
+    /// Fires when the theme, the accent setting or the macOS accent colour changes.
+    var themeAppearanceChanges: AnyPublisher<Void, Never> {
+        Publishers.Merge3(
+            $themeStyle.map { _ in () },
+            $accentThemes.map { _ in () },
+            $accentRevision.map { _ in () }
+        )
+        .eraseToAnyPublisher()
+    }
+
+    private func refreshAccent() {
+        TaskbarTheme.accentOverride = usesAccentColor ? NSColor.controlAccentColor : nil
     }
 
     @Published var layoutMode: DeskBarLayoutMode {
@@ -747,6 +796,7 @@ class TaskbarSettings: ObservableObject {
         showOnAllMonitors = defaults.object(forKey: "showOnAllMonitors") as? Bool ?? true
         layoutMode = DeskBarLayoutMode(rawValue: defaults.string(forKey: "layoutMode") ?? "") ?? .fullWidth
         themeStyle = TaskbarThemeStyle(rawValue: defaults.string(forKey: "windockThemeStyle") ?? "") ?? .macOSGray
+        accentThemes = Set(defaults.stringArray(forKey: "windockAccentThemes") ?? [])
         showStartButton = defaults.object(forKey: "windockShowStartButton") as? Bool ?? true
         showDesktopButton = defaults.object(forKey: "windockShowDesktopButton") as? Bool ?? true
         var storedClickActions = defaults.dictionary(forKey: "windockClickActions") as? [String: String]
@@ -782,6 +832,16 @@ class TaskbarSettings: ObservableObject {
         animateSessionManagerActivity = defaults.object(forKey: "animateSessionManagerActivity") as? Bool ?? false
         enableSessionManagerTerminalActions = defaults.object(forKey: "enableSessionManagerTerminalActions") as? Bool ?? true
         showSessionManagerActionButton = defaults.object(forKey: "showSessionManagerActionButton") as? Bool ?? true
+
+        refreshAccent()
+        NotificationCenter.default.addObserver(
+            forName: NSColor.systemColorsDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.refreshAccent()
+            self?.accentRevision += 1
+        }
     }
 
     func hideTrayApp(bundleIdentifier: String, name: String) {
