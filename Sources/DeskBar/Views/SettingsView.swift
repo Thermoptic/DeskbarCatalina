@@ -26,6 +26,7 @@ final class SettingsView: NSView {
     private let blacklistManager: BlacklistManager
     private let tabView = NSTabView()
     private let screenCapturePanel = ScreenCaptureSettingsPanel()
+    private let quickCommandPanel = QuickCommandSettingsPanel()
 
     private let startAtLoginCheckbox = NSButton(checkboxWithTitle: "Start at login", target: nil, action: nil)
     private let dockModePopupButton = NSPopUpButton()
@@ -331,6 +332,8 @@ final class SettingsView: NSView {
             makeGroup("Screen capture: capturing", rows: screenCapturePanel.captureRows),
             makeGroup("Screen capture: recent captures", rows: screenCapturePanel.recentsRows),
             makeGroup("Screen capture: text and colours", rows: screenCapturePanel.extraRows),
+            makeGroup("Quick commands: widget", rows: quickCommandPanel.widgetRows),
+            makeGroup("Quick commands: your commands", rows: quickCommandPanel.commandRows),
             makeGroup("System resources", rows: [
                 makeCheckboxRow(showSystemResourceWidgetCheckbox),
                 makeLabeledControlRow(label: "Location", control: systemResourceWidgetLocationPopupButton),

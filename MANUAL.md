@@ -18,7 +18,7 @@ This manual covers everything in DeskBar - Catalina Edition **v0.4.0**, from the
 8. [The system tray](#8-the-system-tray)
 9. [The clock](#9-the-clock)
 10. [The desktop button](#10-the-desktop-button)
-11. [The app tray, System resources and Screen capture](#11-the-app-tray-system-resources-and-screen-capture)
+11. [The app tray, System resources, Screen capture and Quick commands](#11-the-app-tray-system-resources-screen-capture-and-quick-commands)
 12. [Themes and layouts](#12-themes-and-layouts)
 13. [Mouse shortcuts](#13-mouse-shortcuts)
 14. [Keyboard shortcuts](#14-keyboard-shortcuts)
@@ -441,7 +441,7 @@ Right-click the button for a quick menu where you can change what it does. Untic
 
 ---
 
-## 11. The app tray, System resources and Screen capture
+## 11. The app tray, System resources, Screen capture and Quick commands
 
 ### App tray
 
@@ -502,6 +502,36 @@ Good to know:
 - With *Copy to the clipboard only*, no file is left in your folder. DeskBar keeps the latest 60 in a private history folder so they still show in the box.
 - Text recognition on macOS Catalina knows English, French, German, Italian, Spanish and Portuguese. Swedish letters (å, ä, ö) may come out wrong.
 - The microphone option makes macOS ask for microphone access the first time.
+
+### Quick commands
+
+Quick commands are buttons **you make yourself**. They sit next to the screen capture buttons and fold in to one lightning-bolt button, just like the other widgets. Click the bolt to expand the row, and the arrow at its right end to fold it in again.
+
+**Making a command.** Click the **+** at the end of the row, or use **Settings → Widgets → Quick commands → New command…**. You choose:
+
+1. **A name**, shown as a tooltip (or next to the icon, if you turn on *Show the name next to each icon*).
+2. **An icon** from a set of 44 small line drawings in the same style as the tray icons: lightning bolt, terminal, globe, folder, document, star, heart, trash, refresh, power, lock, moon, sun, cloud, music, settings, bell, bookmark, home, mail, search, code, rocket, flag, key, Wi-Fi, download, upload, clipboard, play, bug, coffee, idea, send, eye, tag, smile, hexagon, plus, chat, calendar, shield, drive and pin. They take the colour of the taskbar.
+3. **What it does:**
+
+| Kind | What happens when you click |
+|------|------------------------------|
+| **Open an app, file or folder** | Opens it. Use a path such as `/Applications/Calculator.app` or `~/Downloads`, or a bundle ID such as `com.apple.Terminal`. *Choose…* picks one for you. |
+| **Open a web address** | Opens it in your browser. `https://` is added if you leave it out. |
+| **Run a shell command** | Runs it in zsh, like a Terminal window with your usual PATH. The result shows as a small note, or in a window if you tick *Show the result in a window afterwards*. |
+| **Run an AppleScript** | Runs the script. The first time, macOS may ask whether DeskBar may control the app. |
+| **Paste a piece of text** | Pastes the text into the app you are in. `{date}`, `{time}` and `{datetime}` are replaced by now. Your clipboard is put back afterwards. |
+
+4. **Ask before running.** Shell commands and AppleScripts ask first by default, and show you what is about to run. You can turn that off for each command.
+
+**Examples to start from.** *Add an example…* in Settings adds a ready-made command that you can change: Restart Finder, Restart Dock, Restart DeskBar, Empty Trash, Toggle Dark Mode, Eject All Disks, Screen Saver, Stay Awake 1 h, Copy Public IP, Show Hidden Files, Paste Today's Date and Downloads.
+
+**Right-click a command button** to run it, edit it, move it left or right, or remove it. Right-click anywhere else on the widget for *New Command…*, collapse, settings and hide. The bar shows the first 12 commands; any others are under *More Commands* in the right-click menu. In Settings the list has ↑ ↓ to reorder, **Run** to try a command, **Edit…** and **Remove**.
+
+Good to know:
+
+- A command that starts something in the background with `&` should end with `>/dev/null 2>&1 &`, or DeskBar will wait for it. The *Stay Awake* example shows how.
+- *Paste a piece of text* uses the Accessibility permission DeskBar already has.
+- Commands run with your own account's rights, exactly like a Terminal window. They are saved with the rest of your settings, so **Export Settings** carries them to another Mac. Only import settings files you made yourself.
 
 ### Activity mode
 
@@ -679,6 +709,7 @@ Each widget has its own box:
 - **System tray**: Volume, Network, Bluetooth, Battery, Keyboard language and Eject, plus **Turn All Off**
 - **System resources**: show, metrics, location and screen
 - **Screen capture** (four boxes): widget and buttons, capturing, recent captures, text and colours
+- **Quick commands** (two boxes): the widget, and the list of your commands
 
 ### Shortcuts
 

@@ -107,7 +107,7 @@ enum CaptureIcons {
 
 // MARK: - Button
 
-final class CaptureToolButton: NSButton {
+class CaptureToolButton: NSButton {
     var isActiveState = false {
         didSet { refresh() }
     }
@@ -118,24 +118,51 @@ final class CaptureToolButton: NSButton {
         didSet { refresh() }
     }
 
-    init(kind: CaptureIconKind, tooltip: String) {
+    private(set) var widthConstraint: NSLayoutConstraint?
+
+    convenience init(kind: CaptureIconKind, tooltip: String) {
+        self.init(image: CaptureIcons.image(kind), tooltip: tooltip)
+    }
+
+    init(image iconImage: NSImage, tooltip: String) {
         super.init(frame: .zero)
         isBordered = false
         bezelStyle = .regularSquare
         setButtonType(.momentaryChange)
         imagePosition = .imageOnly
-        image = CaptureIcons.image(kind)
+        image = iconImage
         title = ""
         toolTip = tooltip
         wantsLayer = true
         layer?.cornerRadius = 6
         translatesAutoresizingMaskIntoConstraints = false
         setContentHuggingPriority(.required, for: .horizontal)
+        let widthConstraint = widthAnchor.constraint(equalToConstant: 28)
+        self.widthConstraint = widthConstraint
         NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 28),
+            widthConstraint,
             heightAnchor.constraint(equalToConstant: 28)
         ])
         refresh()
+    }
+
+    /// Icon only (nil), or the icon with a text next to it.
+    func setLabel(_ text: String?) {
+        guard let text = text, !text.isEmpty else {
+            title = ""
+            imagePosition = .imageOnly
+            widthConstraint?.constant = 28
+            return
+        }
+        let font = NSFont.systemFont(ofSize: 12)
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: NSColor.labelColor.withAlphaComponent(0.85)
+        ]
+        attributedTitle = NSAttributedString(string: " " + text, attributes: attributes)
+        imagePosition = .imageLeft
+        let textWidth = ceil((" " + text as NSString).size(withAttributes: attributes).width)
+        widthConstraint?.constant = 28 + textWidth + 2
     }
 
     @available(*, unavailable)
