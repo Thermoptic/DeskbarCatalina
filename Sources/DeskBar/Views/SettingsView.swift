@@ -29,7 +29,7 @@ final class SettingsView: NSView {
     private let quickCommandPanel = QuickCommandSettingsPanel()
     private let nowPlayingPanel = NowPlayingSettingsPanel()
 
-    private let autoHideMenuBarCheckbox = NSButton(checkboxWithTitle: "Hide the menu bar automatically", target: nil, action: nil)
+    private let menuBarModePopupButton = NSPopUpButton()
     private let startAtLoginCheckbox = NSButton(checkboxWithTitle: "Start at login", target: nil, action: nil)
     private let dockModePopupButton = NSPopUpButton()
 
@@ -222,8 +222,8 @@ final class SettingsView: NSView {
             ]),
             makeGroup("Dock and menu bar", rows: [
                 makeLabeledControlRow(label: "Dock mode", control: dockModePopupButton),
-                makeCheckboxRow(autoHideMenuBarCheckbox),
-                makeDescriptionLabel("The menu bar at the top of the screen slides away and comes back when you move the mouse to the top edge. DeskBar puts the setting back as it was when it quits.")
+                makeLabeledControlRow(label: "Menu bar mode", control: menuBarModePopupButton),
+                makeDescriptionLabel("Auto-Hide Menu Bar: the bar at the top of the screen slides away and comes back when you move the mouse to the top edge. DeskBar puts the setting back as it was when it quits. The first time, macOS asks if DeskBar may control System Events: click OK.")
             ]),
             makeGroup("Backup and moving to another Mac", rows: [
                 makeSettingsTransferRow(),
@@ -512,8 +512,9 @@ final class SettingsView: NSView {
         enableTrayIconHidingCheckbox.action = #selector(enableTrayIconHidingChanged(_:))
         showAllHiddenTrayAppsButton.target = self
         showAllHiddenTrayAppsButton.action = #selector(showAllHiddenTrayApps(_:))
-        autoHideMenuBarCheckbox.target = self
-        autoHideMenuBarCheckbox.action = #selector(autoHideMenuBarChanged(_:))
+        menuBarModePopupButton.addItems(withTitles: ["Independent", "Auto-Hide Menu Bar"])
+        menuBarModePopupButton.target = self
+        menuBarModePopupButton.action = #selector(menuBarModeChanged(_:))
         startAtLoginCheckbox.target = self
         startAtLoginCheckbox.action = #selector(startAtLoginChanged(_:))
 
@@ -697,7 +698,7 @@ final class SettingsView: NSView {
         settings.$autoHideMenuBar
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
-                self?.autoHideMenuBarCheckbox.state = value ? .on : .off
+                self?.menuBarModePopupButton.selectItem(at: value ? 1 : 0)
             }
             .store(in: &cancellables)
 
@@ -1905,8 +1906,8 @@ final class SettingsView: NSView {
     }
 
     @objc
-    private func autoHideMenuBarChanged(_ sender: NSButton) {
-        settings.autoHideMenuBar = sender.state == .on
+    private func menuBarModeChanged(_ sender: NSPopUpButton) {
+        settings.autoHideMenuBar = sender.indexOfSelectedItem == 1
     }
 
     @objc

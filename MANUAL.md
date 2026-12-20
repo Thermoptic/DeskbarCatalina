@@ -692,7 +692,7 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 |---------|-------------|
 | **Start at login** | Starts DeskBar when you log in |
 | **Dock mode** | **Independent** leaves the Dock alone. **Auto-Hide Dock** makes the Dock hide until you point at it. **Hide Dock** keeps it out of the way. |
-| **Hide the menu bar automatically** | The macOS menu bar at the top of the screen slides away, and comes back when you move the mouse to the top edge. It is the same as the macOS setting of that name. DeskBar puts the setting back as it was when it quits. |
+| **Menu bar mode** | **Independent** leaves the menu bar alone. **Auto-Hide Menu Bar** makes the macOS menu bar at the top of the screen slide away, and come back when you move the mouse to the top edge. It is the same as the macOS setting of that name. The first time, macOS asks whether DeskBar may control *System Events*: click **OK**. DeskBar puts the setting back as it was when it quits. |
 | **Export Settings… / Import Settings…** | Moves your whole setup to a file and back (see [Moving your setup](#16-moving-your-setup-to-another-mac)) |
 
 ### Appearance

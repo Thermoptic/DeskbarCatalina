@@ -136,7 +136,32 @@ final class DockManager {
         }
     }
 
+    /// Runs an AppleScript line against System Events. Returns nil when it failed (for example
+    /// when the Automation permission was refused, or this macOS has no such property).
+    private func runAppleScript(_ source: String) -> NSAppleEventDescriptor? {
+        guard let script = NSAppleScript(source: source) else {
+            return nil
+        }
+        var error: NSDictionary?
+        let result = script.executeAndReturnError(&error)
+        if let error = error {
+            print("DeskBar: AppleScript failed: \(error)")
+            return nil
+        }
+        return result
+    }
+
     private func readMenuBarHiddenValue() -> Bool? {
+        // The same switch as System Preferences: asking System Events is the most reliable way.
+        if let result = runAppleScript(
+            "tell application \"System Events\" to get autohide menu bar of dock preferences"
+        ) {
+            return result.booleanValue
+        }
+        return readMenuBarHiddenFromDefaults()
+    }
+
+    private func readMenuBarHiddenFromDefaults() -> Bool? {
         guard let output = try? runProcess(
             executable: "/usr/bin/defaults",
             arguments: ["read", "NSGlobalDomain", "_HIHideMenuBar"]
@@ -155,6 +180,13 @@ final class DockManager {
 
     @discardableResult
     private func writeMenuBarHiddenValue(_ hidden: Bool) -> Bool {
+        let word = hidden ? "true" : "false"
+        if runAppleScript(
+            "tell application \"System Events\" to set autohide menu bar of dock preferences to \(word)"
+        ) != nil {
+            return true
+        }
+        // Fallback: write the preference and restart what shows it.
         do {
             _ = try runProcess(
                 executable: "/usr/bin/defaults",
@@ -351,6 +383,7 @@ final class DockManager {
 
         if [[ -f "$MENU_STATE_FILE" ]]; then
           MENU_HIDDEN=$(/bin/cat "$MENU_STATE_FILE")
+          /usr/bin/osascript -e 'tell application "System Events" to set autohide menu bar of dock preferences to '"$MENU_HIDDEN" >/dev/null 2>&1 || true
           /usr/bin/defaults write NSGlobalDomain _HIHideMenuBar -bool "$MENU_HIDDEN"
           /usr/bin/killall SystemUIServer >/dev/null 2>&1 || true
           /usr/bin/killall Dock >/dev/null 2>&1 || true

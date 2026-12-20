@@ -24,6 +24,8 @@
     <true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>DeskBar shows Bluetooth status and paired devices in the system tray.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>DeskBar uses System Events to hide the menu bar automatically, and to run the AppleScript quick commands you make yourself.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>DeskBar can record sound from the microphone together with a screen recording, if you turn that on in Settings.</string>
     <key>NSDownloadsFolderUsageDescription</key>
