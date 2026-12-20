@@ -156,6 +156,27 @@ enum SystemResourceWidgetLocation: String, CaseIterable {
     case menuBar
 }
 
+/// WinDock: what appears when the pointer rests on a window button (Settings > Hover).
+enum HoverContent: String, CaseIterable {
+    case livePreview
+    case previewWithButtons
+    case infoCard
+    case titleOnly
+
+    var title: String {
+        switch self {
+        case .livePreview: return "Live preview"
+        case .previewWithButtons: return "Live preview with close and minimize buttons"
+        case .infoCard: return "Info card (icon, full title, CPU and memory)"
+        case .titleOnly: return "Full title only"
+        }
+    }
+
+    var showsImage: Bool {
+        self == .livePreview || self == .previewWithButtons
+    }
+}
+
 /// WinDock: how window buttons are drawn (Settings > Appearance > Window buttons).
 enum TaskButtonStyle: String, CaseIterable {
     case rounded        // rounded tile with a thin outline (the original look)
@@ -356,7 +377,63 @@ class TaskbarSettings: ObservableObject {
     }
 
     @Published var hoverDelay: TimeInterval {
-        didSet { defaults.set(hoverDelay, forKey: "hoverDelay") }
+        didSet {
+            defaults.set(hoverDelay, forKey: "hoverDelay")
+            Self.applyToolTipDelay(showsNames: hoverShowsNames, delay: hoverDelay)
+        }
+    }
+
+    // MARK: WinDock: Hover (Settings > Hover)
+
+    /// Delays offered in Settings > Hover (seconds; 0 = instant).
+    static let hoverDelayChoices: [TimeInterval] = [0, 0.25, 0.5, 0.75, 1, 1.5, 2]
+
+    /// Master switch: show anything at all when resting on a window button.
+    @Published var hoverEnabled: Bool {
+        didSet { defaults.set(hoverEnabled, forKey: "windockHoverEnabled") }
+    }
+
+    @Published var hoverContent: HoverContent {
+        didSet { defaults.set(hoverContent.rawValue, forKey: "windockHoverContent") }
+    }
+
+    /// Fade the hover window in (true) or show it at once (false).
+    @Published var hoverFades: Bool {
+        didSet { defaults.set(hoverFades, forKey: "windockHoverFades") }
+    }
+
+    /// Show every window of the app side by side, not only the hovered one.
+    @Published var hoverShowsAllWindows: Bool {
+        didSet { defaults.set(hoverShowsAllWindows, forKey: "windockHoverShowsAllWindows") }
+    }
+
+    /// Experimental: resting on a preview shows that window in place over a dimmed screen.
+    @Published var hoverPeek: Bool {
+        didSet { defaults.set(hoverPeek, forKey: "windockHoverPeek") }
+    }
+
+    /// Previous / play-pause / next under Music and Spotify.
+    @Published var hoverMediaControls: Bool {
+        didSet { defaults.set(hoverMediaControls, forKey: "windockHoverMediaControls") }
+    }
+
+    /// Window buttons light up under the pointer.
+    @Published var hoverHighlight: Bool {
+        didSet { defaults.set(hoverHighlight, forKey: "windockHoverHighlight") }
+    }
+
+    /// Names (tooltips) for the launcher, tray icons, clock and other taskbar items.
+    @Published var hoverShowsNames: Bool {
+        didSet {
+            defaults.set(hoverShowsNames, forKey: "windockHoverShowsNames")
+            Self.applyToolTipDelay(showsNames: hoverShowsNames, delay: hoverDelay)
+        }
+    }
+
+    /// Tooltips follow the hover delay; turning names off pushes them out of reach.
+    static func applyToolTipDelay(showsNames: Bool, delay: TimeInterval) {
+        let milliseconds = showsNames ? max(50, Int(delay * 1000)) : 100_000_000
+        UserDefaults.standard.set(milliseconds, forKey: "NSInitialToolTipDelay")
     }
 
     /// App-level tray icons only; window buttons and minimized-window items remain available.
@@ -615,7 +692,18 @@ class TaskbarSettings: ObservableObject {
         showTrayInputSource = defaults.object(forKey: "windockTrayInputSource") as? Bool ?? false
         showTrayEject = defaults.object(forKey: "windockTrayEject") as? Bool ?? true
         thumbnailSize = defaults.object(forKey: "thumbnailSize") as? CGFloat ?? Self.defaultThumbnailSize
-        hoverDelay = defaults.object(forKey: "hoverDelay") as? TimeInterval ?? 0.4
+        let storedHoverDelay = defaults.object(forKey: "hoverDelay") as? TimeInterval ?? 0.5
+        hoverDelay = storedHoverDelay
+        hoverEnabled = defaults.object(forKey: "windockHoverEnabled") as? Bool ?? true
+        hoverContent = HoverContent(rawValue: defaults.string(forKey: "windockHoverContent") ?? "") ?? .previewWithButtons
+        hoverFades = defaults.object(forKey: "windockHoverFades") as? Bool ?? true
+        hoverShowsAllWindows = defaults.object(forKey: "windockHoverShowsAllWindows") as? Bool ?? false
+        hoverPeek = defaults.object(forKey: "windockHoverPeek") as? Bool ?? false
+        hoverMediaControls = defaults.object(forKey: "windockHoverMediaControls") as? Bool ?? true
+        hoverHighlight = defaults.object(forKey: "windockHoverHighlight") as? Bool ?? true
+        let storedShowsNames = defaults.object(forKey: "windockHoverShowsNames") as? Bool ?? true
+        hoverShowsNames = storedShowsNames
+        Self.applyToolTipDelay(showsNames: storedShowsNames, delay: storedHoverDelay)
         hiddenTrayApps = defaults.dictionary(forKey: "hiddenTrayApps") as? [String: String] ?? [:]
         enableTrayIconHiding = defaults.object(forKey: "enableTrayIconHiding") as? Bool ?? true
         dockMode = DockMode(rawValue: defaults.string(forKey: "dockMode") ?? "") ?? .independent

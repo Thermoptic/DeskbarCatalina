@@ -1034,13 +1034,16 @@ final class TaskbarContentView: NSView {
             self?.activate(windowInfo: windowInfo)
         }
         if let thumbnailService = thumbnailService {
-            buttonView.thumbnailProvider = { [weak thumbnailService] cgWindowID, completion in
+            buttonView.thumbnailProvider = { [weak thumbnailService] cgWindowID, size, completion in
                 guard let thumbnailService = thumbnailService else {
                     completion(nil)
                     return
                 }
-                thumbnailService.captureThumbnail(windowID: cgWindowID, completion: completion)
+                thumbnailService.captureThumbnail(windowID: cgWindowID, size: CGSize(width: size, height: size), completion: completion)
             }
+        }
+        buttonView.siblingWindowsProvider = { [weak self] pid in
+            self?.windowManager.visibleWindows.filter { $0.pid == pid } ?? []
         }
         buttonView.activateRowHeight()
         taskItemViews[itemID] = buttonView

@@ -33,6 +33,16 @@ final class SettingsView: NSView {
     private let layoutModePopupButton = NSPopUpButton()
     private let themeStylePopupButton = NSPopUpButton()
     private let taskButtonStylePopupButton = NSPopUpButton()
+    // WinDock: Hover tab.
+    private let hoverEnabledCheckbox = NSButton(checkboxWithTitle: "Show a window when the pointer rests on a window button", target: nil, action: nil)
+    private let hoverDelayPopupButton = NSPopUpButton()
+    private let hoverContentPopupButton = NSPopUpButton()
+    private let hoverAnimationPopupButton = NSPopUpButton()
+    private let hoverShowsAllWindowsCheckbox = NSButton(checkboxWithTitle: "Show all windows of the app side by side", target: nil, action: nil)
+    private let hoverPeekCheckbox = NSButton(checkboxWithTitle: "Peek: rest on a preview to see the window in place (experimental)", target: nil, action: nil)
+    private let hoverMediaControlsCheckbox = NSButton(checkboxWithTitle: "Media controls (previous, play/pause, next) for Music and Spotify", target: nil, action: nil)
+    private let hoverHighlightCheckbox = NSButton(checkboxWithTitle: "Light up window buttons under the pointer", target: nil, action: nil)
+    private let hoverShowsNamesCheckbox = NSButton(checkboxWithTitle: "Show names on the launcher, tray icons, clock and Start button", target: nil, action: nil)
     // WinDock: Start button tab.
     private let showStartButtonCheckbox = NSButton(checkboxWithTitle: "Show Start button", target: nil, action: nil)
     private let startButtonIconPopupButton = NSPopUpButton()
@@ -221,7 +231,6 @@ final class SettingsView: NSView {
             makeLabeledControlRow(label: "Max task width", control: maxTaskWidthSlider),
             makeCheckboxRow(showTitlesCheckbox),
             makeCheckboxRow(showZoneSeparatorsCheckbox),
-            makeLabeledControlRow(label: "Thumbnail size", control: thumbnailSizeSlider),
             makeButtonRow(resetAppearanceSlidersButton)
         ])
 
@@ -230,7 +239,6 @@ final class SettingsView: NSView {
         let behaviorTab = NSTabViewItem(identifier: "behavior")
         behaviorTab.label = "Behavior"
         behaviorTab.view = makeScrollableFormView(rows: [
-            makeLabeledControlRow(label: "Hover delay", control: hoverDelaySlider),
             makeLabeledControlRow(label: "Window grouping", control: groupingModePopupButton),
             makeCheckboxRow(dragReorderCheckbox),
             makeLabeledControlRow(label: "Click active window", control: activeClickModeControl),
@@ -243,6 +251,30 @@ final class SettingsView: NSView {
             makeCheckboxRow(enableWindowSwitcherCheckbox),
             makeCheckboxRow(enableBareCommandLauncherCheckbox),
             makeLabeledControlRow(label: "Apps launcher shortcut", control: appsLauncherShortcutPopupButton)
+        ])
+
+        hoverDelayPopupButton.addItems(withTitles: TaskbarSettings.hoverDelayChoices.map { Self.hoverDelayTitle($0) })
+        hoverContentPopupButton.addItems(withTitles: HoverContent.allCases.map { $0.title })
+        hoverAnimationPopupButton.addItems(withTitles: ["Fade in", "Appear at once"])
+
+        let hoverTab = NSTabViewItem(identifier: "hover")
+        hoverTab.label = "Hover"
+        hoverTab.view = makeScrollableFormView(rows: [
+            makeCheckboxRow(hoverEnabledCheckbox),
+            makeDescriptionLabel("Turn this off to show nothing at all when you rest the pointer on a window button."),
+            makeLabeledControlRow(label: "Delay", control: hoverDelayPopupButton),
+            makeLabeledControlRow(label: "Show", control: hoverContentPopupButton, controlWidth: 340),
+            makeDescriptionLabel("Live preview needs the Screen Recording permission. With buttons, a small – and ✕ minimize or close the window straight from the preview. The info card and the title need no permission. Click a preview, card or title to switch to that window."),
+            makeLabeledControlRow(label: "Animation", control: hoverAnimationPopupButton),
+            makeLabeledControlRow(label: "Preview size", control: thumbnailSizeSlider),
+            makeCheckboxRow(hoverShowsAllWindowsCheckbox),
+            makeCheckboxRow(hoverPeekCheckbox),
+            makeDescriptionLabel("Peek dims the screen and shows the window at its real place and size while the pointer rests on its preview, like Aero Peek on Windows. Needs the Screen Recording permission."),
+            makeCheckboxRow(hoverMediaControlsCheckbox),
+            makeSectionHeader("Taskbar"),
+            makeCheckboxRow(hoverHighlightCheckbox),
+            makeCheckboxRow(hoverShowsNamesCheckbox),
+            makeDescriptionLabel("Names appear after the same delay. If a change doesn't apply right away, restart DeskBar.")
         ])
 
         let widgetsTab = NSTabViewItem(identifier: "widgets")
@@ -319,7 +351,7 @@ final class SettingsView: NSView {
 
         // WinDock: the Plugins tab (Session Manager) is not shown.
         _ = pluginsTab
-        let visibleTabs = [generalTab, appearanceTab, behaviorTab, widgetsTab, shortcutsTab, launcherTab, trayTab, blacklistTab]
+        let visibleTabs = [generalTab, appearanceTab, behaviorTab, hoverTab, widgetsTab, shortcutsTab, launcherTab, trayTab, blacklistTab]
         visibleTabs.forEach(tabView.addTabViewItem)
     }
 
@@ -453,6 +485,12 @@ final class SettingsView: NSView {
         themeStylePopupButton.action = #selector(themeStyleChanged(_:))
         taskButtonStylePopupButton.target = self
         taskButtonStylePopupButton.action = #selector(taskButtonStyleChanged(_:))
+        for control in [hoverEnabledCheckbox, hoverShowsAllWindowsCheckbox, hoverPeekCheckbox, hoverMediaControlsCheckbox,
+                        hoverHighlightCheckbox, hoverShowsNamesCheckbox, hoverDelayPopupButton, hoverContentPopupButton,
+                        hoverAnimationPopupButton] as [NSControl] {
+            control.target = self
+            control.action = #selector(hoverSettingChanged(_:))
+        }
         showDesktopButtonCheckbox.target = self
         showDesktopButtonCheckbox.action = #selector(showDesktopButtonChanged(_:))
         desktopButtonIconPopupButton.target = self
@@ -769,6 +807,23 @@ final class SettingsView: NSView {
                     return
                 }
                 self.themeStylePopupButton.selectItem(at: index)
+            }
+            .store(in: &cancellables)
+
+        Publishers.MergeMany([
+            settings.$hoverEnabled.map { _ in () }.eraseToAnyPublisher(),
+            settings.$hoverDelay.map { _ in () }.eraseToAnyPublisher(),
+            settings.$hoverContent.map { _ in () }.eraseToAnyPublisher(),
+            settings.$hoverFades.map { _ in () }.eraseToAnyPublisher(),
+            settings.$hoverShowsAllWindows.map { _ in () }.eraseToAnyPublisher(),
+            settings.$hoverPeek.map { _ in () }.eraseToAnyPublisher(),
+            settings.$hoverMediaControls.map { _ in () }.eraseToAnyPublisher(),
+            settings.$hoverHighlight.map { _ in () }.eraseToAnyPublisher(),
+            settings.$hoverShowsNames.map { _ in () }.eraseToAnyPublisher()
+        ])
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateHoverControls()
             }
             .store(in: &cancellables)
 
@@ -1996,6 +2051,64 @@ final class SettingsView: NSView {
             return
         }
         settings.startButtonAction = actions[sender.indexOfSelectedItem]
+    }
+
+    private static func hoverDelayTitle(_ delay: TimeInterval) -> String {
+        if delay <= 0 {
+            return "Instant"
+        }
+        let text = delay == delay.rounded() ? String(format: "%.0f", delay) : String(format: "%g", delay)
+        return "\(text) s"
+    }
+
+    @objc
+    private func hoverSettingChanged(_ sender: Any?) {
+        settings.hoverEnabled = hoverEnabledCheckbox.state == .on
+        let delays = TaskbarSettings.hoverDelayChoices
+        if delays.indices.contains(hoverDelayPopupButton.indexOfSelectedItem) {
+            settings.hoverDelay = delays[hoverDelayPopupButton.indexOfSelectedItem]
+        }
+        let contents = HoverContent.allCases
+        if contents.indices.contains(hoverContentPopupButton.indexOfSelectedItem) {
+            settings.hoverContent = contents[hoverContentPopupButton.indexOfSelectedItem]
+        }
+        settings.hoverFades = hoverAnimationPopupButton.indexOfSelectedItem == 0
+        settings.hoverShowsAllWindows = hoverShowsAllWindowsCheckbox.state == .on
+        settings.hoverPeek = hoverPeekCheckbox.state == .on
+        settings.hoverMediaControls = hoverMediaControlsCheckbox.state == .on
+        settings.hoverHighlight = hoverHighlightCheckbox.state == .on
+        settings.hoverShowsNames = hoverShowsNamesCheckbox.state == .on
+    }
+
+    private func updateHoverControls() {
+        // The publishers fire before the new value is stored; read it on the next pass.
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else {
+                return
+            }
+            let settings = self.settings
+            self.hoverEnabledCheckbox.state = settings.hoverEnabled ? .on : .off
+            let delays = TaskbarSettings.hoverDelayChoices
+            let nearest = delays.indices.min { abs(delays[$0] - settings.hoverDelay) < abs(delays[$1] - settings.hoverDelay) } ?? 2
+            self.hoverDelayPopupButton.selectItem(at: nearest)
+            self.hoverContentPopupButton.selectItem(at: HoverContent.allCases.firstIndex(of: settings.hoverContent) ?? 0)
+            self.hoverAnimationPopupButton.selectItem(at: settings.hoverFades ? 0 : 1)
+            self.hoverShowsAllWindowsCheckbox.state = settings.hoverShowsAllWindows ? .on : .off
+            self.hoverPeekCheckbox.state = settings.hoverPeek ? .on : .off
+            self.hoverMediaControlsCheckbox.state = settings.hoverMediaControls ? .on : .off
+            self.hoverHighlightCheckbox.state = settings.hoverHighlight ? .on : .off
+            self.hoverShowsNamesCheckbox.state = settings.hoverShowsNames ? .on : .off
+
+            let enabled = settings.hoverEnabled
+            let showsImage = settings.hoverContent.showsImage
+            self.hoverDelayPopupButton.isEnabled = enabled || settings.hoverShowsNames
+            self.hoverContentPopupButton.isEnabled = enabled
+            self.hoverAnimationPopupButton.isEnabled = enabled
+            self.thumbnailSizeSlider.isEnabled = enabled && showsImage
+            self.hoverShowsAllWindowsCheckbox.isEnabled = enabled
+            self.hoverPeekCheckbox.isEnabled = enabled
+            self.hoverMediaControlsCheckbox.isEnabled = enabled
+        }
     }
 
     @objc

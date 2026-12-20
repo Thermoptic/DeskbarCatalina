@@ -61,6 +61,12 @@ Everything below is new compared with the original DeskBar.
 - **Minimize or hide.** In Behavior, *Click active window* has two buttons: **Minimize** and **Hide (instant)**. Hide works like Cmd-H: there is no animation, the button stays in the taskbar, and a click brings the app back. The choice is linked to the left click in the Shortcuts tab.
 - **Icon-only buttons** when "Show titles" is off.
 - **Size presets: Small, Medium and Large** in Appearance. Small (16 pt icons, a 32 pt bar) gives the most screen space on a small MacBook screen. Medium (24 pt icons, a 40 pt bar) is the standard size, and Large uses 32 pt icons. Each preset sets the height, icons, title and clock text, button width and thumbnails together.
+- **Hover** settings, a tab of their own:
+  - Turn the hover window off, or set the delay from Instant to 2 seconds.
+  - Choose what it shows: a live preview, a preview with close and minimize buttons, an info card (full title, CPU and memory) or just the full title.
+  - All windows of the app side by side.
+  - **Peek** (experimental): the window shown in place over a dimmed screen.
+  - Media controls for Music and Spotify.
 - **Window button style** in Appearance: **Rounded** (a rounded tile with a thin outline), **Rounded Flat** (no outline, and only the active window has a shade; the others light up on hover) or **Straight Flat** (the same, with square corners and a shade that fills the taskbar from top to bottom, like Windows 10).
 - **Icon size** setting for the window buttons, 16–40 pt. The buttons grow with large icons.
 - **Maximized windows stop above the taskbar.** Double-click a title bar or press the green button, and the window fills the screen down to the taskbar, not behind it. This works wherever the Dock is.
@@ -262,7 +268,7 @@ There is a step-by-step guide in Swedish, including troubleshooting, in [CATALIN
 ## First launch
 
 1. **Accessibility permission.** An amber banner appears. Click it, then add DeskBar under System Preferences → Security & Privacy → Privacy → Accessibility.
-2. **Screen Recording permission** (optional, for hover thumbnails). Add DeskBar under System Preferences → Security & Privacy → Privacy → Screen Recording.
+2. **Screen Recording permission** (optional, for hover previews and Peek). Add DeskBar under System Preferences → Security & Privacy → Privacy → Screen Recording.
 3. **The DeskBar hexagon** in the menu bar opens Settings, quits DeskBar, or shows **About DeskBar…** (version, build date and credits).
 
 If you need to start over with the permissions:
@@ -311,7 +317,8 @@ Open them from the DeskBar hexagon in the menu bar. Every setting is explained i
 |-----|---------|
 | General | Start at login, Dock mode, Export / Import Settings |
 | Appearance | Theme, layout (Full Width, Full Width Rounded, Centered Tasks, Compact), window button style, size preset (Small / Medium / Large), taskbar height, title font size, icon size, max button width, show titles, separator lines, thumbnail size |
-| Behavior | Hover delay, window grouping, drag reorder, click active window (Minimize / Hide), attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
+| Behavior | Window grouping, drag reorder, click active window (Minimize / Hide), attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
+| Hover | On/off, delay, what to show (live preview, preview with buttons, info card, title), animation, preview size, all windows of the app, Peek, media controls, button highlight, names on taskbar items |
 | Widgets | Start button, Clock, Desktop button, System tray (Volume, Network, Bluetooth, Battery, Keyboard language, Eject), System resources |
 | Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click) and the Start button |
 | Launcher | Pinned apps (right-click an app and choose **Pin to Launcher**), Show Downloads, Quick Folders |

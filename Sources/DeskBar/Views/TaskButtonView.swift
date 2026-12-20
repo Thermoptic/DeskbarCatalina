@@ -240,7 +240,6 @@ final class TaskButtonView: NSView, NSDraggingSource {
     private let activityLabel = NSTextField(labelWithString: "")
     private let progressTrackView = NSView()
     private let progressFillView = NSView()
-    private let thumbnailPopover: ThumbnailPopover
     private let owningApplication: NSRunningApplication?
     private let dropIndicatorView = NSView()
     private lazy var windowElement: AXUIElement? = {
@@ -278,7 +277,8 @@ final class TaskButtonView: NSView, NSDraggingSource {
         }
     }
 
-    var thumbnailProvider: ((CGWindowID, @escaping (NSImage?) -> Void) -> Void)?
+    /// Window capture for the hover preview: window ID, size of the square to fit in.
+    var thumbnailProvider: ((CGWindowID, CGFloat, @escaping (NSImage?) -> Void) -> Void)?
     private var isUpdatingState = false
 
     var isActive: Bool {
@@ -462,7 +462,6 @@ final class TaskButtonView: NSView, NSDraggingSource {
         self.dragConfiguration = dragConfiguration
         self.pluginMenuConfiguration = pluginMenuConfiguration
         self.activationHandler = activationHandler
-        self.thumbnailPopover = ThumbnailPopover(settings: settings)
         self.owningApplication = owningApplication
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
@@ -487,7 +486,6 @@ final class TaskButtonView: NSView, NSDraggingSource {
     deinit {
         // `activeHoverView` is weak, so it already reads nil for a deallocating view.
         hoverWorkItem?.cancel()
-        thumbnailPopover.close()
     }
 
     override var intrinsicContentSize: NSSize {
@@ -533,23 +531,34 @@ final class TaskButtonView: NSView, NSDraggingSource {
         TaskButtonView.activeHoverView?.cancelHoverPreview()
         TaskButtonView.activeHoverView = nil
 
-        guard shouldShowThumbnailPopover else {
+        guard settings.hoverEnabled, shouldShowThumbnailPopover else {
+            return
+        }
+
+        TaskButtonView.activeHoverView = self
+        // Moving from one button to the next while a hover window is open: switch at once,
+        // as on Windows.
+        if HoverPreviewController.shared.isShown || settings.hoverDelay <= 0 {
+            requestThumbnailPreview()
             return
         }
 
         let workItem = DispatchWorkItem { [weak self] in
             self?.requestThumbnailPreview()
         }
-
         hoverWorkItem?.cancel()
         hoverWorkItem = workItem
-        TaskButtonView.activeHoverView = self
-        DispatchQueue.main.asyncAfter(deadline: .now() + hoverDelay, execute: workItem)
+        DispatchQueue.main.asyncAfter(deadline: .now() + settings.hoverDelay, execute: workItem)
     }
 
     override func mouseExited(with event: NSEvent) {
         isHovered = false
-        cancelHoverPreview()
+        hoverWorkItem?.cancel()
+        hoverWorkItem = nil
+        // Leave time to move the pointer up into the hover window.
+        if HoverPreviewController.shared.isAnchored(to: self) {
+            HoverPreviewController.shared.scheduleClose()
+        }
         updateDropIndicator(nil)
 
         if TaskButtonView.activeHoverView === self {
@@ -827,6 +836,14 @@ final class TaskButtonView: NSView, NSDraggingSource {
             }
             .store(in: &cancellables)
 
+        settings.$hoverHighlight
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateBackgroundColor()
+            }
+            .store(in: &cancellables)
+
         // WinDock: button style and taskbar height (Straight Flat buttons fill the height).
         Publishers.Merge(
             settings.$taskButtonStyle.map { _ in () },
@@ -1028,50 +1045,69 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private var shouldShowThumbnailPopover: Bool {
-        guard let cgWindowID = windowInfo.cgWindowID else {
-            return false
-        }
-
-        return cgWindowID != 0 && !windowInfo.isProvisional
+        !windowInfo.isProvisional
     }
+
+    /// WinDock: other windows of this app, for "Show all windows of the app" (Settings > Hover).
+    var siblingWindowsProvider: ((pid_t) -> [WindowInfo])?
 
     private func requestThumbnailPreview() {
         hoverWorkItem = nil
 
-        guard
-            isHovered,
-            TaskButtonView.activeHoverView === self,
-            let cgWindowID = windowInfo.cgWindowID,
-            cgWindowID != 0,
-            let thumbnailProvider = thumbnailProvider
-        else {
+        guard isHovered, TaskButtonView.activeHoverView === self, settings.hoverEnabled else {
             return
         }
 
-        thumbnailRequestGeneration += 1
-        let requestGeneration = thumbnailRequestGeneration
-
-        thumbnailProvider(cgWindowID) { [weak self] thumbnail in
-            guard
-                let self = self,
-                requestGeneration == self.thumbnailRequestGeneration,
-                self.isHovered,
-                TaskButtonView.activeHoverView === self
-            else {
-                return
-            }
-
-            if let thumbnail = thumbnail {
-                self.thumbnailPopover.show(thumbnail: thumbnail, relativeTo: self)
-            }
+        var windows = [windowInfo]
+        if settings.hoverShowsAllWindows, let siblings = siblingWindowsProvider?(windowInfo.pid) {
+            windows = siblings
         }
+
+        let accessibilityService = self.accessibilityService
+        let thumbnailProvider = self.thumbnailProvider
+        let actions = HoverWindowActions(
+            activate: { [weak self] window in
+                self?.activationHandler(window)
+            },
+            close: { window in
+                if let element = Self.windowElement(for: window, accessibilityService: accessibilityService) {
+                    accessibilityService.close(element: element)
+                }
+            },
+            minimize: { window in
+                if let element = Self.windowElement(for: window, accessibilityService: accessibilityService) {
+                    accessibilityService.minimize(element: element)
+                }
+            },
+            thumbnail: { windowID, size, completion in
+                guard let thumbnailProvider = thumbnailProvider else {
+                    completion(nil)
+                    return
+                }
+                thumbnailProvider(windowID, size, completion)
+            }
+        )
+
+        HoverPreviewController.shared.show(
+            windows: windows,
+            primary: windowInfo,
+            settings: settings,
+            actions: actions,
+            relativeTo: self
+        )
+    }
+
+    private static func windowElement(for window: WindowInfo, accessibilityService: AccessibilityService) -> AXUIElement? {
+        let application = NSWorkspace.shared.runningApplications.first { $0.processIdentifier == window.pid }
+        return resolveWindowElement(for: window, application: application, accessibilityService: accessibilityService)
     }
 
     private func cancelHoverPreview() {
         hoverWorkItem?.cancel()
         hoverWorkItem = nil
-        thumbnailRequestGeneration += 1
-        thumbnailPopover.close()
+        if HoverPreviewController.shared.isAnchored(to: self) {
+            HoverPreviewController.shared.close()
+        }
     }
 
     private var canStartDragSession: Bool {
@@ -1238,7 +1274,8 @@ final class TaskButtonView: NSView, NSDraggingSource {
     private func updateAppearance() {
         titleLabel.stringValue = displayTitle()
         titleLabel.textColor = textColor()
-        toolTip = resolvedToolTip()
+        // WinDock: the hover window (Settings > Hover) shows the full title instead.
+        toolTip = nil
         setAccessibilityLabel(resolvedAccessibilityLabel())
         iconView.image = displayIcon()
         iconView.alphaValue = iconAlpha()
@@ -1528,6 +1565,8 @@ final class TaskButtonView: NSView, NSDraggingSource {
         // WinDock: themes with their own button look (macOS Grey, Dark Glass, Brushed Metal,
         // Yellow Tab, Aero Glass). The title colour can depend on the active state too.
         let style = settings.taskButtonStyle
+        // WinDock: Settings > Hover > "Light up window buttons under the pointer".
+        let isHovered = self.isHovered && settings.hoverHighlight
         layer?.cornerRadius = style == .straightFlat ? 0 : (TaskbarTheme.buttonCornerRadius(for: settings.themeStyle) ?? 6)
         titleLabel.textColor = textColor()
         if let colors = TaskbarTheme.buttonColors(

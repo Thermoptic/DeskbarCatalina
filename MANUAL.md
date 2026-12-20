@@ -67,7 +67,7 @@ DeskBar needs one permission and can use one more:
 | Permission | Needed for | Where |
 |------------|-----------|-------|
 | **Accessibility** (required) | Seeing, raising, minimizing and closing windows | System Preferences → Security & Privacy → Privacy → Accessibility |
-| **Screen Recording** (optional) | Live thumbnails when you hover a window button | System Preferences → Security & Privacy → Privacy → Screen Recording |
+| **Screen Recording** (optional) | Live previews and Peek when you hover a window button | System Preferences → Security & Privacy → Privacy → Screen Recording |
 
 The first time it runs, DeskBar shows an amber banner in the taskbar. Click it to open the right page in System Preferences, then tick **DeskBar**. If DeskBar does not react right away, quit it and start it again.
 
@@ -124,9 +124,35 @@ You can change all of these in [Mouse shortcuts](#13-mouse-shortcuts).
 
 A minimized window keeps its button, which is dimmed. Click it to restore the window.
 
-### Thumbnails
+### Hover: previews, info cards and Peek
 
-Hover over a button to see a live thumbnail of the window. This needs the Screen Recording permission. You set the size in **Appearance → Thumbnail size** and the delay before it appears in **Behavior → Hover delay**.
+Rest the pointer on a window button and a small window appears above it. You set it up in **Settings → Hover**:
+
+| Setting | What it does |
+|---------|-------------|
+| **Show a window when the pointer rests on a window button** | The main switch. Turn it off and nothing appears. |
+| **Delay** | Instant, 0.25, 0.5, 0.75, 1, 1.5 or 2 seconds |
+| **Show** | **Live preview**, a picture of the window. **Live preview with close and minimize buttons**, the same with **–** and **✕** in the corner, as on Windows. **Info card**: the app icon, the full title, the app's name, and its CPU and memory use, updated every second. **Full title only**. |
+| **Animation** | **Fade in**, or **Appear at once** |
+| **Preview size** | The size of the live preview |
+| **Show all windows of the app side by side** | Shows every window of that app, not just the one you point at |
+| **Peek** (experimental) | Rest on a preview, card or title for a moment: the screen dims and that window is shown at its real place and size, like Aero Peek on Windows. |
+| **Media controls** | **⏮ ⏯ ⏭** under Music and Spotify |
+| **Light up window buttons under the pointer** | The highlight on the button itself |
+| **Show names on the launcher, tray icons, clock and Start button** | The small name labels. They follow the same delay. |
+
+**Using it**
+
+- **Click** a preview, card or title to switch to that window.
+- **Move the pointer up** into the hover window: it stays open while the pointer is inside it, so you can reach the buttons.
+- **Slide along the taskbar**: once a hover window is open, it follows to the next button at once, without the delay.
+- Any click elsewhere or a key press closes it.
+
+**Good to know**
+
+- The live preview and Peek need the **Screen Recording** permission. The info card and the title don't.
+- Minimized windows have no picture; their preview shows the app icon and "Minimized".
+- The media buttons work like the keyboard's media keys, so they control the app that is playing.
 
 ### Reordering
 
@@ -479,13 +505,13 @@ Choose these in **Settings → Appearance**. Any theme works with any layout.
 | **Medium** | 24 pt | 40 pt | 12 pt | 200 pt | The standard size, the same as the first-launch defaults |
 | **Large** | 32 pt | 46 pt | 13 pt | 220 pt | Large screens, TVs, or when you sit far away |
 
-A preset sets the sliders under it, and the hover thumbnails follow too. You can fine-tune the sliders afterwards. The preset then shows as unselected, because your sizes no longer match any of them.
+A preset sets the sliders under it, and the hover preview size follows too. You can fine-tune the sliders afterwards. The preset then shows as unselected, because your sizes no longer match any of them.
 
 Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The taskbar never gets lower than its buttons.
 
 ### Size and details
 
-- **Taskbar height**, **Title font size**, **Icon size**, **Max task width** and **Thumbnail size** are sliders. **Reset Sliders to Defaults** puts them back.
+- **Taskbar height**, **Title font size**, **Icon size** and **Max task width** are sliders (the preview size is in **Hover**). **Reset Sliders to Defaults** puts them back.
 - **Show separator lines** turns the thin lines around the pinned apps and the tray on or off.
 
 ---
@@ -583,13 +609,11 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 | **Max task width** | The widest a window button can get |
 | **Show titles** | Off gives icon-only buttons |
 | **Show separator lines** | The thin divider lines |
-| **Thumbnail size** | The size of the hover thumbnails |
 
 ### Behavior
 
 | Setting | What it does |
 |---------|-------------|
-| **Hover delay** | How long you hover before a thumbnail appears |
 | **Window grouping** | Never, Automatic or Always |
 | **Drag reorder** | Lets you drag window buttons into a new order |
 | **Click active window** | **Minimize** or **Hide (instant)** |
@@ -600,6 +624,10 @@ Window buttons grow with the icon: a 32 pt icon gets a 40 pt tall button. The ta
 | **Show on all monitors** | Shows a taskbar on every screen |
 | **Enable Alt-Tab / Option-Tab window switcher** | The keyboard window switcher |
 | **Enable Apps launcher shortcut** | A key combination that opens Launchpad |
+
+### Hover
+
+Everything that happens when the pointer rests on a window button: on or off, delay, what to show (live preview, preview with buttons, info card, title), animation, preview size, all windows of the app, Peek, media controls, the button highlight and names on the other taskbar items. See [Hover](#hover-previews-info-cards-and-peek).
 
 ### Widgets
 
