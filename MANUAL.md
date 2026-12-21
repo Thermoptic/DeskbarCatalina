@@ -278,7 +278,7 @@ You can add one in two ways:
 - **Drag and drop:** drag a folder from Finder onto an empty part of the launcher, or onto a pinned app. The launcher lights up while you drag. When you drop the folder, it becomes a blue Quick Folder that opens as a list. A folder that is already there is not added twice.
 - **From Settings:** go to **Settings → Launcher → Quick Folders → Add Quick Folder…** and fill in the window described next.
 
-To change a Quick Folder later, choose it in the Quick Folders pop-up menu and click **Edit…**, or right-click its icon and choose **Edit in Settings…**. **Remove** deletes it from the launcher. The folder on disk is not touched.
+Every Quick Folder is listed in the table in **Settings → Launcher**, after the pinned apps, marked **Quick Folder** with its path. Press **Edit…** or **Remove** at the right end of its row to change or delete it, or right-click its icon in the taskbar and choose **Edit in Settings…**. **Remove** deletes it from the launcher. The folder on disk is not touched.
 
 ### The Quick Folder window
 
@@ -790,8 +790,8 @@ Left, middle and right click (plus double-click on the empty area) for window bu
 | Setting | What it does |
 |---------|-------------|
 | **Show Downloads** | The Downloads stack icon |
-| **Quick Folders** | Choose a folder, then **Edit…**, **Remove** or **Add Quick Folder…** |
-| **Pinned apps** | Add with **Add...**, remove, and drag to reorder |
+| **Quick Folders** | **Add Quick Folder…**. The folders you make are listed in the table below, with **Edit…** and **Remove** on each row |
+| **Launcher icons** (table) | The pinned apps, then the Quick Folders, as in the launcher. Remove an app with **Remove App** and drag apps to reorder them |
 
 ### Tray
 

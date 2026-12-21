@@ -12,6 +12,7 @@ final class SettingsView: NSView {
         static let icon = NSUserInterfaceItemIdentifier("icon")
         static let name = NSUserInterfaceItemIdentifier("name")
         static let bundleIdentifier = NSUserInterfaceItemIdentifier("bundleIdentifier")
+        static let actions = NSUserInterfaceItemIdentifier("launcherActions")
     }
 
     private enum BlacklistColumn {
@@ -117,10 +118,7 @@ final class SettingsView: NSView {
 
     private let showDownloadsStackCheckbox = NSButton(checkboxWithTitle: "Show Downloads (recent downloads, after the pinned apps)", target: nil, action: nil)
     // WinDock: Quick Folders (Settings > Launcher).
-    private let quickFoldersPopup = NSPopUpButton()
     private let addQuickFolderButton = NSButton(title: "Add Quick Folder…", target: nil, action: nil)
-    private let editQuickFolderButton = NSButton(title: "Edit…", target: nil, action: nil)
-    private let removeQuickFolderButton = NSButton(title: "Remove", target: nil, action: nil)
     private var activeQuickFolderEditor: QuickFolderEditor?
     private let systemTrayToggleAllButton = NSButton(title: "Turn All Off", target: nil, action: nil)
     private let showZoneSeparatorsCheckbox = NSButton(checkboxWithTitle: "Show separator lines (pinned apps and tray icons)", target: nil, action: nil)
@@ -151,7 +149,7 @@ final class SettingsView: NSView {
 
     private let launcherTableView = NSTableView()
     private let launcherScrollView = NSScrollView()
-    private let removePinnedAppButton = NSButton(title: "Remove", target: nil, action: nil)
+    private let removePinnedAppButton = NSButton(title: "Remove App", target: nil, action: nil)
     private let blacklistTableView = NSTableView()
     private let blacklistScrollView = NSScrollView()
     private let removeBlacklistButton = NSButton(title: "Remove", target: nil, action: nil)
@@ -469,15 +467,22 @@ final class SettingsView: NSView {
 
         let nameColumn = NSTableColumn(identifier: LauncherColumn.name)
         nameColumn.title = "Name"
-        nameColumn.width = 180
+        nameColumn.width = 150
 
         let bundleIdentifierColumn = NSTableColumn(identifier: LauncherColumn.bundleIdentifier)
-        bundleIdentifierColumn.title = "Bundle ID"
-        bundleIdentifierColumn.width = 280
+        bundleIdentifierColumn.title = "Bundle ID / kind"
+        bundleIdentifierColumn.width = 250
+
+        let actionsColumn = NSTableColumn(identifier: LauncherColumn.actions)
+        actionsColumn.title = ""
+        actionsColumn.width = 130
+        actionsColumn.minWidth = 130
+        actionsColumn.maxWidth = 130
 
         launcherTableView.addTableColumn(iconColumn)
         launcherTableView.addTableColumn(nameColumn)
         launcherTableView.addTableColumn(bundleIdentifierColumn)
+        launcherTableView.addTableColumn(actionsColumn)
         launcherTableView.headerView = NSTableHeaderView()
         launcherTableView.usesAlternatingRowBackgroundColors = true
         launcherTableView.allowsMultipleSelection = false
@@ -1009,7 +1014,7 @@ final class SettingsView: NSView {
             .dropFirst()
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
-                self?.reloadQuickFoldersPopup()
+                self?.reloadLauncherTable()
             }
             .store(in: &cancellables)
 
@@ -1490,19 +1495,12 @@ final class SettingsView: NSView {
 
         let quickFoldersLabel = NSTextField(labelWithString: "Quick Folders")
         quickFoldersLabel.widthAnchor.constraint(equalToConstant: 160).isActive = true
-        quickFoldersPopup.translatesAutoresizingMaskIntoConstraints = false
-        quickFoldersPopup.widthAnchor.constraint(equalToConstant: 170).isActive = true
         addQuickFolderButton.target = self
         addQuickFolderButton.action = #selector(addQuickFolder(_:))
-        editQuickFolderButton.target = self
-        editQuickFolderButton.action = #selector(editQuickFolder(_:))
-        removeQuickFolderButton.target = self
-        removeQuickFolderButton.action = #selector(removeQuickFolder(_:))
-        let quickFoldersRow = NSStackView(views: [quickFoldersLabel, quickFoldersPopup, editQuickFolderButton, removeQuickFolderButton, addQuickFolderButton])
+        let quickFoldersRow = NSStackView(views: [quickFoldersLabel, addQuickFolderButton])
         quickFoldersRow.orientation = .horizontal
         quickFoldersRow.alignment = .centerY
         quickFoldersRow.spacing = 8
-        reloadQuickFoldersPopup()
 
         removePinnedAppButton.isEnabled = false
         let buttonRow = NSStackView(views: [removePinnedAppButton])
@@ -1516,11 +1514,12 @@ final class SettingsView: NSView {
             groups: [
                 makeGroup("Downloads and folders", rows: [
                     makeCheckboxRow(showDownloadsStackCheckbox),
-                    quickFoldersRow
+                    quickFoldersRow,
+                    makeDescriptionLabel("A Quick Folder is a button in the launcher that opens a folder as a menu. The ones you make are listed in the table below, after the pinned apps, where you can edit or remove them.")
                 ])
             ],
-            tableGroup: makeGroup("Pinned apps", rows: [
-                makeDescriptionLabel("Right-click an app in the taskbar and choose Pin to Launcher."),
+            tableGroup: makeGroup("Launcher icons", rows: [
+                makeDescriptionLabel("The apps and Quick Folders in the launcher, in the order they have there. Right-click an app in the taskbar and choose Pin to Launcher. Drag an app to change its order; Quick Folders come after the apps."),
                 launcherScrollView,
                 buttonRow
             ], fillsWidth: true)
@@ -1532,29 +1531,14 @@ final class SettingsView: NSView {
         settings.showDownloadsStack = sender.state == .on
     }
 
-    private func reloadQuickFoldersPopup() {
-        let selected = quickFoldersPopup.indexOfSelectedItem
-        quickFoldersPopup.removeAllItems()
-        if settings.quickFolders.isEmpty {
-            quickFoldersPopup.addItem(withTitle: "None")
-        } else {
-            for folder in settings.quickFolders {
-                quickFoldersPopup.addItem(withTitle: folder.name)
-                let icon = QuickFolderIcons.image(for: folder)
-                icon.size = NSSize(width: 16, height: 16)
-                quickFoldersPopup.lastItem?.image = icon
-            }
-            quickFoldersPopup.selectItem(at: min(max(0, selected), settings.quickFolders.count - 1))
+    private func reloadLauncherTable() {
+        let selectedBundleIdentifier = selectedPinnedApp?.bundleIdentifier
+        launcherTableView.reloadData()
+        if let identifier = selectedBundleIdentifier,
+           let row = pinnedAppManager.pinnedApps.firstIndex(where: { $0.bundleIdentifier == identifier }) {
+            launcherTableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
         }
-        let hasFolders = !settings.quickFolders.isEmpty
-        quickFoldersPopup.isEnabled = hasFolders
-        editQuickFolderButton.isEnabled = hasFolders
-        removeQuickFolderButton.isEnabled = hasFolders
-    }
-
-    private var selectedQuickFolderIndex: Int? {
-        let index = quickFoldersPopup.indexOfSelectedItem
-        return settings.quickFolders.indices.contains(index) ? index : nil
+        updateRemoveButtonState()
     }
 
     private func presentQuickFolderEditor(_ folder: QuickFolder?) {
@@ -1576,10 +1560,7 @@ final class SettingsView: NSView {
             } else {
                 self.settings.quickFolders.append(result)
             }
-            self.reloadQuickFoldersPopup()
-            if let index = self.settings.quickFolders.firstIndex(where: { $0.id == result.id }) {
-                self.quickFoldersPopup.selectItem(at: index)
-            }
+            self.reloadLauncherTable()
         }
     }
 
@@ -1589,20 +1570,20 @@ final class SettingsView: NSView {
     }
 
     @objc
-    private func editQuickFolder(_ sender: Any?) {
-        guard let index = selectedQuickFolderIndex else {
+    private func editQuickFolder(_ sender: NSButton) {
+        guard let identifier = sender.identifier?.rawValue,
+              let folder = settings.quickFolders.first(where: { $0.id == identifier }) else {
             return
         }
-        presentQuickFolderEditor(settings.quickFolders[index])
+        presentQuickFolderEditor(folder)
     }
 
     @objc
-    private func removeQuickFolder(_ sender: Any?) {
-        guard let index = selectedQuickFolderIndex else {
+    private func removeQuickFolder(_ sender: NSButton) {
+        guard let identifier = sender.identifier?.rawValue else {
             return
         }
-        settings.quickFolders.remove(at: index)
-        reloadQuickFoldersPopup()
+        settings.quickFolders.removeAll { $0.id == identifier }
     }
 
     private func makeBlacklistView() -> NSView {
@@ -1664,6 +1645,55 @@ final class SettingsView: NSView {
         ])
 
         return cell
+    }
+
+    /// One Quick Folder in the launcher table: icon, name, "Quick Folder" with its path, and
+    /// Edit… and Remove buttons at the far right.
+    private func makeQuickFolderCell(for folder: QuickFolder, column: NSTableColumn) -> NSView? {
+        switch column.identifier {
+        case LauncherColumn.icon:
+            let icon = QuickFolderIcons.image(for: folder)
+            icon.size = NSSize(width: 20, height: 20)
+            return makeImageCell(identifier: LauncherColumn.icon, image: icon)
+        case LauncherColumn.name:
+            return makeTextCell(identifier: LauncherColumn.name, text: folder.name)
+        case LauncherColumn.bundleIdentifier:
+            let cell = makeTextCell(identifier: LauncherColumn.bundleIdentifier, text: "")
+            let text = NSMutableAttributedString(
+                string: "Quick Folder",
+                attributes: [.font: NSFont.boldSystemFont(ofSize: 12), .foregroundColor: NSColor.labelColor]
+            )
+            let path = (folder.path as NSString).abbreviatingWithTildeInPath
+            text.append(NSAttributedString(
+                string: "   " + path,
+                attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor]
+            ))
+            cell.textField?.attributedStringValue = text
+            return cell
+        case LauncherColumn.actions:
+            let cell = NSTableCellView()
+            cell.identifier = LauncherColumn.actions
+            let editButton = NSButton(title: "Edit…", target: self, action: #selector(editQuickFolder(_:)))
+            let removeButton = NSButton(title: "Remove", target: self, action: #selector(removeQuickFolder(_:)))
+            for button in [editButton, removeButton] {
+                button.bezelStyle = .rounded
+                button.controlSize = .small
+                button.font = NSFont.systemFont(ofSize: 11)
+                button.identifier = NSUserInterfaceItemIdentifier(folder.id)
+            }
+            let stack = NSStackView(views: [editButton, removeButton])
+            stack.orientation = .horizontal
+            stack.spacing = 6
+            stack.translatesAutoresizingMaskIntoConstraints = false
+            cell.addSubview(stack)
+            NSLayoutConstraint.activate([
+                stack.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -6),
+                stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
+            ])
+            return cell
+        default:
+            return nil
+        }
     }
 
     private func makeTextCell(identifier: NSUserInterfaceItemIdentifier, text: String) -> NSTableCellView {
@@ -2550,7 +2580,7 @@ final class SettingsView: NSView {
 extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
     func numberOfRows(in tableView: NSTableView) -> Int {
         if tableView === launcherTableView {
-            return pinnedAppManager.pinnedApps.count
+            return pinnedAppManager.pinnedApps.count + settings.quickFolders.count
         }
 
         if tableView === blacklistTableView || tableView.identifier?.rawValue == "runningAppsTable" {
@@ -2566,6 +2596,14 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
         }
 
         if tableView === launcherTableView {
+            // Pinned apps first, then the Quick Folders, as in the launcher.
+            let quickFolderIndex = row - pinnedAppManager.pinnedApps.count
+            if quickFolderIndex >= 0 {
+                guard settings.quickFolders.indices.contains(quickFolderIndex) else {
+                    return nil
+                }
+                return makeQuickFolderCell(for: settings.quickFolders[quickFolderIndex], column: tableColumn)
+            }
             guard pinnedAppManager.pinnedApps.indices.contains(row) else {
                 return nil
             }
@@ -2579,6 +2617,8 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
                 return makeTextCell(identifier: LauncherColumn.name, text: pinnedApp.name)
             case LauncherColumn.bundleIdentifier:
                 return makeTextCell(identifier: LauncherColumn.bundleIdentifier, text: pinnedApp.bundleIdentifier)
+            case LauncherColumn.actions:
+                return NSView()
             default:
                 return nil
             }
@@ -2617,7 +2657,7 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
     }
 
     func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> (NSPasteboardWriting)? {
-        guard tableView === launcherTableView else {
+        guard tableView === launcherTableView, row < pinnedAppManager.pinnedApps.count else {
             return nil
         }
 
@@ -2640,7 +2680,8 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
             return []
         }
 
-        tableView.setDropRow(row, dropOperation: .above)
+        // Apps can only be dropped among the apps, above the Quick Folders.
+        tableView.setDropRow(min(row, pinnedAppManager.pinnedApps.count), dropOperation: .above)
         return .move
     }
 
@@ -2660,6 +2701,10 @@ extension SettingsView: NSTableViewDataSource, NSTableViewDelegate {
             return false
         }
 
+        guard sourceRow < pinnedAppManager.pinnedApps.count else {
+            return false
+        }
+        let row = min(row, pinnedAppManager.pinnedApps.count)
         let destinationRow = sourceRow < row ? row - 1 : row
         pinnedAppManager.reorder(from: sourceRow, to: destinationRow)
 
