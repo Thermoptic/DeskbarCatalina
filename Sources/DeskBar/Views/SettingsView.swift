@@ -478,6 +478,12 @@ final class SettingsView: NSView {
         actionsColumn.width = 130
         actionsColumn.minWidth = 130
         actionsColumn.maxWidth = 130
+        // Only the Bundle ID / kind column stretches, so the table has no empty strip at the right.
+        iconColumn.resizingMask = []
+        nameColumn.resizingMask = []
+        actionsColumn.resizingMask = []
+        bundleIdentifierColumn.resizingMask = .autoresizingMask
+        launcherTableView.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
 
         launcherTableView.addTableColumn(iconColumn)
         launcherTableView.addTableColumn(nameColumn)
@@ -1410,10 +1416,10 @@ final class SettingsView: NSView {
         return label
     }
 
-    private func makeDescriptionLabel(_ text: String) -> NSView {
+    private func makeDescriptionLabel(_ text: String, width: CGFloat = 500) -> NSView {
         let label = NSTextField(wrappingLabelWithString: text)
         label.textColor = .secondaryLabelColor
-        label.preferredMaxLayoutWidth = 500
+        label.preferredMaxLayoutWidth = width
         return label
     }
 
@@ -1508,6 +1514,7 @@ final class SettingsView: NSView {
         buttonRow.alignment = .centerY
 
         launcherScrollView.setContentHuggingPriority(NSLayoutConstraint.Priority(rawValue: 1), for: .vertical)
+        launcherScrollView.widthAnchor.constraint(equalToConstant: 600).isActive = true
         launcherScrollView.heightAnchor.constraint(greaterThanOrEqualToConstant: 140).isActive = true
 
         return makeTableTab(
@@ -1519,10 +1526,10 @@ final class SettingsView: NSView {
                 ])
             ],
             tableGroup: makeGroup("Launcher icons", rows: [
-                makeDescriptionLabel("The apps and Quick Folders in the launcher, in the order they have there. Right-click an app in the taskbar and choose Pin to Launcher. Drag an app to change its order; Quick Folders come after the apps."),
+                makeDescriptionLabel("The apps and Quick Folders in the launcher, in the order they have there. Right-click an app in the taskbar and choose Pin to Launcher. Drag an app to change its order; Quick Folders come after the apps.", width: 600),
                 launcherScrollView,
                 buttonRow
-            ], fillsWidth: true)
+            ])
         )
     }
 
@@ -2855,6 +2862,7 @@ private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
     private let countLabel = NSTextField(labelWithString: "")
     private let scrollView = NSScrollView()
     private let listStack = NSStackView()
+    private let listDocument = SettingsFlippedView()
     private var namesByIdentifier: [String: String] = [:]
     private var checkboxesByIdentifier: [String: NSButton] = [:]
     private var cancellables = Set<AnyCancellable>()
@@ -2891,7 +2899,9 @@ private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
         scrollView.borderType = .bezelBorder
         scrollView.drawsBackground = true
         scrollView.backgroundColor = .textBackgroundColor
-        scrollView.documentView = listStack
+        listDocument.translatesAutoresizingMaskIntoConstraints = false
+        listDocument.addSubview(listStack)
+        scrollView.documentView = listDocument
 
         addSubview(searchField)
         addSubview(filterControl)
@@ -2917,9 +2927,13 @@ private final class AppTrayAppListView: NSView, NSSearchFieldDelegate {
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
             scrollView.heightAnchor.constraint(equalToConstant: 250),
 
-            listStack.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor),
-            listStack.leadingAnchor.constraint(equalTo: scrollView.contentView.leadingAnchor),
-            listStack.trailingAnchor.constraint(equalTo: scrollView.contentView.trailingAnchor)
+            listDocument.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor),
+            listDocument.leadingAnchor.constraint(equalTo: scrollView.contentView.leadingAnchor),
+            listDocument.trailingAnchor.constraint(equalTo: scrollView.contentView.trailingAnchor),
+            listStack.topAnchor.constraint(equalTo: listDocument.topAnchor),
+            listStack.leadingAnchor.constraint(equalTo: listDocument.leadingAnchor),
+            listStack.trailingAnchor.constraint(equalTo: listDocument.trailingAnchor),
+            listStack.bottomAnchor.constraint(equalTo: listDocument.bottomAnchor)
         ])
 
         settings.$hiddenTrayApps
