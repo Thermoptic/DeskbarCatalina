@@ -22,7 +22,7 @@ This edition is made for people who run Catalina on Macs that Apple no longer su
 
 ## Download
 
-**[⬇ Download DeskBar - Catalina Edition v0.5.0 (.zip, 2.4 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.5.0.zip)**
+**[⬇ Download DeskBar - Catalina Edition v0.6.0 (.zip, 2.4 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.6.0.zip)**
 
 1. Unzip it and move **DeskBar.app** to your Applications folder.
 2. **The first time, right-click DeskBar.app and choose Open**, then click **Open** in the dialog. The app is signed with a local certificate, not by Apple, so Gatekeeper blocks a normal double-click the first time.
@@ -232,9 +232,11 @@ Four small widgets sit in the taskbar, left of the app tray. Each one **folds in
 
 ## What's new
 
-### Newer than the v0.5.0 download (in the source, not yet in a zip)
+### v0.6.0
 - **Taskbar menu:** the right-click menu on a free spot of the taskbar is now yours to build, in Shortcuts. Add entries with a name and any action from the shortcut list (including the new Log out, Sleep, Restart and Shut down), rename them, remove them, and drag them into the order you want. Settings… is always there.
 - **Log out, Sleep, Restart and Shut down** as shortcut actions.
+- **Launcher settings:** Quick Folders are now listed in the same table as the pinned apps, marked **Quick Folder** with their path, with **Edit…** and **Remove** at the right end of each row.
+- **Tidier settings:** the App Tray list starts at the top, and the Launcher table has even margins and no empty strips.
 
 ### v0.5.0
 - **Slider widgets:** Screen capture, Quick commands and Now playing, plus System resources, grouped between shared separators, folded in by default, with a label above each button and a setting to fold in after use.

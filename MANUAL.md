@@ -1,6 +1,6 @@
 # DeskBar - Catalina Edition: User Manual
 
-This manual covers everything in DeskBar - Catalina Edition, from the first launch to every setting. It matches **v0.5.0**, the current download.
+This manual covers everything in DeskBar - Catalina Edition, from the first launch to every setting. It matches **v0.6.0**, the current download.
 
 [← Back to the README](README.md)
 
