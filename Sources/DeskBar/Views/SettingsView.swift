@@ -349,6 +349,7 @@ final class SettingsView: NSView {
                 (title: "Your commands", rows: quickCommandPanel.commandRows)
             ]),
             makeGroup("Now playing", rows: nowPlayingPanel.rows),
+            makeGroup("Desktops", rows: makeDesktopsWidgetRows()),
             makeGroup("System resources", rows: [
                 makeCheckboxRow(showSystemResourceWidgetCheckbox),
                 makeLabeledControlRow(label: "Location", control: systemResourceWidgetLocationPopupButton),
@@ -1359,6 +1360,29 @@ final class SettingsView: NSView {
     private func updateSystemTrayToggleAllButton() {
         let anyOn = systemTrayOptions.contains { settings[keyPath: $0.keyPath] }
         systemTrayToggleAllButton.title = anyOn ? "Turn All Off" : "Turn All On"
+    }
+
+    private func makeDesktopsWidgetRows() -> [NSView] {
+        let widget = SpacesWidgetSettings.shared
+        let show = NSButton(checkboxWithTitle: "Show the desktops widget", target: self, action: #selector(showDesktopsWidgetChanged(_:)))
+        show.state = widget.showWidget ? .on : .off
+        let foldIn = NSButton(checkboxWithTitle: "Fold in after switching desktop", target: self, action: #selector(desktopsFoldInChanged(_:)))
+        foldIn.state = widget.collapseAfterUse ? .on : .off
+        return [
+            makeCheckboxRow(show),
+            makeCheckboxRow(foldIn),
+            makeDescriptionLabel("One button for each desktop (Space) with the number of windows on it. Hover to see the windows, click to go there. Switching uses Ctrl + left and right arrow, so keep those shortcuts on in System Preferences > Keyboard > Shortcuts > Mission Control.")
+        ]
+    }
+
+    @objc
+    private func showDesktopsWidgetChanged(_ sender: NSButton) {
+        SpacesWidgetSettings.shared.showWidget = sender.state == .on
+    }
+
+    @objc
+    private func desktopsFoldInChanged(_ sender: NSButton) {
+        SpacesWidgetSettings.shared.collapseAfterUse = sender.state == .on
     }
 
     private func makeGroup(_ title: String, subtitle: String? = nil, rows: [NSView], fillsWidth: Bool = false) -> NSView {

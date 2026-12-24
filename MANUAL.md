@@ -97,7 +97,7 @@ This is the default **Full Width** layout, from left to right:
 | **App tray** | Small icons for running apps that have no open windows. |
 | **System tray** | Volume, network, Bluetooth, battery, keyboard language and eject. |
 | **Clock** | The time, and optionally the date. |
-| **Slider widgets** | System resources, Screen capture, Quick commands and Now playing. Each folds in to one small button. See [chapter 11](#11-the-app-tray-system-resources-screen-capture-quick-commands-and-now-playing). |
+| **Slider widgets** | System resources, Screen capture, Quick commands, Now playing and Desktops. Each folds in to one small button. See [chapter 11](#11-the-app-tray-system-resources-screen-capture-quick-commands-and-now-playing). |
 | **Desktop button** | A thin button at the far right. By default it minimizes all windows; its clicks are set in Shortcuts. |
 
 The thin vertical lines are **separator lines**. You can turn them off in **Settings → Appearance → Show separator lines**, and nothing moves when you do.
@@ -473,7 +473,7 @@ The widget can **fold in to one small button** (the arrow at its right end) and 
 
 ### Slider widgets: grouped, with a label above each button
 
-System resources, Screen capture, Quick commands and Now playing are **slider widgets**: each folds in to a button and expands to a row. Those that are switched on **sit together as one group**: one separator line before the group, none between the widgets, and one after. Turning a widget on or off never leaves a double line.
+System resources, Screen capture, Quick commands, Now playing and Desktops are **slider widgets**: each folds in to a button and expands to a row. Those that are switched on **sit together as one group**: one separator line before the group, none between the widgets, and one after. Turning a widget on or off never leaves a double line.
 
 **Folded in at first start.** All four begin folded in the first time you run DeskBar. A widget that is unfolded gets its **own separator line on its left**, and the widget after it gets one too, so there is a line on both sides of an unfolded row.
 
@@ -567,6 +567,18 @@ It follows whatever macOS counts as the current player, so it works with **Music
 In **Settings → Widgets → Now playing** you can fold it in after every press, hide the previous and next buttons or the text, choose how wide the text is, and hide the whole widget when nothing is playing.
 
 Good to know: the artist and title come from a macOS service that is not officially documented, so a future macOS version could stop providing them. If that ever happens the three buttons still work, because they fall back to the keyboard's media keys, and only the text is lost. The media key fallback uses the Accessibility permission DeskBar already has.
+
+### Desktops
+
+Folded in it is one button with four small squares. Unfolded it has **one button for each desktop** (Space), in the same order as in Mission Control. The number is how many windows are on that desktop, and the desktop you are on is highlighted.
+
+- **Hover** a button to see which windows are there. Window titles need the Screen Recording permission; without it you see the app names.
+- **Click** a button to go to that desktop. DeskBar presses Ctrl + left or right arrow for you, so keep those shortcuts turned on in **System Preferences → Keyboard → Shortcuts → Mission Control**.
+- A desktop you add or remove in Mission Control appears or disappears within about a second.
+- Minimized windows and hidden apps are not counted. Full screen apps have their own space and get no button.
+- With several displays, each taskbar shows the desktops of its own display.
+
+macOS has no official way to read desktops, so the widget uses hidden macOS functions that a future version could change. Turn it off in **Settings → Widgets → Desktops**.
 
 ### Activity mode
 

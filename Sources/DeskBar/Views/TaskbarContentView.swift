@@ -21,6 +21,7 @@ final class TaskbarContentView: NSView {
     private let screenCaptureWidgetView: ScreenCaptureWidgetView
     /// WinDock: buttons you make yourself (Settings > Widgets > Quick commands).
     private let quickCommandsWidgetView: QuickCommandsWidgetView
+    private let spacesWidgetView: SpacesWidgetView
     private let nowPlayingWidgetView: NowPlayingWidgetView
     private let runningAppTrayView: RunningAppTrayView
     /// WinDock: clock at the far right.
@@ -127,6 +128,7 @@ final class TaskbarContentView: NSView {
         screenCaptureWidgetView = ScreenCaptureWidgetView(taskbarSettings: settings)
         quickCommandsWidgetView = QuickCommandsWidgetView(taskbarSettings: settings)
         nowPlayingWidgetView = NowPlayingWidgetView(taskbarSettings: settings)
+        spacesWidgetView = SpacesWidgetView(taskbarSettings: settings, displayID: displayID)
         if let smPluginService = smPluginService {
             sessionManagerWidgetView = SessionManagerWidgetView(
                 settings: settings,
@@ -193,6 +195,14 @@ final class TaskbarContentView: NSView {
             self?.applyResponsiveWidthCapsNowOrSchedule()
         }
         nowPlayingWidgetView.openSettingsHandler = { [weak self] in
+            self?.openSettingsHandler()
+        }
+        spacesWidgetView.preferredWidthDidChange = { [weak self] in
+            self?.regroupSliderWidgets()
+            self?.schedulePreferredWidthNotification()
+            self?.applyResponsiveWidthCapsNowOrSchedule()
+        }
+        spacesWidgetView.openSettingsHandler = { [weak self] in
             self?.openSettingsHandler()
         }
         regroupSliderWidgets()
@@ -266,6 +276,7 @@ final class TaskbarContentView: NSView {
         contentWidth += screenCaptureWidgetView.preferredContentWidth()
         contentWidth += quickCommandsWidgetView.preferredContentWidth()
         contentWidth += nowPlayingWidgetView.preferredContentWidth()
+        contentWidth += spacesWidgetView.preferredContentWidth()
         contentWidth += systemTrayView.preferredContentWidth()
         contentWidth += clockView.preferredContentWidth()
         contentWidth += desktopButtonView.preferredContentWidth()
@@ -422,7 +433,8 @@ final class TaskbarContentView: NSView {
             (systemResourceWidgetView, systemResourceWidgetView.isExpandedLook, systemResourceWidgetView.setLeadingSeparatorVisible),
             (screenCaptureWidgetView, screenCaptureWidgetView.isExpandedLook, screenCaptureWidgetView.setLeadingSeparatorVisible),
             (quickCommandsWidgetView, quickCommandsWidgetView.isExpandedLook, quickCommandsWidgetView.setLeadingSeparatorVisible),
-            (nowPlayingWidgetView, nowPlayingWidgetView.isExpandedLook, nowPlayingWidgetView.setLeadingSeparatorVisible)
+            (nowPlayingWidgetView, nowPlayingWidgetView.isExpandedLook, nowPlayingWidgetView.setLeadingSeparatorVisible),
+            (spacesWidgetView, spacesWidgetView.isExpandedLook, spacesWidgetView.setLeadingSeparatorVisible)
         ]
         // The first widget of the group always has the separator in front of it. A later one
         // gets its own line only while it is unfolded.
@@ -455,6 +467,7 @@ final class TaskbarContentView: NSView {
             screenCaptureWidgetView,
             quickCommandsWidgetView,
             nowPlayingWidgetView,
+            spacesWidgetView,
             runningAppTrayView,
             systemTrayView,
             clockView,
@@ -591,6 +604,7 @@ final class TaskbarContentView: NSView {
         zonesStackView.addArrangedSubview(screenCaptureWidgetView)
         zonesStackView.addArrangedSubview(quickCommandsWidgetView)
         zonesStackView.addArrangedSubview(nowPlayingWidgetView)
+        zonesStackView.addArrangedSubview(spacesWidgetView)
         zonesStackView.addArrangedSubview(runningAppTrayView)
         zonesStackView.addArrangedSubview(systemTrayView)
         zonesStackView.addArrangedSubview(clockView)
@@ -1834,6 +1848,7 @@ final class TaskbarContentView: NSView {
         width += screenCaptureWidgetView.preferredContentWidth()
         width += quickCommandsWidgetView.preferredContentWidth()
         width += nowPlayingWidgetView.preferredContentWidth()
+        width += spacesWidgetView.preferredContentWidth()
         width += systemTrayView.preferredContentWidth()
         width += clockView.preferredContentWidth()
         width += desktopButtonView.preferredContentWidth()

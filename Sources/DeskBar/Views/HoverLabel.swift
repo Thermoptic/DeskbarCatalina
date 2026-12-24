@@ -91,7 +91,8 @@ final class HoverLabel {
         textField.font = NSFont.systemFont(ofSize: 12, weight: .medium)
         textField.textColor = .labelColor
         textField.lineBreakMode = .byClipping
-        textField.maximumNumberOfLines = 1
+        textField.usesSingleLineMode = false
+        textField.maximumNumberOfLines = 0
 
         let effect = NSVisualEffectView()
         effect.material = .toolTip

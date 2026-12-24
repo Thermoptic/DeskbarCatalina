@@ -177,7 +177,7 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 - **Desktop button** at the far right, like on Windows.
   - Icon: monitor, stacked windows, a thin strip, or the Apple logo.
   - A click minimizes all windows by default, and a second click brings them back. Its left, middle and right click can each be set to any action in **Shortcuts → Desktop button**.
-- **Slider widgets**: System resources, Screen capture, Quick commands and Now playing. See [Slider widgets](#slider-widgets).
+- **Slider widgets**: System resources, Screen capture, Quick commands, Now playing and Desktops. See [Slider widgets](#slider-widgets).
 
 ### Slider widgets
 <p align="center">
@@ -185,7 +185,7 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 </p>
 <p align="center"><sub>Screen capture unfolded, with the label above the button under the pointer, and its box in Settings → Widgets</sub></p>
 
-Four small widgets sit in the taskbar, left of the app tray. Each one **folds in to a single button** and **unfolds to a row of buttons**, using the arrow at its right end.
+Five small widgets sit in the taskbar, left of the app tray. Each one **folds in to a single button** and **unfolds to a row of buttons**, using the arrow at its right end.
 
 **How they work**
 - **Together.** The widgets you have switched on form one group, with one separator line before it and one after it. Nothing is doubled when you turn one on or off.
@@ -203,6 +203,7 @@ Four small widgets sit in the taskbar, left of the app tray. Each one **folds in
 | **Screen capture** | Capture a selected area, a window or the whole screen, with an optional timer. **Record the screen**, with a red button and a running time. **Copy text from the screen** (OCR). A **colour picker** that copies HEX or RGB. A **recent captures box** above the widget: click a picture to copy it, Option-click for its path, drag it into any app, right-click for more. Settings for the folder, format, timer, pointer, shadow and sound. |
 | **Quick commands** | Buttons you make yourself, each with a name, an icon from a set of 44 minimalist drawings and one of five actions: open an app, file or folder; open a web address; run a shell command; run an AppleScript; or paste a piece of text. Commands that run code ask first. Start from ready-made examples such as Restart Finder, Toggle Dark Mode, Empty Trash and Stay Awake. |
 | **Now playing** | Previous, play/pause and next, with the artist and title. Works with Music, Spotify, and music or video in a browser. Folded in, it is a music-note button that lights up while something plays. It can hide itself when nothing is playing. |
+| **Desktops** | One button per desktop (Space) with the number of windows on it, and the current one highlighted. Hover to see which windows are there, click to go to that desktop. New and removed desktops show up by themselves. |
 
 ### Shortcuts
 <p align="center">
@@ -231,6 +232,9 @@ Four small widgets sit in the taskbar, left of the app tray. Each one **folds in
 - The small app icon (16/32 px, Finder list view) is stored in a format Catalina draws correctly.
 
 ## What's new
+
+### Newer than the v0.6.0 download (in the source, not yet in a zip)
+- **Desktops widget:** a slider widget with one button per desktop (Space), showing the number of windows on each. Hover to list them, click to switch.
 
 ### v0.6.0
 - **Taskbar menu:** the right-click menu on a free spot of the taskbar is now yours to build, in Shortcuts. Add entries with a name and any action from the shortcut list (including the new Log out, Sleep, Restart and Shut down), rename them, remove them, and drag them into the order you want. Settings… is always there.
