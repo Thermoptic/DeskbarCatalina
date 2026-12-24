@@ -234,6 +234,7 @@ Five small widgets sit in the taskbar, left of the app tray. Each one **folds in
 ## What's new
 
 ### Newer than the v0.6.0 download (in the source, not yet in a zip)
+- **Dynamic Resize:** an option in Appearance that keeps all window buttons equally wide and shrinks them together as more windows open.
 - **Desktops widget:** a slider widget with one button per desktop (Space), showing the number of windows on each. Hover to list them, click to switch.
 
 ### v0.6.0

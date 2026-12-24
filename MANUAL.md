@@ -187,6 +187,7 @@ The colours come from the theme, so every style works with every theme.
 - **Icon size**: 16–40 pt.
 - **Title font size**.
 - **Max task width**: the widest a button can get.
+- **Dynamic Resize**: every button is the max width while there is room, and they all shrink equally as you open more windows, down to just the icon. The slider is locked while it is on; to change the width, turn it off, move the slider and turn it on again. For shrinking instead of grouping, set **Behavior → Window grouping** to **Never**.
 
 ### Attention and progress
 

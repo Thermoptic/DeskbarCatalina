@@ -342,7 +342,12 @@ final class TaskButtonView: NSView, NSDraggingSource {
     }
 
     private var adaptiveTaskWidth: CGFloat {
-        Self.preferredWidth(
+        // WinDock "Dynamic resize": every button asks for the same width, whatever its title,
+        // so the width planner shrinks them all equally.
+        if settings.dynamicTaskResize && settings.showTitles && !showsPluginActionButton && agentAnnotation == nil {
+            return maxWidth
+        }
+        return Self.preferredWidth(
             title: resolvedTitle(),
             font: titleLabel.font ?? NSFont.systemFont(ofSize: settings.titleFontSize),
             maxWidth: maxWidth,
@@ -889,6 +894,13 @@ final class TaskButtonView: NSView, NSDraggingSource {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.maxWidth = value
+                self?.updateWidthConstraint()
+            }
+            .store(in: &cancellables)
+
+        settings.$dynamicTaskResize
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
                 self?.updateWidthConstraint()
             }
             .store(in: &cancellables)

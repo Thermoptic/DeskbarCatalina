@@ -81,6 +81,7 @@ final class SettingsView: NSView {
     private let titleFontSizeSlider = NSSlider(value: 12, minValue: 8, maxValue: 18, target: nil, action: nil)
     private let taskIconSizeSlider = NSSlider(value: 24, minValue: 16, maxValue: 40, target: nil, action: nil)
     private let maxTaskWidthSlider = NSSlider(value: 200, minValue: 100, maxValue: 400, target: nil, action: nil)
+    private let dynamicTaskResizeCheckbox = NSButton(checkboxWithTitle: "Dynamic Resize", target: nil, action: nil)
     private let showTitlesCheckbox = NSButton(checkboxWithTitle: "Show titles", target: nil, action: nil)
     private let thumbnailSizeSlider = NSSlider(value: 200, minValue: 100, maxValue: 400, target: nil, action: nil)
     private let resetAppearanceSlidersButton = NSButton(title: "Reset Sliders to Defaults", target: nil, action: nil)
@@ -256,6 +257,8 @@ final class SettingsView: NSView {
                 makeLabeledControlRow(label: "Title font size", control: titleFontSizeSlider),
                 makeLabeledControlRow(label: "Icon size", control: taskIconSizeSlider),
                 makeLabeledControlRow(label: "Max task width", control: maxTaskWidthSlider),
+                makeButtonRow(dynamicTaskResizeCheckbox),
+                makeDescriptionLabel("Window buttons keep the max width while there is room and shrink equally as you open more windows. The slider is locked while this is on."),
                 makeButtonRow(resetAppearanceSlidersButton)
             ]),
             makeGroup("Window buttons", rows: [
@@ -610,6 +613,8 @@ final class SettingsView: NSView {
         titleFontSizeSlider.target = self
         titleFontSizeSlider.action = #selector(titleFontSizeChanged(_:))
 
+        dynamicTaskResizeCheckbox.target = self
+        dynamicTaskResizeCheckbox.action = #selector(dynamicTaskResizeChanged(_:))
         maxTaskWidthSlider.target = self
         maxTaskWidthSlider.action = #selector(maxTaskWidthChanged(_:))
 
@@ -968,6 +973,14 @@ final class SettingsView: NSView {
             .receive(on: RunLoop.main)
             .sink { [weak self] value in
                 self?.maxTaskWidthSlider.doubleValue = Double(value)
+            }
+            .store(in: &cancellables)
+
+        settings.$dynamicTaskResize
+            .receive(on: RunLoop.main)
+            .sink { [weak self] value in
+                self?.dynamicTaskResizeCheckbox.state = value ? .on : .off
+                self?.maxTaskWidthSlider.isEnabled = !value
             }
             .store(in: &cancellables)
 
@@ -2330,6 +2343,11 @@ final class SettingsView: NSView {
     @objc
     private func titleFontSizeChanged(_ sender: NSSlider) {
         settings.titleFontSize = CGFloat(sender.doubleValue)
+    }
+
+    @objc
+    private func dynamicTaskResizeChanged(_ sender: NSButton) {
+        settings.dynamicTaskResize = sender.state == .on
     }
 
     @objc

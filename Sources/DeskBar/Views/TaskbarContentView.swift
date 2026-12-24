@@ -834,6 +834,14 @@ final class TaskbarContentView: NSView {
             }
             .store(in: &cancellables)
 
+        settings.$dynamicTaskResize
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.scheduleResponsiveWidthUpdate()
+                self?.schedulePreferredWidthNotification()
+            }
+            .store(in: &cancellables)
+
         settings.$showTitles
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in

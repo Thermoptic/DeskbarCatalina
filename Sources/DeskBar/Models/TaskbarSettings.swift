@@ -320,6 +320,12 @@ class TaskbarSettings: ObservableObject {
         didSet { defaults.set(maxTaskWidth, forKey: "maxTaskWidth") }
     }
 
+    /// WinDock: all window buttons are `maxTaskWidth` wide while there is room, and shrink
+    /// together, equally, when there is not.
+    @Published var dynamicTaskResize: Bool {
+        didSet { defaults.set(dynamicTaskResize, forKey: "windockDynamicTaskResize") }
+    }
+
     @Published var showTitles: Bool {
         didSet { defaults.set(showTitles, forKey: "showTitles") }
     }
@@ -742,6 +748,7 @@ class TaskbarSettings: ObservableObject {
         taskButtonStyle = storedTaskButtonStyle
         TaskButtonView.fillsTaskbarHeight = storedTaskButtonStyle == .straightFlat
         maxTaskWidth = defaults.object(forKey: "maxTaskWidth") as? CGFloat ?? Self.defaultMaxTaskWidth
+        dynamicTaskResize = defaults.bool(forKey: "windockDynamicTaskResize")
         showTitles = defaults.object(forKey: "showTitles") as? Bool ?? true
         if let rawValue = defaults.string(forKey: "groupingMode"),
            let groupingMode = WindowGroupingMode(rawValue: rawValue) {
