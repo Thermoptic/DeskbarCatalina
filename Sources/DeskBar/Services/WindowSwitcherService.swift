@@ -478,6 +478,7 @@ final class WindowSwitcherService {
                 screen: screen,
                 items: items,
                 selectedIndex: selectedIndex,
+                style: settings.themeStyle,
                 thumbnailProvider: thumbnailProvider
             )
             panel.orderFrontRegardless()

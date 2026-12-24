@@ -727,7 +727,7 @@ The menu is shown when **Empty area → Right** is set to **Default**. If you ch
 
 | Keys | What happens |
 |------|-------------|
-| **Option-Tab** | The window switcher. Keep holding Option and press Tab to move on, and add Shift to go back. Turn it on in **Behavior → Enable Alt-Tab / Option-Tab window switcher**. |
+| **Option-Tab** | The window switcher. Keep holding Option and press Tab to move on, and add Shift to go back. Turn it on in **Behavior → Enable Alt-Tab / Option-Tab window switcher**. It is drawn in the colours of the taskbar theme, with all windows in a grid. |
 | **Apps launcher shortcut** | Opens Launchpad. Choose Control-Option-Return, Option-Space, Control-Option-Space or Tap Command in **Behavior**. |
 | **Control** (held) | Activity mode: CPU and memory per window, if turned on |
 | **Option** + click | On the clock it copies the date. On the volume icon it shows the outputs. In the Downloads stack it shows the file in Finder. On a Quick Folder drop it always copies. |

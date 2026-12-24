@@ -144,12 +144,14 @@ final class WindowSwitcherPanel: NSPanel {
         screen: NSScreen,
         items: [WindowSwitcherItem],
         selectedIndex: Int,
+        style: TaskbarThemeStyle,
         thumbnailProvider: WindowSwitcherThumbnailProvider
     ) {
         setFrame(screen.frame, display: true)
         switcherView.update(
             items: items,
             selectedIndex: selectedIndex,
+            style: style,
             thumbnailProvider: thumbnailProvider
         )
     }
@@ -160,450 +162,285 @@ final class WindowSwitcherPanel: NSPanel {
     }
 }
 
+/// WinDock: a box in the current taskbar theme, centered on the screen, holding the windows
+/// in a grid (as many rows as needed, smaller cards when there are very many).
 private final class WindowSwitcherOverlayView: NSView {
-    private let backdropView = NSVisualEffectView()
-    private let dimmingView = NSView()
-    private let glassView = LiquidGlassContainerView()
-    private let scrollView = NSScrollView()
-    private let stackView = NSStackView()
+    private static let cardSize = CGSize(width: 228, height: 176)
+    private static let cardSpacing: CGFloat = 10
+    private static let boxPadding: CGFloat = 16
+    private static let boxRadius: CGFloat = 14
+
+    private let shadowView = NSView()
+    private let boxView = TaskbarThemeBackgroundView()
+    private let cardContainer = WindowSwitcherGridView()
     private var cardViews: [WindowSwitcherCardView] = []
     private var generation = UUID()
     private var selectedIndex = 0
     private var currentItemIDs: [String] = []
-    private var currentItems: [WindowSwitcherItem] = []
-    private weak var thumbnailProvider: WindowSwitcherThumbnailProvider?
-
-    private var reduceTransparency: Bool {
-        NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
-    }
-
-    private var increaseContrast: Bool {
-        NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
-    }
+    private var style = TaskbarThemeStyle.macOSGray
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
-
-        backdropView.material = .hudWindow
-        backdropView.blendingMode = .behindWindow
-        backdropView.state = .active
-        addSubview(backdropView)
-
-        dimmingView.wantsLayer = true
-        addSubview(dimmingView)
-
-        glassView.wantsLayer = true
-        addSubview(glassView)
-
-        scrollView.drawsBackground = false
-        scrollView.hasHorizontalScroller = false
-        scrollView.hasVerticalScroller = false
-        scrollView.borderType = .noBorder
-        scrollView.automaticallyAdjustsContentInsets = false
-        scrollView.contentInsets = NSEdgeInsets(top: 0, left: 28, bottom: 0, right: 28)
-        addSubview(scrollView)
-
-        stackView.orientation = .horizontal
-        stackView.alignment = .centerY
-        stackView.spacing = 18
-        stackView.edgeInsets = NSEdgeInsets(top: 18, left: 18, bottom: 18, right: 18)
-        scrollView.documentView = stackView
+        shadowView.wantsLayer = true
+        addSubview(shadowView)
+        addSubview(boxView)
+        addSubview(cardContainer)
     }
 
     required init?(coder: NSCoder) {
         nil
-    }
-
-    override func layout() {
-        super.layout()
-
-        backdropView.frame = bounds
-        dimmingView.frame = bounds
-
-        let availableWidth = max(360, bounds.width - 120)
-        let desiredWidth = CGFloat(max(1, min(cardViews.count, 5))) * 286 + 92
-        let width = min(availableWidth, max(460, desiredWidth))
-        let height = min(max(260, bounds.height - 160), selectedIndexCardHeight + 84)
-        glassView.frame = CGRect(
-            x: bounds.midX - width / 2,
-            y: bounds.midY - height / 2,
-            width: width,
-            height: height
-        )
-        scrollView.frame = glassView.frame.insetBy(dx: 22, dy: 22)
-        stackView.frame.size = stackView.fittingSize
-        updateColors()
-        centerSelectedCard()
     }
 
     func update(
         items: [WindowSwitcherItem],
         selectedIndex: Int,
+        style: TaskbarThemeStyle,
         thumbnailProvider: WindowSwitcherThumbnailProvider
     ) {
-        let nextItemIDs = items.map(\.id)
+        let nextItemIDs = items.map { $0.id }
         self.selectedIndex = min(max(0, selectedIndex), max(0, items.count - 1))
-        self.thumbnailProvider = thumbnailProvider
 
-        if nextItemIDs == currentItemIDs {
-            currentItems = items
+        if nextItemIDs == currentItemIDs && style == self.style {
             updateCardSelection()
-            prioritizeSelectedThumbnail()
-            needsLayout = true
-            layoutSubtreeIfNeeded()
-            centerSelectedCard()
+            if items.indices.contains(self.selectedIndex), let windowID = items[self.selectedIndex].cgWindowID {
+                thumbnailProvider.prioritize(windowID: windowID)
+            }
             return
         }
 
         generation = UUID()
         currentItemIDs = nextItemIDs
-        currentItems = items
+        self.style = style
+        applyTheme()
 
-        while let view = stackView.arrangedSubviews.first {
-            stackView.removeArrangedSubview(view)
-            view.removeFromSuperview()
-        }
-
-        cardViews = items.enumerated().map { index, item in
-            let cardView = WindowSwitcherCardView()
-            cardView.update(item: item, isSelected: index == self.selectedIndex)
-            stackView.addArrangedSubview(cardView)
+        cardViews.forEach { $0.removeFromSuperview() }
+        cardViews = items.map { item in
+            let cardView = WindowSwitcherCardView(item: item, style: style)
+            cardContainer.addSubview(cardView)
             return cardView
         }
-
-        loadThumbnails(for: items, thumbnailProvider: thumbnailProvider, generation: generation)
+        updateCardSelection()
+        loadThumbnails(for: items, thumbnailProvider: thumbnailProvider)
         needsLayout = true
         layoutSubtreeIfNeeded()
-        centerSelectedCard()
     }
 
     func clear() {
         generation = UUID()
         currentItemIDs.removeAll()
-        currentItems.removeAll()
-        thumbnailProvider = nil
     }
 
-    private var selectedIndexCardHeight: CGFloat {
-        246
-    }
-
-    private func loadThumbnails(
-        for items: [WindowSwitcherItem],
-        thumbnailProvider: WindowSwitcherThumbnailProvider,
-        generation: UUID
-    ) {
-        for index in Self.thumbnailLoadOrder(count: items.count, selectedIndex: selectedIndex) {
-            let item = items[index]
-            guard let cgWindowID = item.cgWindowID else {
+    private func loadThumbnails(for items: [WindowSwitcherItem], thumbnailProvider: WindowSwitcherThumbnailProvider) {
+        // The selected window first, then the ones closest to it.
+        let order = items.indices.sorted { abs($0 - selectedIndex) < abs($1 - selectedIndex) }
+        let generation = self.generation
+        for index in order {
+            guard let windowID = items[index].cgWindowID else {
                 continue
             }
-
-            if let cachedThumbnail = thumbnailProvider.cachedThumbnail(for: cgWindowID) {
-                cardViews[index].thumbnail = cachedThumbnail
-                continue
-            }
-
-            thumbnailProvider.requestThumbnail(windowID: cgWindowID) { [weak self] image in
+            thumbnailProvider.requestThumbnail(windowID: windowID) { [weak self] image in
                 guard let self = self,
                       self.generation == generation,
                       self.cardViews.indices.contains(index) else {
                     return
                 }
-
                 self.cardViews[index].thumbnail = image
             }
         }
     }
 
-    private func prioritizeSelectedThumbnail() {
-        guard
-            let thumbnailProvider = thumbnailProvider,
-            currentItems.indices.contains(selectedIndex),
-            let cgWindowID = currentItems[selectedIndex].cgWindowID
-        else {
-            return
-        }
-
-        thumbnailProvider.prioritize(windowID: cgWindowID)
-        guard cardViews.indices.contains(selectedIndex), cardViews[selectedIndex].thumbnail == nil else {
-            return
-        }
-
-        let generation = self.generation
-        let selectedIndex = self.selectedIndex
-        thumbnailProvider.requestThumbnail(windowID: cgWindowID) { [weak self] image in
-            guard let self = self,
-                  self.generation == generation,
-                  self.cardViews.indices.contains(selectedIndex) else {
-                return
-            }
-
-            self.cardViews[selectedIndex].thumbnail = image
-        }
-    }
-
-    private static func thumbnailLoadOrder(count: Int, selectedIndex: Int) -> [Int] {
-        guard count > 0 else {
-            return []
-        }
-
-        let selectedIndex = min(max(0, selectedIndex), count - 1)
-        var orderedIndexes: [Int] = []
-        var seenIndexes = Set<Int>()
-
-        for distance in 0..<count {
-            for index in [selectedIndex + distance, selectedIndex - distance] {
-                guard index >= 0, index < count, seenIndexes.insert(index).inserted else {
-                    continue
-                }
-
-                orderedIndexes.append(index)
-            }
-        }
-
-        return orderedIndexes
-    }
-
     private func updateCardSelection() {
         for (index, cardView) in cardViews.enumerated() {
-            cardView.updateSelection(isSelected: index == selectedIndex)
+            cardView.isSelected = index == selectedIndex
         }
     }
 
-    private func updateColors() {
-        backdropView.alphaValue = reduceTransparency ? 0 : 0.28
-        let dimAlpha: CGFloat
-        if increaseContrast {
-            dimAlpha = 0.42
-        } else if reduceTransparency {
-            dimAlpha = 0.78
-        } else {
-            dimAlpha = 0.16
+    private var isDark: Bool {
+        let appearance = TaskbarTheme.appearance(for: style) ?? NSApp.effectiveAppearance
+        return appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    }
+
+    private func applyTheme() {
+        appearance = TaskbarTheme.appearance(for: style)
+        var fill = TaskbarTheme.roundedFill(for: style, isDark: isDark)
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency, let colors = fill {
+            fill = (colors.top.withAlphaComponent(1), colors.bottom.withAlphaComponent(1))
         }
-        dimmingView.layer?.backgroundColor = NSColor.black.withAlphaComponent(dimAlpha).cgColor
-        glassView.configure(reduceTransparency: reduceTransparency, increaseContrast: increaseContrast)
-    }
-
-    private func centerSelectedCard() {
-        guard cardViews.indices.contains(selectedIndex) else {
-            return
-        }
-
-        let selectedFrame = cardViews[selectedIndex].convert(cardViews[selectedIndex].bounds, to: scrollView.documentView)
-        let clipBounds = scrollView.contentView.bounds
-        let targetX = selectedFrame.midX - clipBounds.width / 2
-        let maxX = max(0, stackView.bounds.width - clipBounds.width)
-        let clampedX = min(max(0, targetX), maxX)
-        scrollView.contentView.scroll(to: CGPoint(x: clampedX, y: 0))
-        scrollView.reflectScrolledClipView(scrollView.contentView)
-    }
-}
-
-private final class LiquidGlassContainerView: NSVisualEffectView {
-    private let rimLayer = CAGradientLayer()
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        material = .hudWindow
-        blendingMode = .behindWindow
-        state = .active
-        wantsLayer = true
-        layer?.cornerRadius = 34
-        layer?.cornerCurve = .continuous
-        layer?.masksToBounds = false
-        layer?.shadowColor = NSColor.black.cgColor
-        layer?.shadowOpacity = 0.42
-        layer?.shadowRadius = 34
-        layer?.shadowOffset = CGSize(width: 0, height: 18)
-
-        rimLayer.startPoint = CGPoint(x: 0, y: 0)
-        rimLayer.endPoint = CGPoint(x: 1, y: 1)
-        rimLayer.cornerRadius = 34
-        rimLayer.cornerCurve = .continuous
-        layer?.addSublayer(rimLayer)
-    }
-
-    required init?(coder: NSCoder) {
-        nil
+        boxView.apply(fill, ribs: TaskbarTheme.ribs(for: style))
+        boxView.layer?.cornerRadius = Self.boxRadius
+        boxView.layer?.masksToBounds = true
+        boxView.layer?.borderWidth = TaskbarTheme.outlineWidth
+        boxView.layer?.borderColor = boxView.resolvedCGColor(TaskbarTheme.outlineColor(for: style))
     }
 
     override func layout() {
         super.layout()
-        rimLayer.frame = bounds
-    }
-
-    func configure(reduceTransparency: Bool, increaseContrast: Bool) {
-        if reduceTransparency {
-            alphaValue = 1
-            material = .windowBackground
-            layer?.backgroundColor = NSColor.windowBackgroundColor.withAlphaComponent(0.96).cgColor
-        } else {
-            alphaValue = increaseContrast ? 0.52 : 0.32
-            material = .hudWindow
-            layer?.backgroundColor = NSColor.white.withAlphaComponent(increaseContrast ? 0.10 : 0.02).cgColor
+        let count = cardViews.count
+        guard count > 0, bounds.width > 0 else {
+            return
         }
 
-        rimLayer.colors = [
-            NSColor.white.withAlphaComponent(increaseContrast ? 0.66 : 0.24).cgColor,
-            NSColor.controlAccentColor.withAlphaComponent(increaseContrast ? 0.26 : 0.10).cgColor,
-            NSColor.black.withAlphaComponent(0.04).cgColor
-        ]
-        rimLayer.borderWidth = increaseContrast ? 1.5 : 1
-        rimLayer.borderColor = NSColor.white.withAlphaComponent(increaseContrast ? 0.58 : 0.28).cgColor
+        // Shrink the cards until all rows fit on the screen.
+        let maxWidth = bounds.width * 0.86
+        let maxHeight = bounds.height * 0.80
+        var scale: CGFloat = 1
+        var columns = 1
+        var rows = 1
+        var card = Self.cardSize
+        while true {
+            card = CGSize(width: floor(Self.cardSize.width * scale), height: floor(Self.cardSize.height * scale))
+            let fitting = Int((maxWidth - Self.boxPadding * 2 + Self.cardSpacing) / (card.width + Self.cardSpacing))
+            columns = max(1, min(count, fitting))
+            rows = (count + columns - 1) / columns
+            let height = CGFloat(rows) * (card.height + Self.cardSpacing) - Self.cardSpacing + Self.boxPadding * 2
+            if height <= maxHeight || scale <= 0.45 {
+                break
+            }
+            scale -= 0.05
+        }
+
+        let gridWidth = CGFloat(columns) * (card.width + Self.cardSpacing) - Self.cardSpacing
+        let gridHeight = CGFloat(rows) * (card.height + Self.cardSpacing) - Self.cardSpacing
+        let size = CGSize(width: gridWidth + Self.boxPadding * 2, height: gridHeight + Self.boxPadding * 2)
+        let box = NSRect(
+            x: floor(bounds.midX - size.width / 2),
+            y: floor(bounds.midY - size.height / 2),
+            width: size.width,
+            height: size.height
+        )
+        boxView.frame = box
+        shadowView.frame = box
+        shadowView.layer?.shadowColor = NSColor.black.cgColor
+        shadowView.layer?.shadowOpacity = 0.40
+        shadowView.layer?.shadowRadius = 22
+        shadowView.layer?.shadowOffset = CGSize(width: 0, height: -10)
+        shadowView.layer?.shadowPath = CGPath(
+            roundedRect: CGRect(origin: .zero, size: size),
+            cornerWidth: Self.boxRadius,
+            cornerHeight: Self.boxRadius,
+            transform: nil
+        )
+        cardContainer.frame = box.insetBy(dx: Self.boxPadding, dy: Self.boxPadding)
+
+        for (index, cardView) in cardViews.enumerated() {
+            let row = index / columns
+            let inRow = row == rows - 1 ? count - row * columns : columns
+            // A last row that is not full is centered.
+            let indent = floor(CGFloat(columns - inRow) * (card.width + Self.cardSpacing) / 2)
+            cardView.frame = NSRect(
+                x: indent + CGFloat(index % columns) * (card.width + Self.cardSpacing),
+                y: CGFloat(row) * (card.height + Self.cardSpacing),
+                width: card.width,
+                height: card.height
+            )
+            cardView.needsLayout = true
+        }
     }
 }
 
+/// Top-down coordinates, so the first row of cards is at the top.
+private final class WindowSwitcherGridView: NSView {
+    override var isFlipped: Bool {
+        true
+    }
+}
+
+/// One window: icon and title on top, the window picture below. Colours, corners and the
+/// selected look come from the taskbar theme, like the window buttons.
 private final class WindowSwitcherCardView: NSView {
-    private let backgroundView = NSVisualEffectView()
+    private static let headerHeight: CGFloat = 32
+    private static let inset: CGFloat = 8
+
+    private let style: TaskbarThemeStyle
+    private let iconView = NSImageView()
+    private let titleField = NSTextField(labelWithString: "")
     private let thumbnailView = NSImageView()
     private let fallbackIconView = NSImageView()
-    private let iconBadgeView = NSImageView()
-    private let titleField = NSTextField(labelWithString: "")
-    private let appField = NSTextField(labelWithString: "")
-    private let footerView = NSView()
-    private var item: WindowSwitcherItem?
-    private var isSelected = false
 
-    override var intrinsicContentSize: NSSize {
-        NSSize(width: isSelected ? 316 : 258, height: isSelected ? 258 : 210)
+    var isSelected = false {
+        didSet { applyStyle() }
     }
 
     var thumbnail: NSImage? {
         get { thumbnailView.image }
         set {
             thumbnailView.image = newValue
-            thumbnailView.isHidden = newValue == nil
             fallbackIconView.isHidden = newValue != nil
         }
     }
 
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
+    init(item: WindowSwitcherItem, style: TaskbarThemeStyle) {
+        self.style = style
+        super.init(frame: .zero)
         wantsLayer = true
 
-        backgroundView.material = .hudWindow
-        backgroundView.blendingMode = .withinWindow
-        backgroundView.state = .active
-        backgroundView.wantsLayer = true
-        addSubview(backgroundView)
+        iconView.image = item.icon
+        iconView.imageScaling = .scaleProportionallyUpOrDown
+        addSubview(iconView)
 
-        thumbnailView.imageScaling = .scaleProportionallyUpOrDown
-        thumbnailView.wantsLayer = true
-        thumbnailView.layer?.cornerRadius = 18
-        thumbnailView.layer?.cornerCurve = .continuous
-        thumbnailView.layer?.masksToBounds = true
-        thumbnailView.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.18).cgColor
-        addSubview(thumbnailView)
-
-        fallbackIconView.imageScaling = .scaleProportionallyUpOrDown
-        fallbackIconView.alphaValue = 0.36
-        addSubview(fallbackIconView)
-
-        footerView.wantsLayer = true
-        addSubview(footerView)
-
-        iconBadgeView.imageScaling = .scaleProportionallyUpOrDown
-        addSubview(iconBadgeView)
-
-        titleField.font = .systemFont(ofSize: 13, weight: .semibold)
+        let title = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        titleField.stringValue = title.isEmpty ? item.appName : title
+        titleField.font = NSFont.systemFont(ofSize: 12, weight: .medium)
         titleField.lineBreakMode = .byTruncatingTail
-        titleField.textColor = .labelColor
         addSubview(titleField)
 
-        appField.font = .systemFont(ofSize: 11, weight: .medium)
-        appField.lineBreakMode = .byTruncatingTail
-        appField.textColor = .secondaryLabelColor
-        addSubview(appField)
+        thumbnailView.imageScaling = .scaleProportionallyUpOrDown
+        addSubview(thumbnailView)
+
+        fallbackIconView.image = item.icon
+        fallbackIconView.imageScaling = .scaleProportionallyUpOrDown
+        addSubview(fallbackIconView)
     }
 
     required init?(coder: NSCoder) {
         nil
     }
 
+    override var isFlipped: Bool {
+        true
+    }
+
     override func layout() {
         super.layout()
-        let selectedInset: CGFloat = isSelected ? 10 : 14
-        backgroundView.frame = bounds.insetBy(dx: 2, dy: 2)
-        backgroundView.layer?.cornerRadius = isSelected ? 26 : 22
-        backgroundView.layer?.cornerCurve = .continuous
-
-        let imageFrame = bounds.insetBy(dx: selectedInset, dy: selectedInset)
-        let footerHeight: CGFloat = isSelected ? 66 : 58
-        thumbnailView.frame = CGRect(
-            x: imageFrame.minX,
-            y: imageFrame.minY + footerHeight,
-            width: imageFrame.width,
-            height: max(64, imageFrame.height - footerHeight)
-        )
-        fallbackIconView.frame = thumbnailView.frame.insetBy(dx: thumbnailView.frame.width * 0.32, dy: thumbnailView.frame.height * 0.18)
-        footerView.frame = CGRect(
-            x: imageFrame.minX,
-            y: imageFrame.minY,
-            width: imageFrame.width,
-            height: footerHeight
-        )
-        iconBadgeView.frame = CGRect(
-            x: footerView.frame.minX + 12,
-            y: footerView.frame.midY - 16,
-            width: 32,
-            height: 32
-        )
-        titleField.frame = CGRect(
-            x: iconBadgeView.frame.maxX + 10,
-            y: footerView.frame.midY + 1,
-            width: max(1, footerView.frame.width - 62),
-            height: 18
-        )
-        appField.frame = CGRect(
-            x: iconBadgeView.frame.maxX + 10,
-            y: footerView.frame.midY - 18,
-            width: max(1, footerView.frame.width - 62),
+        let inset = Self.inset
+        iconView.frame = NSRect(x: inset, y: (Self.headerHeight - 18) / 2 + 1, width: 18, height: 18)
+        titleField.frame = NSRect(
+            x: inset + 24,
+            y: (Self.headerHeight - 16) / 2 + 1,
+            width: max(1, bounds.width - inset * 2 - 24),
             height: 16
         )
-        updateLayerStyle()
+        let picture = NSRect(
+            x: inset,
+            y: Self.headerHeight,
+            width: max(1, bounds.width - inset * 2),
+            height: max(1, bounds.height - Self.headerHeight - inset)
+        )
+        thumbnailView.frame = picture
+        let side = min(56, picture.height * 0.6)
+        fallbackIconView.frame = NSRect(x: picture.midX - side / 2, y: picture.midY - side / 2, width: side, height: side)
+        applyStyle()
     }
 
-    func update(item: WindowSwitcherItem, isSelected: Bool) {
-        self.item = item
-        self.isSelected = isSelected
-        iconBadgeView.image = item.icon
-        fallbackIconView.image = item.icon
-        titleField.stringValue = item.title
-        appField.stringValue = item.appName
-        thumbnail = nil
-        needsLayout = true
-        invalidateIntrinsicContentSize()
-    }
-
-    func updateSelection(isSelected: Bool) {
-        guard self.isSelected != isSelected else {
-            return
+    private func applyStyle() {
+        let colors = TaskbarTheme.buttonColors(
+            for: style,
+            isActive: isSelected,
+            isHovered: false,
+            needsAttention: false,
+            height: bounds.height
+        )
+        let fill = colors?.fill ?? (isSelected ? NSColor.controlAccentColor.withAlphaComponent(0.25) : TaskbarTheme.subtleFill(0.05))
+        var border = colors?.border ?? TaskbarTheme.subtleFill(0.10)
+        // Some themes have a very soft active border; the selection must be easy to see.
+        if isSelected && (colors == nil || style == .macOSGray || style == .darkGlass) {
+            border = .controlAccentColor
         }
-
-        self.isSelected = isSelected
-        invalidateIntrinsicContentSize()
-        needsLayout = true
-    }
-
-    private func updateLayerStyle() {
-        layer?.cornerRadius = isSelected ? 28 : 24
-        layer?.cornerCurve = .continuous
-        layer?.shadowColor = NSColor.black.cgColor
-        layer?.shadowOpacity = isSelected ? 0.46 : 0.22
-        layer?.shadowRadius = isSelected ? 22 : 12
-        layer?.shadowOffset = CGSize(width: 0, height: isSelected ? 12 : 7)
+        layer?.cornerRadius = TaskbarTheme.buttonCornerRadius(for: style) ?? 6
+        layer?.backgroundColor = resolvedCGColor(fill)
+        layer?.borderColor = resolvedCGColor(border)
         layer?.borderWidth = isSelected ? 2.5 : 1
-        layer?.borderColor = (isSelected
-            ? NSColor.controlAccentColor.withAlphaComponent(0.92)
-            : NSColor.white.withAlphaComponent(0.28)
-        ).cgColor
-        backgroundView.alphaValue = isSelected ? 0.92 : 0.78
-        footerView.layer?.cornerRadius = 16
-        footerView.layer?.cornerCurve = .continuous
-        footerView.layer?.backgroundColor = NSColor.black.withAlphaComponent(isSelected ? 0.46 : 0.34).cgColor
-        titleField.textColor = .white
-        appField.textColor = NSColor.white.withAlphaComponent(0.72)
+        titleField.textColor = TaskbarTheme.titleColor(for: style, isActive: isSelected, isDimmed: false) ?? .labelColor
     }
 }
