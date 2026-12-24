@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import Combine
 
 /// WinDock: settings of the Desktops widget (Settings > Widgets > Desktops).
