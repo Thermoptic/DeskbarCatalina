@@ -64,17 +64,25 @@ enum Porcelain {
         base.blended(withFraction: fraction, of: color) ?? base
     }
 
-    /// Every tray and the clock chip have this height; keys are inset in their 28 pt button
-    /// so there is the same 3 pt of tray on all four sides.
+    /// Every tray and the clock chip have this height. A 28 pt button wears a square 24 pt
+    /// key, which leaves the same 4 pt of tray on all four sides. The corners are concentric:
+    /// tray radius = key radius + that margin.
     static let trayHeight: CGFloat = 32
     static let trayPadding: CGFloat = 2
-    static let keyInset: CGFloat = 1
+    static let keySize: CGFloat = 24
+    static let keyRadius: CGFloat = 7
+    static let trayRadius: CGFloat = 11
 
     /// A button background: a small key with a crisp bevel, raised with a short shadow on
     /// Full B. `rect` is the button's bounds in a view that is `flipped` or not.
     static func drawKey(_ rect: NSRect, fill: NSColor, isPressed: Bool, flipped: Bool, isGel: Bool = false) {
-        let keyRect = rect.insetBy(dx: keyInset, dy: keyInset)
-        let path = NSBezierPath(roundedRect: keyRect, xRadius: 8, yRadius: 8)
+        // A 24 pt wide button is a key as it is; wider and narrower ones keep 2 pt on each side.
+        let width = rect.width == keySize ? keySize : rect.width - 4
+        let height = min(keySize, rect.height)
+        let keyRect = NSRect(x: rect.midX - width / 2, y: rect.midY - height / 2, width: width, height: height)
+        // The narrow fold-in handle gets rounder ends to suit its width.
+        let radius = min(keyRadius, width / 2)
+        let path = NSBezierPath(roundedRect: keyRect, xRadius: radius, yRadius: radius)
 
         NSGraphicsContext.saveGraphicsState()
         if usesRaisedKeys && !isPressed {
@@ -93,7 +101,7 @@ enum Porcelain {
 
         let top = isPressed ? rgb(0x0B4A50, alpha: 0.30) : rgb(0xFFFFFF, alpha: 0.90)
         let bottom = isPressed ? rgb(0xFFFFFF, alpha: 0.35) : rgb(0x3C3728, alpha: 0.14)
-        drawBevel(keyRect, radius: 8, top: top, bottom: bottom, flipped: flipped)
+        drawBevel(keyRect, radius: radius, top: top, bottom: bottom, flipped: flipped)
     }
 
     /// The teal gel of a hovered or active key, or the pale teal of the raised keys.
@@ -109,22 +117,23 @@ enum Porcelain {
         NSGradient(starting: top, ending: bottom)?.draw(in: ring, angle: flipped ? 90 : -90)
     }
 
-    /// A recessed tray: flat fill, a thin dark edge at the top and a light one at the bottom.
+    /// A recessed tray: flat fill and a thin edge, darker at the top. The bottom stays a little
+    /// dark too: a white edge melts into the bar and makes the tray look off-centre.
     static func drawTray(_ rect: NSRect, fill: NSColor, flipped: Bool = false) {
         fill.setFill()
-        NSBezierPath(roundedRect: rect, xRadius: 10, yRadius: 10).fill()
+        NSBezierPath(roundedRect: rect, xRadius: trayRadius, yRadius: trayRadius).fill()
         drawBevel(
             rect,
-            radius: 10,
-            top: rgb(0x3C3728, alpha: 0.24),
-            bottom: rgb(0xFFFFFF, alpha: 0.85),
+            radius: trayRadius,
+            top: rgb(0x3C3728, alpha: 0.22),
+            bottom: rgb(0x3C3728, alpha: 0.10),
             flipped: flipped
         )
     }
 
     /// The raised light chip behind the clock.
     static func drawChip(_ rect: NSRect) {
-        let path = NSBezierPath(roundedRect: rect, xRadius: 10, yRadius: 10)
+        let path = NSBezierPath(roundedRect: rect, xRadius: trayRadius, yRadius: trayRadius)
         NSGraphicsContext.saveGraphicsState()
         let shadow = NSShadow()
         shadow.shadowColor = rgb(0x3C3728, alpha: 0.22)
@@ -134,7 +143,7 @@ enum Porcelain {
         rgb(0xF6F4EF).setFill()
         path.fill()
         NSGraphicsContext.restoreGraphicsState()
-        drawBevel(rect, radius: 10, top: rgb(0xFFFFFF), bottom: rgb(0x3C3728, alpha: 0.12), flipped: false)
+        drawBevel(rect, radius: trayRadius, top: rgb(0xFFFFFF), bottom: rgb(0x3C3728, alpha: 0.12), flipped: false)
     }
 }
 

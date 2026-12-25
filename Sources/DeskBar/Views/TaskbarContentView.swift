@@ -2746,14 +2746,19 @@ final class TaskbarZonesStackView: NSStackView {
             }
             var union = NSRect.null
             for view in content.porcelainTrayViews where !view.isHiddenOrHasHiddenAncestor && view.bounds.width >= 4 {
-                union = union.union(view.convert(view.bounds, to: self))
+                var frame = view.convert(view.bounds, to: self)
+                // A 24 pt button (folded System resources) gets the same room as a 28 pt one.
+                if frame.width == Porcelain.keySize {
+                    frame = frame.insetBy(dx: -2, dy: 0)
+                }
+                union = union.union(frame)
             }
             guard !union.isNull else {
                 continue
             }
             let rect = NSRect(
                 x: union.minX - Porcelain.trayPadding,
-                y: (union.midY - height / 2).rounded(),
+                y: union.midY - height / 2,
                 width: union.width + Porcelain.trayPadding * 2,
                 height: height
             )
