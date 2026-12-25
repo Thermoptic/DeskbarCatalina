@@ -149,7 +149,8 @@ class CaptureToolButton: NSButton {
     var isActiveState = false {
         didSet { refresh() }
     }
-    var activeTint: NSColor = .controlAccentColor {
+    /// A fixed colour for the active state (red while recording); nil follows the widget.
+    var activeTint: NSColor? {
         didSet { refresh() }
     }
     private var isHovered = false {
@@ -190,7 +191,35 @@ class CaptureToolButton: NSButton {
             widthConstraint,
             heightAnchor.constraint(equalToConstant: 28)
         ])
+        NotificationCenter.default.addObserver(self, selector: #selector(widgetTintChanged(_:)), name: WidgetTint.didChange, object: nil)
         refresh()
+    }
+
+    @objc
+    private func widgetTintChanged(_ notification: Notification) {
+        refresh()
+    }
+
+    override func viewDidMoveToSuperview() {
+        super.viewDidMoveToSuperview()
+        refresh()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        refresh()
+    }
+
+    /// The colour chosen for the widget this button sits in, if any.
+    private var widgetTint: NSColor? {
+        var view = superview
+        while let current = view {
+            if let widget = current as? WidgetTinted {
+                return WidgetTint.color(for: widget.tintedWidget)
+            }
+            view = current.superview
+        }
+        return nil
     }
 
     /// Icon only (nil), or the icon with a text next to it.
@@ -247,12 +276,17 @@ class CaptureToolButton: NSButton {
     }
 
     private func refresh() {
+        let tint = widgetTint
         if isActiveState {
-            layer?.backgroundColor = activeTint.withAlphaComponent(0.25).cgColor
-            contentTintColor = activeTint
+            let color = activeTint ?? tint ?? NSColor.controlAccentColor
+            layer?.backgroundColor = color.withAlphaComponent(tint == nil ? 0.25 : 0.40).cgColor
+            contentTintColor = color
         } else {
-            let alpha: CGFloat = isHovered ? 0.24 : 0.12
-            layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(alpha).cgColor
+            var alpha: CGFloat = isHovered ? 0.24 : 0.12
+            if tint != nil {
+                alpha = isHovered ? 0.34 : 0.20
+            }
+            layer?.backgroundColor = (tint ?? NSColor.controlAccentColor).withAlphaComponent(alpha).cgColor
             contentTintColor = .secondaryLabelColor
         }
     }
@@ -285,7 +319,8 @@ class CaptureToolButton: NSButton {
 
 // MARK: - Widget
 
-final class ScreenCaptureWidgetView: NSView {
+final class ScreenCaptureWidgetView: NSView, WidgetTinted {
+    let tintedWidget = TintedWidgetKind.screenCapture
     private static let separatorWidth: CGFloat = TaskbarSeparatorView.slotWidth
     private static let buttonSize: CGFloat = 28
     private static let recordingLabelWidth: CGFloat = 40

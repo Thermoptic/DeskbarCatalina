@@ -55,6 +55,24 @@ final class SystemResourceWidgetView: NSView {
         bindState()
         update(with: monitor.snapshot)
         updateMetricVisibility()
+        NotificationCenter.default.addObserver(self, selector: #selector(widgetTintChanged(_:)), name: WidgetTint.didChange, object: nil)
+        applyTint()
+    }
+
+    @objc
+    private func widgetTintChanged(_ notification: Notification) {
+        applyTint()
+    }
+
+    private func applyTint() {
+        let tint = WidgetTint.color(for: .systemResources)
+        let buttonColor = tint?.withAlphaComponent(0.20) ?? NSColor.controlAccentColor.withAlphaComponent(0.12)
+        collapseButton.layer?.backgroundColor = buttonColor.cgColor
+        collapsedView.setButtonColor(buttonColor)
+        for control in [memoryControl, cpuControl, gpuControl, networkControl] {
+            control.layer?.cornerRadius = 6
+            control.layer?.backgroundColor = (tint?.withAlphaComponent(0.14) ?? NSColor.clear).cgColor
+        }
     }
 
     @available(*, unavailable)
@@ -507,6 +525,10 @@ final class CollapsedSystemResourceWidgetView: NSView {
 
     override func rightMouseDown(with event: NSEvent) {
         NSMenu.popUpContextMenu(makeContextMenu(), with: event, for: self)
+    }
+
+    func setButtonColor(_ color: NSColor) {
+        button.layer?.backgroundColor = color.cgColor
     }
 
     private func configureButton() {

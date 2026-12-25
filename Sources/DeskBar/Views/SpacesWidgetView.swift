@@ -23,7 +23,8 @@ final class DesktopSpaceButton: CaptureToolButton {
     }
 }
 
-final class SpacesWidgetView: NSView {
+final class SpacesWidgetView: NSView, WidgetTinted {
+    let tintedWidget = TintedWidgetKind.desktops
     private static let separatorWidth: CGFloat = TaskbarSeparatorView.slotWidth
     private static let stackSpacing: CGFloat = 4
     private static let leadingInset: CGFloat = 4

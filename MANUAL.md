@@ -482,6 +482,8 @@ System resources, Screen capture, Quick commands, Now playing and Desktops are *
 
 **Hover over any button** of these widgets and a small label appears **above** it that says what the button does, such as *Record* or *Capture an area*. It follows the same rule for every slider widget, including ones added later.
 
+**Own colour:** to tell the widgets apart, give any of them a light colour of its own. In **Settings → Widgets**, find the widget's box, tick **Own colour** and pick a colour from the list (Blue, Teal, Green, Yellow, Orange, Red, Pink, Purple, Indigo, Brown or Gray). The change shows at once. Without it, the widget follows the accent colour.
+
 ### Screen capture
 
 The Screen capture widget sits next to the system resources. Like them, it **folds in to a single camera button** and out again. Click the arrow at its right end to collapse it, and click the camera to expand it.

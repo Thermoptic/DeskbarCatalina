@@ -25,6 +25,7 @@ final class ScreenCaptureSettingsPanel: NSObject {
                 self?.settings.showWidget = value
             },
             note("Next to the system resources. Collapse it to a single camera button with the arrow, or right-click it for the same actions as a menu."),
+            WidgetTintRow(widget: .screenCapture),
             checkbox("Fold in after pressing a button", settings.collapseAfterUse) { [weak self] value in
                 self?.settings.collapseAfterUse = value
             },

@@ -361,7 +361,8 @@ final class SettingsView: NSView {
                 makeCheckboxRow(showSystemResourceCPUMetricCheckbox),
                 makeCheckboxRow(showSystemResourceGPUMetricCheckbox),
                 makeCheckboxRow(showSystemResourceNetworkMetricCheckbox),
-                makeCheckboxRow(systemResourceCollapseAfterUseCheckbox)
+                makeCheckboxRow(systemResourceCollapseAfterUseCheckbox),
+                WidgetTintRow(widget: .systemResources)
             ])
         ])
 
@@ -1384,6 +1385,7 @@ final class SettingsView: NSView {
         return [
             makeCheckboxRow(show),
             makeCheckboxRow(foldIn),
+            WidgetTintRow(widget: .desktops),
             makeDescriptionLabel("One button for each desktop (Space) with the number of windows on it. Hover to see the windows, click to go there. Switching uses Ctrl + left and right arrow, so keep those shortcuts on in System Preferences > Keyboard > Shortcuts > Mission Control.")
         ]
     }

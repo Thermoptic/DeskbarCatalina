@@ -4,7 +4,8 @@ import Combine
 /// WinDock: the "Now playing" slider widget. Collapsed it is one music-note button (lit while
 /// something plays). Expanded it is previous, play/pause and next, plus the artist and title.
 /// Works with whatever macOS considers the current player: Music, Spotify, a browser tab.
-final class NowPlayingWidgetView: NSView {
+final class NowPlayingWidgetView: NSView, WidgetTinted {
+    let tintedWidget = TintedWidgetKind.nowPlaying
     private static let separatorWidth: CGFloat = TaskbarSeparatorView.slotWidth
     private static let buttonSize: CGFloat = 28
     private static let stackSpacing: CGFloat = 4

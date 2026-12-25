@@ -13,6 +13,7 @@ final class NowPlayingSettingsPanel: NSObject {
                 self?.settings.showWidget = value
             },
             note("Previous, play/pause and next for whatever is playing: Music, Spotify, or a video or song in a browser such as YouTube. Folded in it is one music-note button that lights up while something plays."),
+            WidgetTintRow(widget: .nowPlaying),
             checkbox("Fold in after pressing a button", settings.collapseAfterUse) { [weak self] value in
                 self?.settings.collapseAfterUse = value
             },

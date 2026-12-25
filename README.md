@@ -236,6 +236,8 @@ Five small widgets sit in the taskbar, left of the app tray. Each one **folds in
 ### Newer than the v0.6.0 download (in the source, not yet in a zip)
 - **New window switcher look:** Option-Tab now shows the windows in a grid drawn in the colours of your taskbar theme.
 - **Dynamic Resize:** an option in Appearance that keeps all window buttons equally wide and shrinks them together as more windows open.
+- **Widget colours:** each slider widget can have its own light colour on the taskbar (Own colour in its settings).
+- **Smaller fold-in arrow:** the arrow that folds in a slider widget is now half as wide as a button.
 - **Desktops widget:** a slider widget with one button per desktop (Space), showing the number of windows on each. Hover to list them, click to switch.
 
 ### v0.6.0
