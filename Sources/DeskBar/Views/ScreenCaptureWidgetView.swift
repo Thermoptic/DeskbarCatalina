@@ -156,6 +156,8 @@ class CaptureToolButton: NSButton {
     private var isHovered = false {
         didSet { refresh() }
     }
+    /// Runs on a middle click.
+    var middleClickHandler: (() -> Void)?
 
     private(set) var widthConstraint: NSLayoutConstraint?
 
@@ -347,6 +349,15 @@ class CaptureToolButton: NSButton {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
         true
     }
+
+    override func otherMouseDown(with event: NSEvent) {
+        guard event.buttonNumber == 2, let middleClickHandler = middleClickHandler else {
+            super.otherMouseDown(with: event)
+            return
+        }
+        HoverLabel.shared.cancel(for: self)
+        middleClickHandler()
+    }
 }
 
 // MARK: - Widget
@@ -474,6 +485,14 @@ final class ScreenCaptureWidgetView: NSView, WidgetTinted, PorcelainTrayContent 
         for (button, action) in wiring {
             button.target = self
             button.action = action
+        }
+        let pictureButtons: [(CaptureToolButton, CaptureKind)] = [
+            (selectionButton, .selection), (windowButton, .window), (screenButton, .screen)
+        ]
+        for (button, kind) in pictureButtons {
+            button.middleClickHandler = { [weak self, weak button] in
+                self?.takePicture(kind, from: button, toClipboard: true)
+            }
         }
         recordButton.activeTint = .systemRed
         expandButton.activeTint = .systemRed
@@ -617,19 +636,25 @@ final class ScreenCaptureWidgetView: NSView, WidgetTinted, PorcelainTrayContent 
 
     @objc
     private func captureSelection(_ sender: Any?) {
-        service.capture(.selection, anchor: self)
-        foldInAfterUse()
+        takePicture(.selection, from: sender, toClipboard: false)
     }
 
     @objc
     private func captureWindow(_ sender: Any?) {
-        service.capture(.window, anchor: self)
-        foldInAfterUse()
+        takePicture(.window, from: sender, toClipboard: false)
     }
 
     @objc
     private func captureScreen(_ sender: Any?) {
-        service.capture(.screen, anchor: self)
+        takePicture(.screen, from: sender, toClipboard: false)
+    }
+
+    private func takePicture(_ kind: CaptureKind, from sender: Any?, toClipboard: Bool) {
+        // The note goes above the pressed button (the widget when chosen from a menu).
+        // Its place is read now: folding in after use hides the button.
+        let button: NSView = (sender as? NSView) ?? self
+        let place = button.window?.convertToScreen(button.convert(button.bounds, to: nil))
+        service.capture(kind, anchor: self, toClipboard: toClipboard, noteAbove: place)
         foldInAfterUse()
     }
 

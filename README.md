@@ -242,6 +242,7 @@ Five small widgets sit in the taskbar, left of the app tray. Each one **folds in
 - **Porcelain themes:** three new matte, off-white themes with a teal accent. *Porcelain Full A* (edge to edge, widgets in recessed trays), *Porcelain Full B* (edge to edge, raised keys) and *Porcelain Free* (a rounded bar floating above the bottom edge).
 - **Widget colours:** each slider widget can have its own light colour on the taskbar (Own colour in its settings).
 - **Smaller fold-in arrow:** the arrow that folds in a slider widget is now half as wide as a button.
+- **Screenshots:** click saves to the desktop, middle-click copies to the clipboard only, with a note above the button.
 - **Sound panel:** clicking the volume icon now shows what is playing (with previous, play/pause and next), the output devices and the volume slider.
 - **Desktops widget:** a slider widget with one button per desktop (Space), showing the number of windows on each. Hover to list them, click to switch.
 
@@ -355,6 +356,7 @@ These are the default actions. Most mouse actions can be changed in **Settings �
 | **⌥-click** the clock | Copies today's date (2026-12-19) |
 | **Scroll** on the volume icon | Volume up/down |
 | **Middle-click** the volume icon | Mute on/off |
+| **Middle-click** a screenshot button | Copy to the clipboard only (a click saves a file) |
 | **⌥-click** the volume icon | Choose output: speakers, headphones, AirPlay… |
 | **Drag a folder** onto the launcher | Adds it as a Quick Folder |
 | **Middle-click** a Quick Folder | Opens it in Finder |

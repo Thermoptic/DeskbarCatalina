@@ -61,13 +61,13 @@ final class ScreenCaptureSettingsPanel: NSObject {
         let formatIndex = CaptureImageFormat.allCases.firstIndex(of: settings.format) ?? 0
         let delayIndex = ScreenCaptureSettings.delayChoices.firstIndex(of: settings.delay) ?? 0
         return [
-            popup("After capturing", saveTitles, saveIndex, width: 330) { [weak self] index in
+            popup("After recording", saveTitles, saveIndex, width: 330) { [weak self] index in
                 let modes = CaptureSaveMode.allCases
                 if modes.indices.contains(index) {
                     self?.settings.saveMode = modes[index]
                 }
             },
-            note("With \"clipboard only\" no file is left on your desktop. DeskBar still keeps the latest 60 pictures in a private history folder so they show up in the recent captures box."),
+            note("Pictures: click a button to save a file, middle-click to copy to the clipboard only. Copied pictures are still kept in a private history folder (the latest 60), so they show up in the recent captures box."),
             folderRow(),
             popup("Picture format", formatTitles, formatIndex, width: 260) { [weak self] index in
                 let formats = CaptureImageFormat.allCases

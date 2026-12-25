@@ -513,6 +513,13 @@ The buttons, from the left:
 | **Colour** | A magnifier appears. Click any pixel to copy its colour as HEX (`#1A2B3C`) or RGB (`rgb(26, 43, 60)`). The last eight colours are in the right-click menu. |
 | **Recent captures** | Opens a box above the button with your latest pictures. |
 
+For **Selected area**, **Window** and **Whole screen**:
+
+- **Click** saves the picture as a file (on the desktop, unless you chose another folder) and shows **Saved to desktop** above the button.
+- **Middle-click** copies it to the clipboard only and shows **Copied to clipboard**.
+
+The **After recording** setting applies to screen recordings.
+
 **The recent captures box**
 
 - **Click** a picture to copy it to the clipboard, ready to paste into a chat, an email or a document.
@@ -526,14 +533,14 @@ The buttons, from the left:
 **Settings → Widgets** has four Screen capture boxes:
 
 - **Widget**: show the widget, and which of the seven buttons it has.
-- **Capturing**: what happens after a capture (save a file and copy, copy only, or save only), the folder, the picture format (PNG or JPEG), a timer of 3, 5 or 10 seconds, the mouse pointer, the window shadow, the shutter sound, a small note after each capture, opening the picture afterwards, and sound from the microphone in recordings.
+- **Capturing**: what happens after a recording (save a file and copy, copy only, or save only), the folder, the picture format (PNG or JPEG), a timer of 3, 5 or 10 seconds, the mouse pointer, the window shadow, the shutter sound, a small note after each capture, opening the picture afterwards, and sound from the microphone in recordings.
 - **Recent captures**: how many pictures the box shows (6, 9, 12 or 20), whether recordings are included, and whether the box closes after a copy.
 - **Text and colours**: the colour format, plus notes about text recognition.
 
 Good to know:
 
 - Captures use the macOS tool `screencapture`, so they need the **Screen Recording** permission, the same one the hover previews use.
-- With *Copy to the clipboard only*, no file is left in your folder. DeskBar keeps the latest 60 in a private history folder so they still show in the box.
+- Pictures taken with a middle-click leave no file in your folder. DeskBar keeps the latest 60 in a private history folder so they still show in the box.
 - Text recognition on macOS Catalina knows English, French, German, Italian, Spanish and Portuguese. Swedish letters (å, ä, ö) may come out wrong.
 - The microphone option makes macOS ask for microphone access the first time.
 

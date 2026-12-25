@@ -56,13 +56,16 @@ final class ScreenCaptureService: ObservableObject {
 
     // MARK: Pictures
 
-    func capture(_ kind: CaptureKind, anchor: NSView) {
+    /// A picture either becomes a file (click) or goes to the clipboard only (middle-click).
+    /// `noteAbove` is the pressed button's place on screen, taken before the widget can fold in.
+    func capture(_ kind: CaptureKind, anchor: NSView, toClipboard: Bool, noteAbove: NSRect?) {
         guard captureProcess == nil, recordingProcess == nil else {
             NSSound.beep()
             return
         }
         let ext = settings.format.rawValue
-        let url = outputURL(prefix: "Screen Shot", ext: ext, inHistory: settings.saveMode == .clipboardOnly)
+        let mode: CaptureSaveMode = toClipboard ? .clipboardOnly : .fileOnly
+        let url = outputURL(prefix: "Screen Shot", ext: ext, inHistory: toClipboard)
 
         var arguments: [String] = ["-t", ext]
         switch kind {
@@ -91,7 +94,7 @@ final class ScreenCaptureService: ObservableObject {
         arguments.append(url.path)
 
         runCapture(arguments: arguments) { [weak self] in
-            self?.finishCapture(url: url, isVideo: false, anchor: anchor)
+            self?.finishCapture(url: url, isVideo: false, mode: mode, anchor: anchor, noteAbove: noteAbove)
         }
     }
 
@@ -121,15 +124,15 @@ final class ScreenCaptureService: ObservableObject {
         }
     }
 
-    private func finishCapture(url: URL, isVideo: Bool, anchor: NSView) {
+    private func finishCapture(url: URL, isVideo: Bool, mode: CaptureSaveMode, anchor: NSView, noteAbove: NSRect? = nil) {
         guard Self.fileHasContent(url) else {
             // Cancelled with Esc: nothing was written.
             return
         }
-        if settings.saveMode != .fileOnly {
+        if mode != .fileOnly {
             copyToPasteboard(url, isVideo: isVideo)
         }
-        if settings.saveMode == .clipboardOnly {
+        if mode == .clipboardOnly {
             pruneHistory()
         }
         if settings.openAfterCapture {
@@ -137,12 +140,16 @@ final class ScreenCaptureService: ObservableObject {
         }
         if settings.showToast {
             let message: String
-            switch settings.saveMode {
+            let folder = url.deletingLastPathComponent()
+            let isDesktop = folder.standardizedFileURL.path
+                == FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first?.standardizedFileURL.path
+            let place = isDesktop ? "desktop" : folder.lastPathComponent
+            switch mode {
             case .fileAndClipboard: message = isVideo ? "Recording saved" : "Copied and saved"
-            case .clipboardOnly: message = "Copied to the clipboard"
-            case .fileOnly: message = "Saved"
+            case .clipboardOnly: message = "Copied to clipboard"
+            case .fileOnly: message = "Saved to \(place)"
             }
-            CaptureToast.shared.show(image: thumbnailNow(for: url, isVideo: isVideo, size: 96), text: message, anchor: anchor)
+            CaptureToast.shared.show(image: thumbnailNow(for: url, isVideo: isVideo, size: 96), text: message, anchor: anchor, anchorRect: noteAbove)
         }
     }
 
@@ -204,7 +211,7 @@ final class ScreenCaptureService: ObservableObject {
         recordingTimer = nil
         recordingProcess = nil
         isRecording = false
-        finishCapture(url: url, isVideo: true, anchor: anchor)
+        finishCapture(url: url, isVideo: true, mode: settings.saveMode, anchor: anchor)
     }
 
     // MARK: Text (OCR)

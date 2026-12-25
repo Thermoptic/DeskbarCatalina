@@ -440,7 +440,7 @@ final class CaptureToast {
     private var panel: NSPanel?
     private var hideWorkItem: DispatchWorkItem?
 
-    func show(image: NSImage?, text: String, anchor: NSView) {
+    func show(image: NSImage?, text: String, anchor: NSView, anchorRect fixedRect: NSRect? = nil) {
         guard let anchorWindow = anchor.window else {
             return
         }
@@ -500,7 +500,7 @@ final class CaptureToast {
         toast.isReleasedWhenClosed = false
         toast.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
 
-        let anchorRect = anchorWindow.convertToScreen(anchor.convert(anchor.bounds, to: nil))
+        let anchorRect = fixedRect ?? anchorWindow.convertToScreen(anchor.convert(anchor.bounds, to: nil))
         var origin = NSPoint(x: anchorRect.midX - size.width / 2, y: anchorRect.maxY + 10)
         if let visible = anchorWindow.screen?.visibleFrame {
             origin.x = min(max(origin.x, visible.minX + 8), visible.maxX - size.width - 8)
