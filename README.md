@@ -114,7 +114,12 @@ For example, *Find: Documents, Changed: The last 7 days, Search in: Home* gives 
 **Middle-click** a Quick Folder to open it directly in Finder. Right-click it to change **Show as**, **Sort by** and the badge, to open it in Finder, to edit it in Settings, or to remove it.
 
 ### Themes and layouts
-DeskBar comes with **8 themes** and **4 layouts**. Choose them in **Settings → Appearance → Theme** and **DeskBar layout**, and combine them however you like. Every theme works with every layout.
+DeskBar comes with **11 themes** and **4 layouts**. Choose them in **Settings → Appearance → Theme** and **DeskBar layout**, and combine them however you like. The exception is Porcelain, which sets its own shape: Full A and Full B always run edge to edge, and Free floats above the bottom edge (the Compact layout still works with Free).
+
+<p align="center">
+  <img src="docs/images/themes.png" alt="Seven DeskBar taskbars stacked on a white background, in dark, light grey and Porcelain looks">
+</p>
+<p align="center"><sub>A selection of looks. The last three are Porcelain Full A, Full B and Free.</sub></p>
 
 <p align="center">
   <img src="docs/images/taskbar-dark-glass.png" alt="Dark Glass theme with the Full Width Rounded layout">
@@ -221,15 +226,20 @@ Five small widgets sit in the taskbar, left of the app tray. Each one **folds in
 - **Hide / show desktop icons** is one of the actions, a toggle that hides all icons on the desktop and shows them again. It is also a button in **General**.
 
 ### Settings
-- The Start button, Clock, Desktop button and System tray are in the **Widgets** tab, each in its own box. The Shortcuts tab is grouped the same way, and the desktop button's left, middle and right clicks are set there.
-- **First-launch defaults:**
-  - the macOS grey theme;
-  - the Apple-logo Start button, which opens the Applications menu;
-  - ready-made mouse shortcuts:
-    - empty taskbar area: middle click hides all apps, double-click hides other apps;
-    - Start button: middle click opens Mission Control, right click opens Launchpad.
-- The long tabs scroll.
-- The Session Manager plugin from the original is turned off. It needs newer macOS versions.
+Open them by right-clicking a free spot on the taskbar and choosing **Settings…**.
+
+| Tab | What you set there |
+|-----|--------------------|
+| **General** | **Start at login**. **Dock mode** (Independent, Auto-Hide Dock, Hide Dock) and **menu bar mode**, including Auto-Hide Menu Bar. **Hide / show desktop icons**. **Export and import** of all settings, pinned apps and Quick Folders. |
+| **Appearance** | **Theme**, macOS accent colour, **window button style** (Rounded, Rounded Flat, Straight Flat) and **layout**. **Size** (Small, Medium, Large), taskbar height, title font size, icon size, max button width and **Dynamic Resize**. Titles and separator lines. **Hover** window: on/off, delay, content, animation, preview size, all windows, highlight, Peek, media controls and names on the taskbar. |
+| **Behavior** | **Window grouping** (Never, Automatic, Always), drag reorder, and what a click on the active window does (Minimize or Hide). Attention flashing, progress indicators and Activity mode. Show over full-screen apps and on all monitors. The **window switcher** and the **Apps launcher** shortcut. |
+| **Widgets** | One box each for the **Start button**, **Clock**, **Desktop button**, **System tray**, **Screen capture**, **Quick commands**, **Now playing**, **Desktops** and **System resources**. Each slider widget can have its **own colour**. |
+| **Shortcuts** | What left, middle and right click do on window buttons, the empty taskbar, the Start button, the desktop button and app tray icons, and the entries of the **taskbar menu**. |
+| **Launcher** | Pinned apps, **Quick Folders** and the Downloads stack. |
+| **App Tray** | The app tray on or off, and which apps it shows. |
+| **Blacklist** | Apps that should never appear in the taskbar. |
+
+**First-launch defaults:** the macOS grey theme, the Apple-logo Start button that opens the Applications menu, and ready-made mouse shortcuts (empty taskbar: middle click hides all apps, double-click hides the others; Start button: middle click opens Mission Control, right click opens Launchpad). The Session Manager plugin from the original is turned off, because it needs newer macOS versions.
 
 ### Fixes
 - The small app icon (16/32 px, Finder list view) is stored in a format Catalina draws correctly.

@@ -611,7 +611,7 @@ With **Behavior → Activity mode** turned on, **holding Control** shows each wi
 
 ## 12. Themes and layouts
 
-Choose these in **Settings → Appearance**. Any theme works with any layout.
+Choose these in **Settings → Appearance**. Any theme works with any layout, except that Porcelain Full A and Full B always run edge to edge, and Porcelain Free floats (it also works with Compact).
 
 ### Themes
 
@@ -775,7 +775,7 @@ The menu is shown when **Empty area → Right** is set to **Default**. If you ch
 
 | Setting | What it does |
 |---------|-------------|
-| **Theme** | One of the 8 themes |
+| **Theme** | One of the 11 themes |
 | **Use the macOS accent colour** | Paints the theme with the colour from System Preferences → General. Only for Yellow Tab, Brushed Metal, Bondi Blue and Aero Glass; greyed out for the other themes. It is set for each theme on its own. See [Themes](#themes). |
 | **Window buttons** | Rounded, Rounded Flat or Straight Flat |
 | **DeskBar layout** | Full Width, Full Width Rounded, Centered Tasks or Compact |
