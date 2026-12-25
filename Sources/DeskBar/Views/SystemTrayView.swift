@@ -29,6 +29,7 @@ final class SystemTrayView: NSStackView, PorcelainTrayContent {
     private var refreshTimer: Timer?
     private var lastReportedWidth: CGFloat = -1
     private var volumeSlider: NSSlider?
+    private let soundPanel = SoundPanelController()
 
     init(settings: TaskbarSettings) {
         self.settings = settings
@@ -89,7 +90,18 @@ final class SystemTrayView: NSStackView, PorcelainTrayContent {
     // MARK: Setup
 
     private func configureItems() {
-        volumeItem.menuProvider = { [weak self] in self?.makeVolumeMenu() }
+        // Click: the sound panel. Right-click: the classic menu.
+        volumeItem.menuProvider = { [weak self] in
+            self?.soundPanel.close()
+            return self?.makeVolumeMenu()
+        }
+        volumeItem.clickHandler = { [weak self] in
+            guard let self = self else {
+                return
+            }
+            self.soundPanel.toggle(above: self.volumeItem)
+        }
+        soundPanel.didChangeVolume = { [weak self] in self?.refreshVolume() }
         volumeItem.scrollHandler = { deltaY in
             let current = SystemAudio.volume() ?? 0
             let step: Float = deltaY > 0 ? 0.0625 : -0.0625
@@ -210,6 +222,7 @@ final class SystemTrayView: NSStackView, PorcelainTrayContent {
     private func refreshVolume() {
         volumeItem.isHidden = !settings.showTrayVolume
         guard settings.showTrayVolume else {
+            soundPanel.close()
             return
         }
         let volume = SystemAudio.volume()
@@ -562,6 +575,8 @@ final class SystemTrayItemView: NSView {
     var scrollHandler: ((CGFloat) -> Void)?
     /// Shown instead of `menuProvider`'s menu when the item is Option-clicked.
     var alternateMenuProvider: (() -> NSMenu?)?
+    /// Replaces the menu on a plain click (volume: the sound panel).
+    var clickHandler: (() -> Void)?
     /// Runs on a middle click (volume: mute on/off).
     var middleClickHandler: (() -> Void)?
     var afterAction: (() -> Void)?
@@ -667,6 +682,10 @@ final class SystemTrayItemView: NSView {
     override func mouseDown(with event: NSEvent) {
         if event.modifierFlags.contains(.option), let alternate = alternateMenuProvider?() {
             show(alternate)
+            return
+        }
+        if let clickHandler = clickHandler {
+            clickHandler()
             return
         }
         showMenu()

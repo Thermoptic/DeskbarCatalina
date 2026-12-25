@@ -161,7 +161,7 @@ A notification area left of the clock, like on Windows. Each icon is turned on o
 
 | Icon | What it does | Default |
 |------|-------------|---------|
-| **Volume** | The speaker shows the level or mute. Click for a volume slider, Mute and the output device list. Scroll over the icon to change the volume, middle-click to mute, ⌥-click for just the outputs. | on |
+| **Volume** | The speaker shows the level or mute. Click for the sound panel: what is playing (Spotify, Music, or a video in the browser) with previous, play/pause and next, the output devices, and the volume slider. Right-click for the classic menu. Scroll over the icon to change the volume, middle-click to mute, ⌥-click for just the outputs. | on |
 | **Network** | Wi-Fi signal bars or Ethernet, dimmed when offline. Click for the network name, Wi-Fi on/off and Network Preferences. | on |
 | **Bluetooth** | Dimmed when off. Click to turn it on or off, and click a paired device to connect or disconnect it. | on |
 | **Battery** | Level and charging state. Only shown on Macs with a battery. | on |
@@ -242,6 +242,7 @@ Five small widgets sit in the taskbar, left of the app tray. Each one **folds in
 - **Porcelain themes:** three new matte, off-white themes with a teal accent. *Porcelain Full A* (edge to edge, widgets in recessed trays), *Porcelain Full B* (edge to edge, raised keys and a teal line on top) and *Porcelain Free* (a rounded bar floating above the bottom edge).
 - **Widget colours:** each slider widget can have its own light colour on the taskbar (Own colour in its settings).
 - **Smaller fold-in arrow:** the arrow that folds in a slider widget is now half as wide as a button.
+- **Sound panel:** clicking the volume icon now shows what is playing (with previous, play/pause and next), the output devices and the volume slider.
 - **Desktops widget:** a slider widget with one button per desktop (Space), showing the number of windows on each. Hover to list them, click to switch.
 
 ### v0.6.0
@@ -359,7 +360,7 @@ These are the default actions. Most mouse actions can be changed in **Settings �
 | **Middle-click** a Quick Folder | Opens it in Finder |
 | **Double-click** the empty taskbar area | Hides all other apps |
 | **Right-click** the empty taskbar area | DeskBar menu |
-| **Click** a system tray icon | Opens its menu (volume slider, Wi-Fi, Bluetooth devices, keyboard language, eject) |
+| **Click** a system tray icon | Opens its menu (sound panel, Wi-Fi, Bluetooth devices, keyboard language, eject) |
 | **Click** the clock | Opens Calendar |
 | **Click** the desktop button | Minimizes all windows. Click again to restore them. |
 | **Click** a pinned (launcher) icon | Activates the app, or launches it if it isn't running |

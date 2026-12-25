@@ -112,7 +112,7 @@ final class SettingsView: NSView {
     )
     /// WinDock: Settings > Widgets > System tray. One checkbox per tray item.
     private lazy var systemTrayOptions: [(checkbox: NSButton, keyPath: ReferenceWritableKeyPath<TaskbarSettings, Bool>)] = [
-        (NSButton(checkboxWithTitle: "Volume (click for slider and output, scroll to change)", target: nil, action: nil), \TaskbarSettings.showTrayVolume),
+        (NSButton(checkboxWithTitle: "Volume (click for the sound panel, scroll to change)", target: nil, action: nil), \TaskbarSettings.showTrayVolume),
         (NSButton(checkboxWithTitle: "Network (Wi-Fi / Ethernet)", target: nil, action: nil), \TaskbarSettings.showTrayNetwork),
         (NSButton(checkboxWithTitle: "Bluetooth (on/off and devices)", target: nil, action: nil), \TaskbarSettings.showTrayBluetooth),
         (NSButton(checkboxWithTitle: "Battery (only on Macs with a battery)", target: nil, action: nil), \TaskbarSettings.showTrayBattery),

@@ -365,10 +365,23 @@ The speaker icon shows the current level, or a crossed-out speaker when the soun
 
 | Action | What happens |
 |--------|-------------|
-| **Click** | A volume slider, **Mute**, and the list of output devices |
+| **Click** | The **sound panel**, see below |
+| **Right-click** | The classic menu: volume slider, **Mute** and output devices |
 | **Scroll** | Volume up or down. A mouse wheel moves one step per notch. On a trackpad or Magic Mouse, you need a short swipe for each step. |
 | **Middle-click** | Mute on or off |
 | **⌥-click** | Only the output list: speakers, headphones, AirPlay… |
+
+#### The sound panel
+
+From the top:
+
+- **Now playing:** one row each for Spotify, Music and whatever else macOS says is playing (such as YouTube in a browser), with previous, play/pause and next. The section is hidden when nothing is playing or paused.
+- **Output:** the output devices. Click one to switch. **Sound Preferences…** is at the right of the heading.
+- **Volume:** the speaker button mutes; drag, click or scroll to set the level.
+
+Click outside the panel, press Esc or click the icon again to close it.
+
+The first time Spotify or Music is running, macOS asks whether DeskBar may control it. If you said no, allow it under System Preferences → Security & Privacy → Privacy → Automation. A browser row only appears while the browser is what macOS counts as playing now, and not every web player supports previous and next. Spotify covers are fetched from Spotify's servers.
 
 AirPlay speakers appear in the list only after macOS has used them once, through the AirPlay menu in macOS's own menu bar.
 
@@ -934,7 +947,7 @@ defaults delete com.deskbar.app
 | **Pinned app** | Activate / launch | — | App menu | — | — |
 | **Quick Folder** | Open (list, stack or folder) | Open in Finder | Folder menu | Always copy, when dropping | Drop files to move them in |
 | **Downloads** | The stack | — | — | Show in Finder, in the stack | — |
-| **Volume** | Slider and outputs | Mute | Same as click | Outputs only | Scroll to change the volume |
+| **Volume** | Sound panel | Mute | Slider and outputs menu | Outputs only | Scroll to change the volume |
 | **Other tray icons** | Their menu | — | Same as click | — | — |
 | **Clock** | Calendar | — | — | Copy the date | Hover for the date and week |
 | **Desktop button** | Minimize all windows | — | Small menu | — | All three clicks can be changed in Shortcuts |
