@@ -18,11 +18,6 @@ enum TaskbarTheme {
         style == .porcelainFree ? Porcelain.floatingGap : 0
     }
 
-    /// A coloured line along the top of the bar; nil = none.
-    static func topLine(for style: TaskbarThemeStyle) -> NSColor? {
-        style == .porcelainFullB ? Porcelain.rgb(0x4AA9AB) : nil
-    }
-
     /// Themes that can take the accent colour: those with a coloured active window.
     static func supportsAccent(_ style: TaskbarThemeStyle) -> Bool {
         switch style {
@@ -533,8 +528,6 @@ enum TaskbarTheme {
 final class TaskbarThemeBackgroundView: NSView {
     private let gradientLayer = CAGradientLayer()
     private let ribsLayer = CALayer()
-    private let topLineLayer = CALayer()
-    private static let topLineHeight: CGFloat = 3
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -546,8 +539,6 @@ final class TaskbarThemeBackgroundView: NSView {
         ribsLayer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
         ribsLayer.frame = gradientLayer.bounds
         gradientLayer.addSublayer(ribsLayer)
-        topLineLayer.isHidden = true
-        gradientLayer.addSublayer(topLineLayer)
         isHidden = true
     }
 
@@ -556,7 +547,7 @@ final class TaskbarThemeBackgroundView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func apply(_ gradient: (top: NSColor, bottom: NSColor)?, ribs: NSColor? = nil, topLine: NSColor? = nil) {
+    func apply(_ gradient: (top: NSColor, bottom: NSColor)?, ribs: NSColor? = nil) {
         guard let gradient = gradient else {
             isHidden = true
             return
@@ -564,25 +555,12 @@ final class TaskbarThemeBackgroundView: NSView {
         gradientLayer.colors = [gradient.top.cgColor, gradient.bottom.cgColor]
         ribsLayer.frame = gradientLayer.bounds
         ribsLayer.backgroundColor = ribs?.cgColor
-        topLineLayer.backgroundColor = topLine?.cgColor
-        topLineLayer.isHidden = topLine == nil
-        layoutTopLine()
         isHidden = false
     }
 
     override func layout() {
         super.layout()
         ribsLayer.frame = gradientLayer.bounds
-        layoutTopLine()
-    }
-
-    private func layoutTopLine() {
-        topLineLayer.frame = CGRect(
-            x: 0,
-            y: gradientLayer.bounds.height - Self.topLineHeight,
-            width: gradientLayer.bounds.width,
-            height: Self.topLineHeight
-        )
     }
 
     // Purely decorative: never intercept clicks meant for the taskbar.

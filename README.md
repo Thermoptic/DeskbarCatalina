@@ -134,7 +134,7 @@ DeskBar comes with **8 themes** and **4 layouts**. Choose them in **Settings →
 | **Bondi Blue** | iMac G3 (1998) | Translucent teal plastic with fine ribs, light text and icons, and a deep-blue candy gel for the active window |
 | **Bondi Crystal** | iMac G3, without colour | The same ribbed plastic, frosted and clear, with an ice-gel active window. |
 | **Porcelain Full A** | Matte porcelain | Edge to edge, off-white and teal, with the widgets in recessed trays. |
-| **Porcelain Full B** | Matte porcelain | Edge to edge, raised keys and a teal line on top. |
+| **Porcelain Full B** | Matte porcelain | Edge to edge with raised keys. |
 | **Porcelain Free** | Matte porcelain | Like Full A, as a rounded bar floating above the bottom edge. |
 
 **Layouts**
@@ -239,7 +239,7 @@ Five small widgets sit in the taskbar, left of the app tray. Each one **folds in
 ### Newer than the v0.6.0 download (in the source, not yet in a zip)
 - **New window switcher look:** Option-Tab now shows the windows in a grid drawn in the colours of your taskbar theme.
 - **Dynamic Resize:** an option in Appearance that keeps all window buttons equally wide and shrinks them together as more windows open.
-- **Porcelain themes:** three new matte, off-white themes with a teal accent. *Porcelain Full A* (edge to edge, widgets in recessed trays), *Porcelain Full B* (edge to edge, raised keys and a teal line on top) and *Porcelain Free* (a rounded bar floating above the bottom edge).
+- **Porcelain themes:** three new matte, off-white themes with a teal accent. *Porcelain Full A* (edge to edge, widgets in recessed trays), *Porcelain Full B* (edge to edge, raised keys) and *Porcelain Free* (a rounded bar floating above the bottom edge).
 - **Widget colours:** each slider widget can have its own light colour on the taskbar (Own colour in its settings).
 - **Smaller fold-in arrow:** the arrow that folds in a slider widget is now half as wide as a button.
 - **Sound panel:** clicking the volume icon now shows what is playing (with previous, play/pause and next), the output devices and the volume slider.
