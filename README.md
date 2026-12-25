@@ -121,11 +121,6 @@ DeskBar comes with **11 themes** and **4 layouts**. Choose them in **Settings â†
 </p>
 <p align="center"><sub>A selection of looks. The last three are Porcelain Full A, Full B and Free.</sub></p>
 
-<p align="center">
-  <img src="docs/images/taskbar-dark-glass.png" alt="Dark Glass theme with the Full Width Rounded layout">
-</p>
-<p align="center"><sub>Dark Glass with Full Width Rounded</sub></p>
-
 **Themes**
 
 | Theme | Inspired by | Look |
