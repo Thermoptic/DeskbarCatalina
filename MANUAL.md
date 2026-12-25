@@ -1,6 +1,6 @@
 # DeskBar - Catalina Edition: User Manual
 
-This manual covers everything in DeskBar - Catalina Edition, from the first launch to every setting. It matches **v0.6.0**, the current download.
+This manual covers everything in DeskBar - Catalina Edition, from the first launch to every setting. It matches **v0.7.0**, the current download.
 
 [← Back to the README](README.md)
 
@@ -627,7 +627,7 @@ Choose these in **Settings → Appearance**. Any theme works with any layout, ex
 | **Bondi Crystal** | iMac G3 without colour | Frosted, clear ribbed plastic with an ice-gel active window |
 | **Porcelain Full A** | Matte porcelain | Edge to edge, off-white with a teal accent; widgets and trays sit in recessed trays, the clock on a light chip |
 | **Porcelain Full B** | Raised keys | Edge to edge, buttons raised like small keys |
-| **Porcelain Free** | Floating porcelain | Like Full A, as a rounded bar floating a little above the bottom edge |
+| **Porcelain Free** | Floating porcelain | Like Full A, as a bar floating a little above the bottom edge, with corners rounded like a macOS window |
 
 **The macOS accent colour.** Under **Theme** there is a box, **Use the macOS accent colour**. It follows the colour you chose in *System Preferences → General → Accent colour* (blue, purple, pink, red, orange, yellow, green or graphite) and changes when you change it there. It is set for each theme on its own, and it is greyed out for themes that have their own fixed colours.
 
@@ -784,6 +784,7 @@ The menu is shown when **Empty area → Right** is set to **Default**. If you ch
 | **Size** | Small, Medium or Large: sets all the sizes below at once |
 | **Icon size** | 16–40 pt |
 | **Max task width** | The widest a window button can get |
+| **Dynamic Resize** | All window buttons stay equally wide and shrink together as you open more windows |
 | **Show titles** | Off gives icon-only buttons |
 | **Show separator lines** | The thin divider lines |
 
@@ -818,6 +819,7 @@ Each widget has its own box:
 - **Screen capture** (one box, four parts divided by thin lines): widget and buttons, capturing, recent captures, text and colours
 - **Quick commands** (one box, two parts): the widget, and the list of your commands
 - **Now playing** (one box): the widget, its buttons and text
+- **Desktops**: show the widget and fold in after switching desktop
 
 ### Shortcuts
 

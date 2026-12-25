@@ -22,7 +22,7 @@ This edition is made for people who run Catalina on Macs that Apple no longer su
 
 ## Download
 
-**[⬇ Download DeskBar - Catalina Edition v0.6.0 (.zip, 2.4 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.6.0.zip)**
+**[⬇ Download DeskBar - Catalina Edition v0.7.0 (.zip, 2.5 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.7.0.zip)**
 
 1. Unzip it and move **DeskBar.app** to your Applications folder.
 2. **The first time, right-click DeskBar.app and choose Open**, then click **Open** in the dialog. The app is signed with a local certificate, not by Apple, so Gatekeeper blocks a normal double-click the first time.
@@ -140,7 +140,7 @@ DeskBar comes with **11 themes** and **4 layouts**. Choose them in **Settings �
 | **Bondi Crystal** | iMac G3, without colour | The same ribbed plastic, frosted and clear, with an ice-gel active window. |
 | **Porcelain Full A** | Matte porcelain | Edge to edge, off-white and teal, with the widgets in recessed trays. |
 | **Porcelain Full B** | Matte porcelain | Edge to edge with raised keys. |
-| **Porcelain Free** | Matte porcelain | Like Full A, as a rounded bar floating above the bottom edge. |
+| **Porcelain Free** | Matte porcelain | Like Full A, as a floating bar above the bottom edge, with corners like a macOS window. |
 
 **Layouts**
 
@@ -208,7 +208,7 @@ Five small widgets sit in the taskbar, left of the app tray. Each one **folds in
 | Widget | What you can do |
 |--------|-----------------|
 | **System resources** | Small bars for memory pressure, CPU, GPU and network speed. Pick the ones you want, and place the widget in the taskbar or the menu bar. Click a bar to open Activity Monitor. Folded in, it is one button that shows the current figures. |
-| **Screen capture** | Capture a selected area, a window or the whole screen, with an optional timer. **Record the screen**, with a red button and a running time. **Copy text from the screen** (OCR). A **colour picker** that copies HEX or RGB. A **recent captures box** above the widget: click a picture to copy it, Option-click for its path, drag it into any app, right-click for more. Settings for the folder, format, timer, pointer, shadow and sound. |
+| **Screen capture** | Capture a selected area, a window or the whole screen, with an optional timer: a click saves to the desktop, a middle-click copies to the clipboard only. **Record the screen**, with a red button and a running time. **Copy text from the screen** (OCR). A **colour picker** that copies HEX or RGB. A **recent captures box** above the widget: click a picture to copy it, Option-click for its path, drag it into any app, right-click for more. Settings for the folder, format, timer, pointer, shadow and sound. |
 | **Quick commands** | Buttons you make yourself, each with a name, an icon from a set of 44 minimalist drawings and one of five actions: open an app, file or folder; open a web address; run a shell command; run an AppleScript; or paste a piece of text. Commands that run code ask first. Start from ready-made examples such as Restart Finder, Toggle Dark Mode, Empty Trash and Stay Awake. |
 | **Now playing** | Previous, play/pause and next, with the artist and title. Works with Music, Spotify, and music or video in a browser. Folded in, it is a music-note button that lights up while something plays. It can hide itself when nothing is playing. |
 | **Desktops** | One button per desktop (Space) with the number of windows on it, and the current one highlighted. Hover to see which windows are there, click to go to that desktop. New and removed desktops show up by themselves. |
@@ -225,7 +225,7 @@ Five small widgets sit in the taskbar, left of the app tray. Each one **folds in
   - **the desktop button**: its own box with left, middle and right click, and every action in the list.
 - **Hide / show desktop icons** is one of the actions, a toggle that hides all icons on the desktop and shows them again. It is also a button in **General**.
 
-### Settings
+### Settings overview
 Open them by right-clicking a free spot on the taskbar and choosing **Settings…**.
 
 | Tab | What you set there |
@@ -246,10 +246,10 @@ Open them by right-clicking a free spot on the taskbar and choosing **Settings�
 
 ## What's new
 
-### Newer than the v0.6.0 download (in the source, not yet in a zip)
+### v0.7.0
 - **New window switcher look:** Option-Tab now shows the windows in a grid drawn in the colours of your taskbar theme.
 - **Dynamic Resize:** an option in Appearance that keeps all window buttons equally wide and shrinks them together as more windows open.
-- **Porcelain themes:** three new matte, off-white themes with a teal accent. *Porcelain Full A* (edge to edge, widgets in recessed trays), *Porcelain Full B* (edge to edge, raised keys) and *Porcelain Free* (a rounded bar floating above the bottom edge).
+- **Porcelain themes:** three new matte, off-white themes with a teal accent. *Porcelain Full A* (edge to edge, widgets in recessed trays), *Porcelain Full B* (edge to edge, raised keys) and *Porcelain Free* (a floating bar with corners rounded like macOS windows).
 - **Widget colours:** each slider widget can have its own light colour on the taskbar (Own colour in its settings).
 - **Smaller fold-in arrow:** the arrow that folds in a slider widget is now half as wide as a button.
 - **Screenshots:** click saves to the desktop, middle-click copies to the clipboard only, with a note above the button.
@@ -383,19 +383,7 @@ These are the default actions. Most mouse actions can be changed in **Settings �
 
 ## Settings
 
-Open them from the DeskBar hexagon in the menu bar. Every setting is explained in the [manual](MANUAL.md#15-settings-tab-by-tab).
-
-| Tab | Options |
-|-----|---------|
-| General | Start at login, Dock mode, Menu bar mode, Desktop icons (hide / show), Export / Import Settings |
-| Appearance | Theme, macOS accent colour (for the themes that support it), layout (Full Width, Full Width Rounded, Centered Tasks, Compact), window button style, size preset (Small / Medium / Large), taskbar height, title font size, icon size, max button width, show titles, separator lines, thumbnail size |
-| Behavior | Window grouping, drag reorder, click active window (Minimize / Hide), attention/progress indicators, activity mode, show over full-screen apps, multi-monitor, Option-Tab switcher, Apps launcher shortcut |
-| Hover | On/off, delay, what to show (live preview, preview with buttons, info card, title), animation, preview size, all windows of the app, Peek, media controls, button highlight, names on taskbar items |
-| Widgets | Start button, Clock, Desktop button (show and icon), System tray (Volume, Network, Bluetooth, Battery, Keyboard language, Eject), System resources, Screen capture, Quick commands, Now playing, each in one box |
-| Shortcuts | Left/middle/right click on window buttons, the empty taskbar area (plus double-click), the Start button, the app tray icons and the desktop button |
-| Launcher | Pinned apps (right-click an app and choose **Pin to Launcher**), Show Downloads, Quick Folders |
-| App Tray | Show or hide the whole app tray, and a list of apps with a tick box each to choose which ones are shown |
-| Blacklist | Apps that never appear in the taskbar |
+See the [overview of the settings tabs](#settings-overview) above. Every setting is explained in the [manual](MANUAL.md#15-settings-tab-by-tab).
 
 ### Moving your setup to another Mac
 **Settings → General → Export Settings…** saves everything to one `.deskbarsettings` file: theme, layout, shortcuts, pinned apps, Quick Folders, tray and widget options. On the other Mac, choose **Import Settings…** and pick the file. DeskBar restarts with your setup. Start at login and screen-specific widget positions are left as they are on each Mac.
