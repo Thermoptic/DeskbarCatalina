@@ -217,6 +217,31 @@ class CaptureToolButton: NSButton {
         fatalError("init(coder:) has not been implemented")
     }
 
+    /// The fold-in handle of the slider widgets: half as wide as a normal button.
+    static let foldWidth: CGFloat = 14
+
+    static let foldImage: NSImage = {
+        let image = NSImage(size: NSSize(width: 8, height: 12), flipped: false) { _ in
+            let path = NSBezierPath()
+            path.move(to: NSPoint(x: 2.5, y: 2.5))
+            path.line(to: NSPoint(x: 6, y: 6))
+            path.line(to: NSPoint(x: 2.5, y: 9.5))
+            path.lineWidth = 1.5
+            path.lineCapStyle = .round
+            path.lineJoinStyle = .round
+            NSColor.black.setStroke()
+            path.stroke()
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }()
+
+    func makeFoldHandle() {
+        image = Self.foldImage
+        widthConstraint?.constant = Self.foldWidth
+    }
+
     func setIcon(_ kind: CaptureIconKind) {
         image = CaptureIcons.image(kind)
     }
@@ -342,11 +367,7 @@ final class ScreenCaptureWidgetView: NSView {
         recordingLabel.translatesAutoresizingMaskIntoConstraints = false
         recordingLabel.widthAnchor.constraint(equalToConstant: Self.recordingLabelWidth).isActive = true
 
-        collapseButton.setIcon(.camera)
-        if let chevron = SymbolImage.named("chevron.right", accessibilityDescription: "Collapse") {
-            chevron.isTemplate = true
-            collapseButton.image = chevron
-        }
+        collapseButton.makeFoldHandle()
 
         stackView.addArrangedSubview(separatorView)
         stackView.addArrangedSubview(expandButton)
@@ -477,7 +498,7 @@ final class ScreenCaptureWidgetView: NSView {
             textButton, colorButton, recentsButton, collapseButton
         ]
         for button in buttons where !button.isHidden {
-            widths.append(Self.buttonSize)
+            widths.append(button === collapseButton ? CaptureToolButton.foldWidth : Self.buttonSize)
         }
         if !recordingLabel.isHidden {
             widths.append(Self.recordingLabelWidth)

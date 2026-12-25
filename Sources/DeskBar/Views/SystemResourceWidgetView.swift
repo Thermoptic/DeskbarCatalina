@@ -7,7 +7,7 @@ final class SystemResourceWidgetView: NSView {
     private static let memoryWidth: CGFloat = 170
     private static let metricWidth: CGFloat = 125
     private static let networkWidth: CGFloat = 130
-    private static let collapseWidth: CGFloat = 28
+    private static let collapseWidth: CGFloat = CaptureToolButton.foldWidth
     private static let collapsedButtonWidth: CGFloat = 24
     private static let widgetHeight: CGFloat = 32
     private static let stackSpacing: CGFloat = 8
@@ -111,12 +111,15 @@ final class SystemResourceWidgetView: NSView {
             fallbackTitle: ">",
             tooltip: "Collapse system resource widget"
         )
+        collapseButton.image = CaptureToolButton.foldImage
+        collapseButton.imagePosition = .imageOnly
+        collapseButton.title = ""
         stackView.addArrangedSubview(collapseButton)
         let widthConstraint = widthAnchor.constraint(equalToConstant: expandedContentWidth())
         self.widthConstraint = widthConstraint
         NSLayoutConstraint.activate([
             collapseButton.widthAnchor.constraint(equalToConstant: Self.collapseWidth),
-            collapseButton.heightAnchor.constraint(equalToConstant: Self.collapseWidth),
+            collapseButton.heightAnchor.constraint(equalToConstant: 28),
             stackView.leadingAnchor.constraint(equalTo: leadingAnchor),
             stackView.trailingAnchor.constraint(equalTo: trailingAnchor),
             stackView.topAnchor.constraint(equalTo: topAnchor),

@@ -92,10 +92,7 @@ final class QuickCommandsWidgetView: NSView {
         stackView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stackView)
 
-        if let chevron = SymbolImage.named("chevron.right", accessibilityDescription: "Collapse") {
-            chevron.isTemplate = true
-            collapseButton.image = chevron
-        }
+        collapseButton.makeFoldHandle()
         stackView.addArrangedSubview(separatorView)
         stackView.addArrangedSubview(expandButton)
         stackView.addArrangedSubview(addButton)
@@ -188,7 +185,7 @@ final class QuickCommandsWidgetView: NSView {
                 widths.append(button.widthConstraint?.constant ?? 28)
             }
             widths.append(28)
-            widths.append(28)
+            widths.append(CaptureToolButton.foldWidth)
         }
         let spacing = CGFloat(max(widths.count - 1, 0)) * Self.stackSpacing
         return Self.leadingInset + widths.reduce(0, +) + spacing

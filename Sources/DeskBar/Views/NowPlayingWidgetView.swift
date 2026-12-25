@@ -77,10 +77,7 @@ final class NowPlayingWidgetView: NSView {
         stackView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stackView)
 
-        if let chevron = SymbolImage.named("chevron.right", accessibilityDescription: "Collapse") {
-            chevron.isTemplate = true
-            collapseButton.image = chevron
-        }
+        collapseButton.makeFoldHandle()
 
         titleLabel.font = NSFont.systemFont(ofSize: 12)
         titleLabel.lineBreakMode = .byTruncatingTail
@@ -221,7 +218,7 @@ final class NowPlayingWidgetView: NSView {
             if settings.showTitle {
                 widths.append(CGFloat(settings.textWidth))
             }
-            widths.append(Self.buttonSize)
+            widths.append(CaptureToolButton.foldWidth)
         }
         let spacing = CGFloat(max(widths.count - 1, 0)) * Self.stackSpacing
         return Self.leadingInset + widths.reduce(0, +) + spacing
