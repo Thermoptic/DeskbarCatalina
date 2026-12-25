@@ -2734,9 +2734,11 @@ final class TaskbarZonesStackView: NSStackView {
         guard Porcelain.isCurrent else {
             return
         }
+        let height = Porcelain.trayHeight
+        var trays: [(rect: NSRect, fill: NSColor)] = []
         for part in arrangedSubviews where !part.isHidden {
             if part is ClockView {
-                Porcelain.drawChip(NSRect(x: part.frame.minX + 2, y: part.frame.midY - 15, width: part.frame.width - 4, height: 30))
+                Porcelain.drawChip(NSRect(x: part.frame.minX + 2, y: part.frame.midY - height / 2, width: part.frame.width - 4, height: height))
                 continue
             }
             guard !Porcelain.usesRaisedKeys, let content = part as? PorcelainTrayContent else {
@@ -2746,10 +2748,25 @@ final class TaskbarZonesStackView: NSStackView {
             for view in content.porcelainTrayViews where !view.isHiddenOrHasHiddenAncestor && view.bounds.width >= 4 {
                 union = union.union(view.convert(view.bounds, to: self))
             }
-            if !union.isNull {
-                let tray = NSRect(x: union.minX - 2, y: union.midY - 17, width: union.width + 4, height: 34)
-                Porcelain.drawTray(tray, fill: Porcelain.trayFill(for: (part as? WidgetTinted)?.tintedWidget))
+            guard !union.isNull else {
+                continue
             }
+            let rect = NSRect(
+                x: union.minX - Porcelain.trayPadding,
+                y: (union.midY - height / 2).rounded(),
+                width: union.width + Porcelain.trayPadding * 2,
+                height: height
+            )
+            let fill = Porcelain.trayFill(for: (part as? WidgetTinted)?.tintedWidget)
+            // Folded widgets stand side by side: one shared tray instead of two colliding ones.
+            if let last = trays.last, rect.minX - last.rect.maxX < 4 {
+                trays[trays.count - 1] = (last.rect.union(rect), Porcelain.trayFill(for: nil))
+            } else {
+                trays.append((rect, fill))
+            }
+        }
+        for tray in trays {
+            Porcelain.drawTray(tray.rect, fill: tray.fill, flipped: isFlipped)
         }
     }
 

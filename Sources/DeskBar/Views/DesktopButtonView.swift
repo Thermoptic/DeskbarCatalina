@@ -13,6 +13,7 @@ final class DesktopButtonView: NSView {
 
     private let settings: TaskbarSettings
     private let iconView = NSImageView()
+    private var iconSizeConstraints: [NSLayoutConstraint] = []
     private var trackingAreaRef: NSTrackingArea?
     private var cancellables = Set<AnyCancellable>()
     private var isHovered = false {
@@ -34,12 +35,16 @@ final class DesktopButtonView: NSView {
         iconView.translatesAutoresizingMaskIntoConstraints = false
         iconView.imageScaling = .scaleProportionallyUpOrDown
         addSubview(iconView)
-        NSLayoutConstraint.activate([
-            iconView.centerXAnchor.constraint(equalTo: centerXAnchor),
-            iconView.centerYAnchor.constraint(equalTo: centerYAnchor),
+        iconSizeConstraints = [
             iconView.widthAnchor.constraint(equalToConstant: Self.iconSize),
             iconView.heightAnchor.constraint(equalToConstant: Self.iconSize)
+        ]
+        NSLayoutConstraint.activate(iconSizeConstraints + [
+            iconView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            iconView.centerYAnchor.constraint(equalTo: centerYAnchor)
         ])
+        // Posted when the theme changes too.
+        NotificationCenter.default.addObserver(self, selector: #selector(themeDidChange(_:)), name: WidgetTint.didChange, object: nil)
 
         applySettings()
 
@@ -80,6 +85,7 @@ final class DesktopButtonView: NSView {
     private func applySettings() {
         isHidden = !settings.showDesktopButton
         iconView.image = Self.icon(for: settings.desktopButtonIcon)
+        applyTheme()
         toolTip = TaskbarClickActions.title(
             for: settings.clickAction(.desktopButton, .left),
             target: .desktopButton,
@@ -87,6 +93,20 @@ final class DesktopButtonView: NSView {
         )
         invalidateIntrinsicContentSize()
         superview?.needsLayout = true
+    }
+
+    @objc
+    private func themeDidChange(_ notification: Notification) {
+        applyTheme()
+    }
+
+    /// Porcelain: the icon gets the ink colour and the same visual size as its neighbours.
+    private func applyTheme() {
+        let porcelain = Porcelain.isCurrent
+        iconView.contentTintColor = porcelain ? Porcelain.ink : nil
+        for constraint in iconSizeConstraints {
+            constraint.constant = porcelain ? 24 : Self.iconSize
+        }
     }
 
     // MARK: Mouse

@@ -33,14 +33,6 @@ enum Porcelain {
     static var ink: NSColor { rgb(0x4A4336) }
     static var activeInk: NSColor { usesRaisedKeys ? rgb(0x0B4A50) : rgb(0x06282C) }
 
-    /// Fill of a hovered or active button: a teal gel, or a pressed pale teal on raised keys.
-    static func activeFill(height: CGFloat) -> NSColor {
-        if usesRaisedKeys {
-            return rgb(0xCFE7E4)
-        }
-        return TaskbarTheme.gelPattern([rgb(0x68BCAE), rgb(0x2C93A8)], height: height)
-    }
-
     /// Resting fill of a widget button. An own colour from Settings replaces the default.
     static func buttonFill(for widget: TintedWidgetKind?) -> NSColor {
         if let widget = widget, let own = WidgetTint.color(for: widget) {
@@ -72,37 +64,62 @@ enum Porcelain {
         base.blended(withFraction: fraction, of: color) ?? base
     }
 
-    /// The soft drop shadow under a raised key; nil for the other themes.
-    static func keyShadow() -> NSShadow? {
-        guard usesRaisedKeys else {
-            return nil
-        }
-        let shadow = NSShadow()
-        shadow.shadowColor = rgb(0x3C3728, alpha: 0.30)
-        shadow.shadowBlurRadius = 3
-        shadow.shadowOffset = NSSize(width: 0, height: -2)
-        return shadow
-    }
+    /// Every tray and the clock chip have this height; keys are inset in their 28 pt button
+    /// so there is the same 3 pt of tray on all four sides.
+    static let trayHeight: CGFloat = 32
+    static let trayPadding: CGFloat = 2
+    static let keyInset: CGFloat = 1
 
-    /// A tray with a soft inner shadow along its top edge.
-    static func drawTray(_ rect: NSRect, fill: NSColor) {
-        let path = NSBezierPath(roundedRect: rect, xRadius: 11, yRadius: 11)
-        fill.setFill()
-        path.fill()
+    /// A button background: a small key with a crisp bevel, raised with a short shadow on
+    /// Full B. `rect` is the button's bounds in a view that is `flipped` or not.
+    static func drawKey(_ rect: NSRect, fill: NSColor, isPressed: Bool, flipped: Bool, isGel: Bool = false) {
+        let keyRect = rect.insetBy(dx: keyInset, dy: keyInset)
+        let path = NSBezierPath(roundedRect: keyRect, xRadius: 8, yRadius: 8)
 
         NSGraphicsContext.saveGraphicsState()
-        path.addClip()
-        let shadow = NSShadow()
-        shadow.shadowColor = rgb(0x3C3728, alpha: 0.30)
-        shadow.shadowBlurRadius = 4
-        shadow.shadowOffset = NSSize(width: 0, height: -2)
-        shadow.set()
-        // A frame around the tray, outside the clip: only its shadow falls inside.
-        let frame = NSBezierPath(rect: rect.insetBy(dx: -10, dy: -10))
-        frame.append(path.reversed)
-        NSColor.black.setFill()
-        frame.fill()
+        if usesRaisedKeys && !isPressed {
+            let shadow = NSShadow()
+            shadow.shadowColor = rgb(0x3C3728, alpha: 0.28)
+            shadow.shadowBlurRadius = 1.5
+            shadow.shadowOffset = NSSize(width: 0, height: -1)
+            shadow.set()
+        }
+        fill.setFill()
+        path.fill()
         NSGraphicsContext.restoreGraphicsState()
+        if isGel && !usesRaisedKeys {
+            NSGradient(starting: rgb(0x68BCAE), ending: rgb(0x2C93A8))?.draw(in: path, angle: flipped ? 90 : -90)
+        }
+
+        let top = isPressed ? rgb(0x0B4A50, alpha: 0.30) : rgb(0xFFFFFF, alpha: 0.90)
+        let bottom = isPressed ? rgb(0xFFFFFF, alpha: 0.35) : rgb(0x3C3728, alpha: 0.14)
+        drawBevel(keyRect, radius: 8, top: top, bottom: bottom, flipped: flipped)
+    }
+
+    /// The teal gel of a hovered or active key, or the pale teal of the raised keys.
+    static func activeKeyFill() -> NSColor {
+        usesRaisedKeys ? rgb(0xCFE7E4) : rgb(0x4FA9AB)
+    }
+
+    /// A 1 pt ring just inside `rect`, shading from `top` to `bottom`.
+    static func drawBevel(_ rect: NSRect, radius: CGFloat, top: NSColor, bottom: NSColor, flipped: Bool) {
+        let ring = NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius)
+        ring.append(NSBezierPath(roundedRect: rect.insetBy(dx: 1, dy: 1), xRadius: radius - 1, yRadius: radius - 1))
+        ring.windingRule = .evenOdd
+        NSGradient(starting: top, ending: bottom)?.draw(in: ring, angle: flipped ? 90 : -90)
+    }
+
+    /// A recessed tray: flat fill, a thin dark edge at the top and a light one at the bottom.
+    static func drawTray(_ rect: NSRect, fill: NSColor, flipped: Bool = false) {
+        fill.setFill()
+        NSBezierPath(roundedRect: rect, xRadius: 10, yRadius: 10).fill()
+        drawBevel(
+            rect,
+            radius: 10,
+            top: rgb(0x3C3728, alpha: 0.24),
+            bottom: rgb(0xFFFFFF, alpha: 0.85),
+            flipped: flipped
+        )
     }
 
     /// The raised light chip behind the clock.
@@ -110,13 +127,29 @@ enum Porcelain {
         let path = NSBezierPath(roundedRect: rect, xRadius: 10, yRadius: 10)
         NSGraphicsContext.saveGraphicsState()
         let shadow = NSShadow()
-        shadow.shadowColor = rgb(0x3C3728, alpha: 0.25)
-        shadow.shadowBlurRadius = 4
+        shadow.shadowColor = rgb(0x3C3728, alpha: 0.22)
+        shadow.shadowBlurRadius = 2
         shadow.shadowOffset = NSSize(width: 0, height: -1)
         shadow.set()
         rgb(0xF6F4EF).setFill()
         path.fill()
         NSGraphicsContext.restoreGraphicsState()
+        drawBevel(rect, radius: 10, top: rgb(0xFFFFFF), bottom: rgb(0x3C3728, alpha: 0.12), flipped: false)
+    }
+}
+
+/// A plain button that wears a Porcelain key: set `keyFill` and keep the layer clear.
+/// In the other themes `keyFill` is nil and the button behaves like any NSButton.
+final class PorcelainKeyButton: NSButton {
+    var keyFill: NSColor? {
+        didSet { needsDisplay = true }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        if let fill = keyFill {
+            Porcelain.drawKey(bounds, fill: fill, isPressed: false, flipped: isFlipped)
+        }
+        super.draw(dirtyRect)
     }
 }
 

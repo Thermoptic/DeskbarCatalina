@@ -26,7 +26,7 @@ final class SystemResourceWidgetView: NSView, WidgetTinted, PorcelainTrayContent
     private let cpuControl = SystemResourceMetricControl(metric: .cpu)
     private let gpuControl = SystemResourceMetricControl(metric: .gpu)
     private let networkControl = SystemResourceMetricControl(metric: .network)
-    private let collapseButton = NSButton()
+    private let collapseButton = PorcelainKeyButton()
     private var widthConstraint: NSLayoutConstraint?
     private var cancellables = Set<AnyCancellable>()
 
@@ -74,10 +74,9 @@ final class SystemResourceWidgetView: NSView, WidgetTinted, PorcelainTrayContent
         if porcelain {
             buttonColor = Porcelain.buttonFill(for: .systemResources)
         }
-        collapseButton.shadow = Porcelain.keyShadow()
-        collapsedView.shadow = Porcelain.keyShadow()
         collapseButton.contentTintColor = porcelain ? Porcelain.ink : .secondaryLabelColor
-        collapseButton.layer?.backgroundColor = buttonColor.cgColor
+        collapseButton.keyFill = porcelain ? buttonColor : nil
+        collapseButton.layer?.backgroundColor = (porcelain ? NSColor.clear : buttonColor).cgColor
         collapsedView.setButtonColor(buttonColor)
         for control in [memoryControl, cpuControl, gpuControl, networkControl] {
             control.layer?.cornerRadius = 6
@@ -499,7 +498,7 @@ final class CollapsedSystemResourceWidgetView: NSView {
     private let settings: TaskbarSettings
     private let monitor: SystemResourceMonitor
     private let displayID: CGDirectDisplayID
-    private let button = NSButton()
+    private let button = PorcelainKeyButton()
     private var labelText = "System resources"
     private var cancellables = Set<AnyCancellable>()
 
@@ -538,7 +537,10 @@ final class CollapsedSystemResourceWidgetView: NSView {
     }
 
     func setButtonColor(_ color: NSColor) {
-        button.layer?.backgroundColor = color.cgColor
+        let porcelain = Porcelain.isCurrent
+        button.keyFill = porcelain ? color : nil
+        button.layer?.backgroundColor = (porcelain ? NSColor.clear : color).cgColor
+        button.contentTintColor = porcelain ? Porcelain.ink : .secondaryLabelColor
     }
 
     private func configureButton() {

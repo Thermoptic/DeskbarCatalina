@@ -17,7 +17,7 @@ final class DesktopSpaceButton: CaptureToolButton {
         style.alignment = .center
         attributedTitle = NSAttributedString(string: "\(count)", attributes: [
             .font: NSFont.systemFont(ofSize: 12, weight: .semibold),
-            .foregroundColor: NSColor.labelColor.withAlphaComponent(0.85),
+            .foregroundColor: Porcelain.isCurrent ? Porcelain.ink : NSColor.labelColor.withAlphaComponent(0.85),
             .paragraphStyle: style
         ])
     }

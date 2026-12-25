@@ -275,19 +275,34 @@ class CaptureToolButton: NSButton {
         image = CaptureIcons.image(kind)
     }
 
+    /// The Porcelain key is drawn here, inset in the button, instead of on the layer.
+    override func draw(_ dirtyRect: NSRect) {
+        if Porcelain.isCurrent {
+            let fill: NSColor
+            var isGel = false
+            if isActiveState, let alert = activeTint {
+                fill = alert.withAlphaComponent(0.35)
+            } else if isActiveState || isHovered {
+                fill = Porcelain.activeKeyFill()
+                isGel = true
+            } else {
+                fill = Porcelain.buttonFill(for: widgetKind)
+            }
+            Porcelain.drawKey(bounds, fill: fill, isPressed: isActiveState, flipped: isFlipped, isGel: isGel)
+        }
+        super.draw(dirtyRect)
+    }
+
     private func refresh() {
         let kind = widgetKind
-        shadow = Porcelain.keyShadow()
+        needsDisplay = true
         if Porcelain.isCurrent {
-            layer?.cornerRadius = 9
+            layer?.backgroundColor = NSColor.clear.cgColor
             if isActiveState, let alert = activeTint {
-                layer?.backgroundColor = alert.withAlphaComponent(0.35).cgColor
                 contentTintColor = alert
             } else if isActiveState || isHovered {
-                layer?.backgroundColor = Porcelain.activeFill(height: 28).cgColor
                 contentTintColor = Porcelain.activeInk
             } else {
-                layer?.backgroundColor = Porcelain.buttonFill(for: kind).cgColor
                 contentTintColor = Porcelain.ink
             }
             return

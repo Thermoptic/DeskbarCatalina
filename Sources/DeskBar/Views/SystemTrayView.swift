@@ -619,6 +619,9 @@ final class SystemTrayItemView: NSView {
         wantsLayer = true
         layer?.cornerRadius = 6
 
+        // Posted when the theme changes too.
+        NotificationCenter.default.addObserver(self, selector: #selector(appearanceDidChange(_:)), name: WidgetTint.didChange, object: nil)
+
         imageView.translatesAutoresizingMaskIntoConstraints = false
         imageView.imageScaling = .scaleProportionallyUpOrDown
         imageView.contentTintColor = .labelColor
@@ -760,8 +763,32 @@ final class SystemTrayItemView: NSView {
         afterAction?()
     }
 
+    @objc
+    private func appearanceDidChange(_ notification: Notification) {
+        updateBackground()
+    }
+
     private func updateBackground() {
-        layer?.backgroundColor = resolvedCGColor(isHovered ? TaskbarTheme.subtleFill(0.1) : NSColor.clear)
+        // Porcelain: the highlight is a key inside the tray, drawn below.
+        let porcelain = Porcelain.isCurrent
+        layer?.backgroundColor = resolvedCGColor(isHovered && !porcelain ? TaskbarTheme.subtleFill(0.1) : NSColor.clear)
+        imageView.contentTintColor = porcelain ? Porcelain.ink : .labelColor
+        label.textColor = porcelain ? Porcelain.ink : .labelColor
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard isHovered, Porcelain.isCurrent else {
+            return
+        }
+        let key = NSRect(x: 0, y: bounds.midY - 14, width: bounds.width, height: 28)
+        Porcelain.drawKey(key, fill: Porcelain.rgb(0xF4F2ED), isPressed: false, flipped: isFlipped)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        updateBackground()
     }
 }
 
