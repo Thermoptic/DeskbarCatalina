@@ -7,7 +7,11 @@ enum Porcelain {
     /// Gap under a floating bar.
     static let floatingGap: CGFloat = 8
     static let floatingSideMargin: CGFloat = 12
-    static let floatingCornerRadius: CGFloat = 16
+    /// The floating bar is rounded like a macOS window: 5 pt on Catalina, 10 pt from Big Sur.
+    static var floatingCornerRadius: CGFloat {
+        if #available(macOS 11.0, *) { return 10 }
+        return 5
+    }
 
     static func rgb(_ hex: Int, alpha: CGFloat = 1) -> NSColor {
         NSColor(
@@ -70,8 +74,9 @@ enum Porcelain {
     static let trayHeight: CGFloat = 32
     static let trayPadding: CGFloat = 2
     static let keySize: CGFloat = 24
-    static let keyRadius: CGFloat = 7
-    static let trayRadius: CGFloat = 11
+    /// Free follows the macOS window corners all the way in; Full A and B stay softer.
+    static var keyRadius: CGFloat { TaskbarTheme.currentStyle == .porcelainFree ? 4 : 7 }
+    static var trayRadius: CGFloat { TaskbarTheme.currentStyle == .porcelainFree ? 6 : 11 }
 
     /// A button background: a small key with a crisp bevel, raised with a short shadow on
     /// Full B. `rect` is the button's bounds in a view that is `flipped` or not.

@@ -426,8 +426,10 @@ enum TaskbarTheme {
             return 4
         case .bondiBlue, .bondiCrystal:
             return 12   // pill
-        case .porcelainFullA, .porcelainFullB, .porcelainFree:
+        case .porcelainFullA, .porcelainFullB:
             return 9
+        case .porcelainFree:
+            return 5
         case .lightGlass, .macOSGray, .darkGlass:
             return nil
         }
