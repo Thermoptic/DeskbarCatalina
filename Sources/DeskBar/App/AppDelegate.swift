@@ -66,6 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             pinnedAppManager: pinnedAppManager
         )
         wm.taskbarHeight = Self.taskbarReservationHeight(for: settings.taskbarHeight)
+            + TaskbarTheme.floatingGap(for: settings.themeStyle)
         windowManager = wm
 
         let badgeMonitor = BadgeMonitor()
@@ -316,8 +317,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         settings.$taskbarHeight
             .receive(on: RunLoop.main)
-            .sink { [weak self] height in
+            .sink { [weak self, weak settings] height in
                 self?.windowManager?.taskbarHeight = Self.taskbarReservationHeight(for: height)
+                    + TaskbarTheme.floatingGap(for: settings?.themeStyle ?? .macOSGray)
+            }
+            .store(in: &cancellables)
+
+        settings.$themeStyle
+            .receive(on: RunLoop.main)
+            .sink { [weak self, weak settings] style in
+                guard let settings = settings else {
+                    return
+                }
+                self?.windowManager?.taskbarHeight = Self.taskbarReservationHeight(for: settings.taskbarHeight)
+                    + TaskbarTheme.floatingGap(for: style)
             }
             .store(in: &cancellables)
 

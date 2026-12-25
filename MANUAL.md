@@ -605,6 +605,9 @@ Choose these in **Settings → Appearance**. Any theme works with any layout.
 | **Aero Glass** | Windows 7 | Blue-tinted glass with a glossy top half and white text |
 | **Bondi Blue** | iMac G3 (1998) | Translucent teal plastic with fine ribs, light text and icons, and a deep-blue candy gel for the active window |
 | **Bondi Crystal** | iMac G3 without colour | Frosted, clear ribbed plastic with an ice-gel active window |
+| **Porcelain Full A** | Matte porcelain | Edge to edge, off-white with a teal accent; widgets and trays sit in recessed trays, the clock on a light chip |
+| **Porcelain Full B** | Raised keys | Edge to edge, buttons raised like small keys, a teal line along the top |
+| **Porcelain Free** | Floating porcelain | Like Full A, as a rounded bar floating a little above the bottom edge |
 
 **The macOS accent colour.** Under **Theme** there is a box, **Use the macOS accent colour**. It follows the colour you chose in *System Preferences → General → Accent colour* (blue, purple, pink, red, orange, yellow, green or graphite) and changes when you change it there. It is set for each theme on its own, and it is greyed out for themes that have their own fixed colours.
 

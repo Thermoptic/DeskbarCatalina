@@ -8,7 +8,9 @@ import IOBluetooth
 /// battery, keyboard input source and eject. Each item is turned on or off in
 /// Settings > Widgets > System tray. Item widths are fixed, so the taskbar only re-plans
 /// its layout when an item appears or disappears.
-final class SystemTrayView: NSStackView {
+final class SystemTrayView: NSStackView, PorcelainTrayContent {
+    var porcelainTrayViews: [NSView] { arrangedSubviews.filter { $0 is SystemTrayItemView } }
+
     var preferredWidthDidChange: (() -> Void)?
 
     static let itemWidth: CGFloat = 28

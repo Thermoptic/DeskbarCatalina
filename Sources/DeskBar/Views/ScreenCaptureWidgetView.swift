@@ -210,12 +210,12 @@ class CaptureToolButton: NSButton {
         refresh()
     }
 
-    /// The colour chosen for the widget this button sits in, if any.
-    private var widgetTint: NSColor? {
+    /// The widget this button sits in, if any.
+    private var widgetKind: TintedWidgetKind? {
         var view = superview
         while let current = view {
             if let widget = current as? WidgetTinted {
-                return WidgetTint.color(for: widget.tintedWidget)
+                return widget.tintedWidget
             }
             view = current.superview
         }
@@ -276,7 +276,24 @@ class CaptureToolButton: NSButton {
     }
 
     private func refresh() {
-        let tint = widgetTint
+        let kind = widgetKind
+        shadow = Porcelain.keyShadow()
+        if Porcelain.isCurrent {
+            layer?.cornerRadius = 9
+            if isActiveState, let alert = activeTint {
+                layer?.backgroundColor = alert.withAlphaComponent(0.35).cgColor
+                contentTintColor = alert
+            } else if isActiveState || isHovered {
+                layer?.backgroundColor = Porcelain.activeFill(height: 28).cgColor
+                contentTintColor = Porcelain.activeInk
+            } else {
+                layer?.backgroundColor = Porcelain.buttonFill(for: kind).cgColor
+                contentTintColor = Porcelain.ink
+            }
+            return
+        }
+        layer?.cornerRadius = 6
+        let tint = kind.flatMap { WidgetTint.color(for: $0) }
         if isActiveState {
             let color = activeTint ?? tint ?? NSColor.controlAccentColor
             layer?.backgroundColor = color.withAlphaComponent(tint == nil ? 0.25 : 0.40).cgColor
@@ -319,8 +336,9 @@ class CaptureToolButton: NSButton {
 
 // MARK: - Widget
 
-final class ScreenCaptureWidgetView: NSView, WidgetTinted {
+final class ScreenCaptureWidgetView: NSView, WidgetTinted, PorcelainTrayContent {
     let tintedWidget = TintedWidgetKind.screenCapture
+    var porcelainTrayViews: [NSView] { stackView.arrangedSubviews.filter { !($0 is TaskbarSeparatorView) } }
     private static let separatorWidth: CGFloat = TaskbarSeparatorView.slotWidth
     private static let buttonSize: CGFloat = 28
     private static let recordingLabelWidth: CGFloat = 40

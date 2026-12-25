@@ -2,7 +2,9 @@ import AppKit
 import ApplicationServices
 import Combine
 
-final class RunningAppTrayView: NSStackView {
+final class RunningAppTrayView: NSStackView, PorcelainTrayContent {
+    var porcelainTrayViews: [NSView] { [iconsStackView, overflowButton] }
+
     private static let iconWidth: CGFloat = 24
     private static let iconSpacing: CGFloat = 4
     private static let overflowButtonWidth: CGFloat = 24

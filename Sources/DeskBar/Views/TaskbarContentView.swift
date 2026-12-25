@@ -2720,6 +2720,39 @@ struct TaskZoneOrderingState {
 final class TaskbarZonesStackView: NSStackView {
     weak var taskZoneView: NSView?
 
+    override func layout() {
+        super.layout()
+        if Porcelain.isCurrent {
+            needsDisplay = true
+        }
+    }
+
+    /// The Porcelain themes: a recessed tray behind each widget and tray, a chip behind the
+    /// clock. Drawn here so the trays may reach a little outside the views they surround.
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard Porcelain.isCurrent else {
+            return
+        }
+        for part in arrangedSubviews where !part.isHidden {
+            if part is ClockView {
+                Porcelain.drawChip(NSRect(x: part.frame.minX + 2, y: part.frame.midY - 15, width: part.frame.width - 4, height: 30))
+                continue
+            }
+            guard !Porcelain.usesRaisedKeys, let content = part as? PorcelainTrayContent else {
+                continue
+            }
+            var union = NSRect.null
+            for view in content.porcelainTrayViews where !view.isHiddenOrHasHiddenAncestor && view.bounds.width >= 4 {
+                union = union.union(view.convert(view.bounds, to: self))
+            }
+            if !union.isNull {
+                let tray = NSRect(x: union.minX - 2, y: union.midY - 17, width: union.width + 4, height: 34)
+                Porcelain.drawTray(tray, fill: Porcelain.trayFill(for: (part as? WidgetTinted)?.tintedWidget))
+            }
+        }
+    }
+
     override func hitTest(_ point: NSPoint) -> NSView? {
         let localPoint = convert(point, from: superview)
         guard !isHiddenOrHasHiddenAncestor,

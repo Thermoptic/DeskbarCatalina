@@ -76,7 +76,10 @@ final class SettingsView: NSView {
         (.yellowTab, "Yellow Tab"),
         (.aeroGlass, "Aero Glass"),
         (.bondiBlue, "Bondi Blue"),
-        (.bondiCrystal, "Bondi Crystal")
+        (.bondiCrystal, "Bondi Crystal"),
+        (.porcelainFullA, "Porcelain Full A"),
+        (.porcelainFullB, "Porcelain Full B"),
+        (.porcelainFree, "Porcelain Free")
     ]
     private let titleFontSizeSlider = NSSlider(value: 12, minValue: 8, maxValue: 18, target: nil, action: nil)
     private let taskIconSizeSlider = NSSlider(value: 24, minValue: 16, maxValue: 40, target: nil, action: nil)

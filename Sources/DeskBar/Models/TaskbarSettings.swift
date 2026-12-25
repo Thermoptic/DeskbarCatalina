@@ -39,6 +39,12 @@ enum TaskbarThemeStyle: String, CaseIterable {
     case bondiBlue
     /// The same iMac plastic without colour: frosted, light and clear.
     case bondiCrystal
+    /// Matte porcelain with teal accent, edge to edge, widgets in recessed trays.
+    case porcelainFullA
+    /// The same porcelain edge to edge, with raised keys and a teal line on top.
+    case porcelainFullB
+    /// Porcelain as a rounded bar floating above the bottom edge.
+    case porcelainFree
 }
 
 /// WinDock: icon shown on the Start button (leftmost taskbar button).
@@ -693,6 +699,7 @@ class TaskbarSettings: ObservableObject {
     }
 
     private func refreshAccent() {
+        TaskbarTheme.currentStyle = themeStyle
         TaskbarTheme.accentOverride = usesAccentColor ? NSColor.controlAccentColor : nil
     }
 

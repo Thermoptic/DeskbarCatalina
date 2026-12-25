@@ -10,12 +10,25 @@ enum TaskbarTheme {
     /// to use it; nil = the theme's own colours. `TaskbarSettings` keeps this up to date.
     static var accentOverride: NSColor?
 
+    /// The theme in use, for views that have no access to the settings.
+    static var currentStyle: TaskbarThemeStyle = .macOSGray
+
+    /// How far the bar floats above the bottom edge.
+    static func floatingGap(for style: TaskbarThemeStyle) -> CGFloat {
+        style == .porcelainFree ? Porcelain.floatingGap : 0
+    }
+
+    /// A coloured line along the top of the bar; nil = none.
+    static func topLine(for style: TaskbarThemeStyle) -> NSColor? {
+        style == .porcelainFullB ? Porcelain.rgb(0x4AA9AB) : nil
+    }
+
     /// Themes that can take the accent colour: those with a coloured active window.
     static func supportsAccent(_ style: TaskbarThemeStyle) -> Bool {
         switch style {
         case .yellowTab, .brushedMetal, .bondiBlue, .aeroGlass:
             return true
-        case .lightGlass, .macOSGray, .darkGlass, .bondiCrystal:
+        case .lightGlass, .macOSGray, .darkGlass, .bondiCrystal, .porcelainFullA, .porcelainFullB, .porcelainFree:
             return false
         }
     }
@@ -74,7 +87,7 @@ enum TaskbarTheme {
         switch style {
         case .lightGlass:
             return .sidebar           // translucent, wallpaper-tinted, like the Dock
-        case .macOSGray:
+        case .macOSGray, .porcelainFullA, .porcelainFullB, .porcelainFree:
             return .windowBackground  // opaque; the gradient view paints on top
         case .darkGlass:
             return .hudWindow         // original DeskBar
@@ -98,7 +111,7 @@ enum TaskbarTheme {
             // Always dark, also when macOS runs in Light mode: white text and light icons
             // (template images and labelColor follow this appearance).
             return NSAppearance(named: .darkAqua)
-        case .brushedMetal, .yellowTab, .bondiCrystal:
+        case .brushedMetal, .yellowTab, .bondiCrystal, .porcelainFullA, .porcelainFullB, .porcelainFree:
             return NSAppearance(named: .aqua)
         }
     }
@@ -127,6 +140,10 @@ enum TaskbarTheme {
                               fallback: NSColor(calibratedRed: 0.62, green: 0.78, blue: 0.92, alpha: 0.34)),
                     glassTint(saturation: 1.0, brightness: 0.22, alpha: 0.62,
                               fallback: NSColor(calibratedRed: 0.04, green: 0.12, blue: 0.20, alpha: 0.62)))
+        case .porcelainFullA, .porcelainFree:
+            return (Porcelain.rgb(0xE8E6E0), Porcelain.rgb(0xE8E6E0))
+        case .porcelainFullB:
+            return (Porcelain.rgb(0xF3F2EE), Porcelain.rgb(0xE2E0D9))
         case .lightGlass:
             return nil
         }
@@ -144,7 +161,7 @@ enum TaskbarTheme {
         case .darkGlass:
             return (NSColor(calibratedRed: 0.15, green: 0.15, blue: 0.16, alpha: 0.90),
                     NSColor(calibratedRed: 0.10, green: 0.10, blue: 0.11, alpha: 0.92))
-        case .macOSGray, .brushedMetal, .yellowTab, .bondiBlue:
+        case .macOSGray, .brushedMetal, .yellowTab, .bondiBlue, .porcelainFullA, .porcelainFullB, .porcelainFree:
             return backgroundGradient(for: style)
         case .bondiCrystal:
             return (NSColor(white: 1, alpha: 0.86), NSColor(calibratedRed: 0.91, green: 0.94, blue: 0.96, alpha: 0.80))
@@ -162,6 +179,10 @@ enum TaskbarTheme {
     /// that separates the bar from the wallpaper.
     static func outlineColor(for style: TaskbarThemeStyle) -> NSColor {
         switch style {
+        case .porcelainFullA, .porcelainFree:
+            return NSColor(white: 1, alpha: 1)
+        case .porcelainFullB:
+            return NSColor.clear
         case .lightGlass:
             return NSColor(name: nil) { appearance in
                 if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
@@ -190,6 +211,8 @@ enum TaskbarTheme {
     /// Inner highlight, 1 px inside the outline. The Dock has a faint light rim here.
     static func innerRimColor(for style: TaskbarThemeStyle) -> NSColor {
         switch style {
+        case .porcelainFullA, .porcelainFullB, .porcelainFree:
+            return NSColor.clear
         case .lightGlass:
             return NSColor(name: nil) { appearance in
                 if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
@@ -268,6 +291,25 @@ enum TaskbarTheme {
         height: CGFloat = 32
     ) -> (fill: NSColor, border: NSColor)? {
         switch style {
+        case .porcelainFullA, .porcelainFree, .porcelainFullB:
+            let raised = style == .porcelainFullB
+            if isActive {
+                if raised {
+                    return (Porcelain.rgb(0xCFE7E4), Porcelain.rgb(0x7FB5B0))
+                }
+                let gel = gelPattern([Porcelain.rgb(0x68BCAE), Porcelain.rgb(0x2C93A8)], height: height)
+                return (gel, Porcelain.rgb(0x2C8395))
+            }
+            if needsAttention {
+                return (Porcelain.rgb(0xF6D7A8), Porcelain.rgb(0xD2A866))
+            }
+            if isHovered {
+                return (Porcelain.rgb(0xF9F8F5), Porcelain.rgb(0xCFCCC4))
+            }
+            if raised {
+                return (Porcelain.rgb(0xF6F4EF), Porcelain.rgb(0xCFCCC4))
+            }
+            return (Porcelain.rgb(0xDEDBD4), Porcelain.rgb(0xD2CFC7))
         case .lightGlass:
             return nil
         case .bondiBlue:
@@ -346,6 +388,14 @@ enum TaskbarTheme {
     /// Title colour for themes that set their own; nil = the system label colours.
     static func titleColor(for style: TaskbarThemeStyle, isActive: Bool, isDimmed: Bool) -> NSColor? {
         switch style {
+        case .porcelainFullA, .porcelainFullB, .porcelainFree:
+            if isDimmed {
+                return Porcelain.rgb(0x4A4336, alpha: 0.6)
+            }
+            if isActive {
+                return Porcelain.rgb(style == .porcelainFullB ? 0x0B4A50 : 0x06282C)
+            }
+            return Porcelain.rgb(0x4A4336)
         case .lightGlass, .macOSGray:
             return nil
         case .darkGlass, .aeroGlass:
@@ -381,6 +431,8 @@ enum TaskbarTheme {
             return 4
         case .bondiBlue, .bondiCrystal:
             return 12   // pill
+        case .porcelainFullA, .porcelainFullB, .porcelainFree:
+            return 9
         case .lightGlass, .macOSGray, .darkGlass:
             return nil
         }
@@ -481,6 +533,8 @@ enum TaskbarTheme {
 final class TaskbarThemeBackgroundView: NSView {
     private let gradientLayer = CAGradientLayer()
     private let ribsLayer = CALayer()
+    private let topLineLayer = CALayer()
+    private static let topLineHeight: CGFloat = 3
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -492,6 +546,8 @@ final class TaskbarThemeBackgroundView: NSView {
         ribsLayer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
         ribsLayer.frame = gradientLayer.bounds
         gradientLayer.addSublayer(ribsLayer)
+        topLineLayer.isHidden = true
+        gradientLayer.addSublayer(topLineLayer)
         isHidden = true
     }
 
@@ -500,7 +556,7 @@ final class TaskbarThemeBackgroundView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func apply(_ gradient: (top: NSColor, bottom: NSColor)?, ribs: NSColor? = nil) {
+    func apply(_ gradient: (top: NSColor, bottom: NSColor)?, ribs: NSColor? = nil, topLine: NSColor? = nil) {
         guard let gradient = gradient else {
             isHidden = true
             return
@@ -508,12 +564,25 @@ final class TaskbarThemeBackgroundView: NSView {
         gradientLayer.colors = [gradient.top.cgColor, gradient.bottom.cgColor]
         ribsLayer.frame = gradientLayer.bounds
         ribsLayer.backgroundColor = ribs?.cgColor
+        topLineLayer.backgroundColor = topLine?.cgColor
+        topLineLayer.isHidden = topLine == nil
+        layoutTopLine()
         isHidden = false
     }
 
     override func layout() {
         super.layout()
         ribsLayer.frame = gradientLayer.bounds
+        layoutTopLine()
+    }
+
+    private func layoutTopLine() {
+        topLineLayer.frame = CGRect(
+            x: 0,
+            y: gradientLayer.bounds.height - Self.topLineHeight,
+            width: gradientLayer.bounds.width,
+            height: Self.topLineHeight
+        )
     }
 
     // Purely decorative: never intercept clicks meant for the taskbar.

@@ -129,6 +129,7 @@ final class HoverLabel {
         }
 
         let panel = makePanelIfNeeded()
+        panel.appearance = Porcelain.isCurrent ? NSAppearance(named: .aqua) : nil
         textField.stringValue = text
         textField.sizeToFit()
         let textSize = textField.frame.size

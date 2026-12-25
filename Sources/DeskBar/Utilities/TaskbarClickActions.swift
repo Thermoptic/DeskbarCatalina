@@ -239,7 +239,7 @@ enum WindowZoom {
         let center = NSPoint(x: current.midX, y: primaryHeight - current.midY)
         let screen = NSScreen.screens.first { $0.frame.contains(center) } ?? primaryScreen
         let visible = screen.visibleFrame
-        let bottom = max(visible.minY, screen.frame.minY + taskbarHeight)
+        let bottom = max(visible.minY, screen.frame.minY + taskbarHeight + TaskbarTheme.floatingGap(for: TaskbarTheme.currentStyle))
         let target = CGRect(
             x: visible.minX,
             y: primaryHeight - visible.maxY,

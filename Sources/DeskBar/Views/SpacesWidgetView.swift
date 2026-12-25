@@ -23,8 +23,9 @@ final class DesktopSpaceButton: CaptureToolButton {
     }
 }
 
-final class SpacesWidgetView: NSView, WidgetTinted {
+final class SpacesWidgetView: NSView, WidgetTinted, PorcelainTrayContent {
     let tintedWidget = TintedWidgetKind.desktops
+    var porcelainTrayViews: [NSView] { stackView.arrangedSubviews.filter { !($0 is TaskbarSeparatorView) } }
     private static let separatorWidth: CGFloat = TaskbarSeparatorView.slotWidth
     private static let stackSpacing: CGFloat = 4
     private static let leadingInset: CGFloat = 4

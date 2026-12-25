@@ -94,7 +94,7 @@ final class TaskbarPanel: NSPanel {
 
         let frame = Self.panelFrame(
             isAccessibilityGranted: permissionsManager.isAccessibilityGranted,
-            taskbarHeight: settings.taskbarHeight,
+            taskbarHeight: settings.taskbarHeight + TaskbarTheme.floatingGap(for: settings.themeStyle),
             screen: screen
         )
 
@@ -195,6 +195,33 @@ final class TaskbarPanel: NSPanel {
         glassClipView.appearance = TaskbarTheme.appearance(for: style)
         applyBackground()
         applyOutline(cornerRadius: outlineView.layer?.cornerRadius ?? 0)
+        updateFrameForCurrentState(animated: false)
+        redraw(hostedView)
+        NotificationCenter.default.post(name: WidgetTint.didChange, object: nil)
+    }
+
+    private func redraw(_ view: NSView?) {
+        guard let view = view else {
+            return
+        }
+        view.needsDisplay = true
+        view.subviews.forEach { redraw($0) }
+    }
+
+    /// The layout in use: the Porcelain themes decide whether the bar is full width.
+    static func effectiveLayout(_ mode: DeskBarLayoutMode, style: TaskbarThemeStyle) -> DeskBarLayoutMode {
+        switch style {
+        case .porcelainFullA, .porcelainFullB:
+            return mode.usesGlassChrome ? .fullWidth : mode
+        case .porcelainFree:
+            return mode == .compactGlass ? .compactGlass : .fullWidthGlass
+        default:
+            return mode
+        }
+    }
+
+    private var effectiveLayoutMode: DeskBarLayoutMode {
+        Self.effectiveLayout(settings.layoutMode, style: settings.themeStyle)
     }
 
     /// Square layouts use the window-server glass (blur behind the window). Rounded layouts
@@ -202,14 +229,14 @@ final class TaskbarPanel: NSPanel {
     /// square on 10.15.
     private func applyBackground() {
         let style = settings.themeStyle
-        if settings.layoutMode.usesGlassChrome {
+        if effectiveLayoutMode.usesGlassChrome {
             let isDark = glassClipView.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             visualEffectView.isHidden = true
-            themeBackgroundView.apply(TaskbarTheme.roundedFill(for: style, isDark: isDark), ribs: TaskbarTheme.ribs(for: style))
+            themeBackgroundView.apply(TaskbarTheme.roundedFill(for: style, isDark: isDark), ribs: TaskbarTheme.ribs(for: style), topLine: TaskbarTheme.topLine(for: style))
         } else {
             visualEffectView.isHidden = false
             visualEffectView.material = TaskbarTheme.backgroundMaterial(for: style)
-            themeBackgroundView.apply(TaskbarTheme.backgroundGradient(for: style), ribs: TaskbarTheme.ribs(for: style))
+            themeBackgroundView.apply(TaskbarTheme.backgroundGradient(for: style), ribs: TaskbarTheme.ribs(for: style), topLine: TaskbarTheme.topLine(for: style))
         }
     }
 
@@ -277,7 +304,7 @@ final class TaskbarPanel: NSPanel {
 
         let nextFrame = Self.panelFrame(
             isAccessibilityGranted: permissionsManager.isAccessibilityGranted,
-            taskbarHeight: settings.taskbarHeight,
+            taskbarHeight: settings.taskbarHeight + TaskbarTheme.floatingGap(for: settings.themeStyle),
             screen: resolvedScreen
         )
 
@@ -299,12 +326,15 @@ final class TaskbarPanel: NSPanel {
         isUpdatingChromeLayout = true
         defer { isUpdatingChromeLayout = false }
 
-        let compactContentWidth = settings.layoutMode.usesCompactWidth ? self.compactContentWidth() : nil
-        let chromeFrame = Self.chromeFrame(
-            layoutMode: settings.layoutMode,
+        let compactContentWidth = effectiveLayoutMode.usesCompactWidth ? self.compactContentWidth() : nil
+        var chromeFrame = Self.chromeFrame(
+            layoutMode: effectiveLayoutMode,
             compactContentWidth: compactContentWidth,
             bounds: rootView.bounds
         )
+        let gap = TaskbarTheme.floatingGap(for: settings.themeStyle)
+        chromeFrame.origin.y += gap
+        chromeFrame.size.height -= gap
 
         if !Self.framesApproximatelyEqual(chromeShadowView.frame, chromeFrame) {
             chromeShadowView.frame = chromeFrame
@@ -389,12 +419,15 @@ final class TaskbarPanel: NSPanel {
     }
 
     private func updateVisualStyle(for frame: NSRect) {
-        let usesGlassChrome = settings.layoutMode.usesGlassChrome
+        let usesGlassChrome = effectiveLayoutMode.usesGlassChrome
+        let isFloating = TaskbarTheme.floatingGap(for: settings.themeStyle) > 0
         // WinDock: "Compact" and "Full Width Rounded" sit on the bottom edge like the Dock:
         // only the two top corners are rounded, with a Dock-like radius.
-        let isCompact = settings.layoutMode == .compactGlass || settings.layoutMode == .fullWidthGlass
+        let isCompact = !isFloating && (effectiveLayoutMode == .compactGlass || effectiveLayoutMode == .fullWidthGlass)
         let cornerRadius: CGFloat
-        if isCompact {
+        if isFloating {
+            cornerRadius = Porcelain.floatingCornerRadius
+        } else if isCompact {
             cornerRadius = Self.compactCornerRadius
         } else {
             cornerRadius = usesGlassChrome ? min(frame.height / 2, 18) : 0
@@ -421,6 +454,12 @@ final class TaskbarPanel: NSPanel {
             chromeShadowView.layer?.shadowOpacity = 0.1
             chromeShadowView.layer?.shadowRadius = 5
             chromeShadowView.layer?.shadowOffset = NSSize(width: 0, height: 0)
+        }
+
+        if isFloating {
+            chromeShadowView.layer?.shadowOpacity = 0.35
+            chromeShadowView.layer?.shadowRadius = 6
+            chromeShadowView.layer?.shadowOffset = NSSize(width: 0, height: -2)
         }
 
         chromeShadowView.layer?.maskedCorners = roundedCorners
@@ -540,7 +579,7 @@ private final class TaskbarPanelRootView: NSView {
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
-        if settings.layoutMode.limitsHitTestingToChrome,
+        if TaskbarPanel.effectiveLayout(settings.layoutMode, style: settings.themeStyle).limitsHitTestingToChrome,
            let chromeView = chromeView,
            !chromeView.frame.contains(point) {
             return nil

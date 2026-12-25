@@ -37,7 +37,8 @@ final class TaskbarSeparatorView: NSView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        guard isLineVisible else {
+        // The Porcelain themes separate the parts with their trays, not with lines.
+        guard isLineVisible, !Porcelain.isCurrent else {
             return
         }
         // Light line: follows Light/Dark appearance through labelColor.

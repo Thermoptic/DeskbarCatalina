@@ -14,8 +14,9 @@ final class QuickCommandButton: CaptureToolButton {
     }
 }
 
-final class QuickCommandsWidgetView: NSView, WidgetTinted {
+final class QuickCommandsWidgetView: NSView, WidgetTinted, PorcelainTrayContent {
     let tintedWidget = TintedWidgetKind.quickCommands
+    var porcelainTrayViews: [NSView] { stackView.arrangedSubviews.filter { !($0 is TaskbarSeparatorView) } }
     private static let separatorWidth: CGFloat = TaskbarSeparatorView.slotWidth
     private static let stackSpacing: CGFloat = 4
     private static let leadingInset: CGFloat = 4

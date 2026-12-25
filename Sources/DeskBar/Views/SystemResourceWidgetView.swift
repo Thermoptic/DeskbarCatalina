@@ -1,7 +1,10 @@
 import AppKit
 import Combine
 
-final class SystemResourceWidgetView: NSView {
+final class SystemResourceWidgetView: NSView, WidgetTinted, PorcelainTrayContent {
+    let tintedWidget = TintedWidgetKind.systemResources
+    var porcelainTrayViews: [NSView] { stackView.arrangedSubviews.filter { !($0 is TaskbarSeparatorView) } }
+
     // WinDock: same separator as the rest of the taskbar (slot width includes padding).
     private static let separatorWidth: CGFloat = TaskbarSeparatorView.slotWidth
     private static let memoryWidth: CGFloat = 170
@@ -65,8 +68,15 @@ final class SystemResourceWidgetView: NSView {
     }
 
     private func applyTint() {
-        let tint = WidgetTint.color(for: .systemResources)
-        let buttonColor = tint?.withAlphaComponent(0.20) ?? NSColor.controlAccentColor.withAlphaComponent(0.12)
+        let porcelain = Porcelain.isCurrent
+        let tint = porcelain ? nil : WidgetTint.color(for: .systemResources)
+        var buttonColor = tint?.withAlphaComponent(0.20) ?? NSColor.controlAccentColor.withAlphaComponent(0.12)
+        if porcelain {
+            buttonColor = Porcelain.buttonFill(for: .systemResources)
+        }
+        collapseButton.shadow = Porcelain.keyShadow()
+        collapsedView.shadow = Porcelain.keyShadow()
+        collapseButton.contentTintColor = porcelain ? Porcelain.ink : .secondaryLabelColor
         collapseButton.layer?.backgroundColor = buttonColor.cgColor
         collapsedView.setButtonColor(buttonColor)
         for control in [memoryControl, cpuControl, gpuControl, networkControl] {
