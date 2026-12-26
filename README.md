@@ -241,6 +241,9 @@ Open them by right-clicking a free spot on the taskbar and choosing **Settingsâ€
 
 ## What's new
 
+### Newer than the v0.7.0 download (in the source, not yet in a zip)
+- **New app icon:** a glossy Aqua button with a Porcelain taskbar, in the style of the Mac OS X icons.
+
 ### v0.7.0
 - **New window switcher look:** Option-Tab now shows the windows in a grid drawn in the colours of your taskbar theme.
 - **Dynamic Resize:** an option in Appearance that keeps all window buttons equally wide and shrinks them together as more windows open.
