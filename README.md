@@ -22,7 +22,7 @@ This edition is made for people who run Catalina on Macs that Apple no longer su
 
 ## Download
 
-**[⬇ Download DeskBar - Catalina Edition v0.7.0 (.zip, 2.5 MB)](https://github.com/Thermoptic/DeskbarCatalina/raw/main/releases/DeskBar-Catalina-Edition-v0.7.0.zip)**
+**[⬇ Download DeskBar - Catalina Edition v0.7.0 (.zip, 2.5 MB)](https://github.com/Thermoptic/DeskbarCatalina/releases/download/v0.7.0/DeskBar-Catalina-Edition-v0.7.0.zip)**
 
 1. Unzip it and move **DeskBar.app** to your Applications folder.
 2. **The first time, right-click DeskBar.app and choose Open**, then click **Open** in the dialog. The app is signed with a local certificate, not by Apple, so Gatekeeper blocks a normal double-click the first time.
@@ -34,7 +34,7 @@ If macOS still refuses to open it, run this once in Terminal:
 xattr -dr com.apple.quarantine /Applications/DeskBar.app
 ```
 
-The **[user manual](MANUAL.md)** explains every feature and setting. Older builds are in the [releases](releases) folder. See [What's new](#whats-new) for the changes in each version. You can also build it yourself, see [Install](#install-build-from-source).
+The **[user manual](MANUAL.md)** explains every feature and setting. All releases are on the [Releases page](https://github.com/Thermoptic/DeskbarCatalina/releases). See [What's new](#whats-new) for the changes in each version. You can also build it yourself, see [Install](#install-build-from-source).
 
 ## Requirements
 
